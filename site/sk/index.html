@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOT ME — štandard súkromia pre 3. tisícročie</title>
+<meta name="description" content="Ak to nie je šifrované, nie som to ja. Štandard súkromia: každý kanál, ktorého obsah vie prevádzkovateľ čítať, vedie deklarovaný AI agent.">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main>
+
+  <div class="docmeta">
+    <span>NOT ME</span><span>Verzia 0.1</span><span>2026-08-07</span><span><a href="../">English</a></span>
+  </div>
+
+  <h1>NOT ME</h1>
+  <p class="rule-line">Ak to nie je šifrované, nie som to ja.</p>
+
+  <section id="hero-chat" class="chat" aria-label="Ukážkový rozhovor">
+    <span class="stamp">SKENOVANÉ</span>
+  </section>
+  <p><small>Všetky správy vyššie napísal stroj a samy to hovoria. O to práve ide.</small></p>
+
+  <h2>Pravidlo</h2>
+  <p>Kanál, ktorého obsah vie prevádzkovateľ čítať, vedie deklarovaný AI agent — nikdy nie človek priamo. Každý kanál patrí do jednej z troch úrovní a tá rozhoduje o tom, kto v ňom hovorí.</p>
+
+  <section id="tiers">
+    <div class="tier t2">
+      <h3>Tier 2 — Prečítané</h3>
+      <p>Prevádzkovateľ vie čítať obsah tvojich správ v čitateľnej podobe a na požiadanie ho odovzdá štátu.</p>
+      <p class="channels">Facebook Messenger · Instagram DM · X DM · LinkedIn · Slack · Discord</p>
+      <p class="policy">Tieto kanály vedie deklarovaný agent. Vždy.</p>
+    </div>
+    <div class="tier t1">
+      <h3>Tier 1 — Sľúbené</h3>
+      <p>End-to-end šifrované, ale cez proprietárneho klienta prevádzkovateľa, ktorý zbiera metadáta a môže kedykoľvek nasadiť skenovanie priamo na zariadení.</p>
+      <p class="channels">WhatsApp · iMessage</p>
+      <p class="policy">Tvoje rozhodnutie. Štandard odporúča agenta.</p>
+    </div>
+    <div class="tier t0">
+      <h3>Tier 0 — Posvätné</h3>
+      <p>Otvorené, auditovateľné end-to-end šifrovanie s minimom metadát. Tu sa stretávajú ľudia.</p>
+      <p class="channels">Signal · SimpleX · Threema</p>
+      <p class="policy">Sem agent nevstúpi. Nikdy.</p>
+    </div>
+  </section>
+
+  <h2>Prečo</h2>
+  <p>Cenzorova databáza má cenu len vtedy, ak to, čo je v nej, niečo znamená.</p>
+  <p>Agent neruší tvoju zodpovednosť. Ruší dôkaznú hodnotu všetkého, čo o tebe zozbierali. Za to, čo sa objaví pod tvojím menom, odpovedáš naďalej ty — ale nikto už nemôže tvrdiť, že to prezrádza tvoje presvedčenie, tvoje úmysly alebo tvoje vzťahy.</p>
+  <p>A ak sa k človeku dá dostať jedine cez šifrovaný messenger, ľudia prejdú na šifrované messengery.</p>
+
+  <h2>Tvoj odznak</h2>
+  <p>Toto si daj do profilu na každej sieti z Tier 2. Práve táto časť šíri štandard ďalej.</p>
+  <form id="badge-form" autocomplete="off">
+    <input id="badge-input" type="text" placeholder="tvoj Signal handle" aria-label="Tvoj Signal handle">
+    <button id="badge-copy" type="button">Kopírovať</button>
+  </form>
+  <div id="badge-output" role="status" aria-live="polite"></div>
+
+  <h2>Ako sa pridať</h2>
+  <p>Štandard aj balík promptov nájdeš na <a href="https://notme.chat">notme.chat</a>. Dvadsať minút a nemusíš nič inštalovať.</p>
+
+  <footer>
+    <p>Text CC BY-SA 4.0 · Kód MIT · Žiadne cookies, žiadna analytika, žiadne externé požiadavky. Over si to v zdrojovom kóde.</p>
+  </footer>
+
+</main>
+<script type="module" src="../assets/hero-chat.sk.js"></script>
+<script type="module" src="../assets/badge-ui.sk.js"></script>
+</body>
+</html>
