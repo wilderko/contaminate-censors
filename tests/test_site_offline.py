@@ -171,3 +171,13 @@ def test_hero_chat_uses_the_normative_opening_verbatim():
     body = (SITE / "assets" / "hero-chat.js").read_text(encoding="utf-8")
     filled = opening.replace("<NAME>", "Jana").replace("<SIGNAL>", "@jana.99")
     assert filled in body, "hero chat must quote standard/disclosure.json verbatim"
+
+
+def test_hero_chat_uses_the_normative_bot_question_verbatim():
+    disclosure = json.loads(
+        (ROOT / "standard" / "disclosure.json").read_text(encoding="utf-8")
+    )
+    bot_question = disclosure["strings"]["bot_question"]["en"]
+    body = (SITE / "assets" / "hero-chat.js").read_text(encoding="utf-8")
+    filled = bot_question.replace("<NAME>", "Jana").replace("<SIGNAL>", "@jana.99")
+    assert filled in body, "hero chat must quote standard/disclosure.json verbatim"
