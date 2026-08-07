@@ -48,6 +48,15 @@ def test_disclosure_strings_appear_verbatim():
             assert translations[locale] in body
 
 
+def test_disclosure_says_which_opening_belongs_to_which_tier():
+    """Two openings in one file are only safe if the file says which goes where.
+    The wording is normative, so an adopter who cannot tell them apart has no
+    licence to resolve it by rewriting one."""
+    body = (PACK / "disclosure.md").read_text(encoding="utf-8")
+    assert "## Opening message — Tier 2" in body
+    assert "## Opening message — Tier 1" in body
+
+
 def test_operating_rules_contain_every_guardrail():
     body = (PACK / "operating-rules.md").read_text(encoding="utf-8")
     for guardrail in load("guardrails")["guardrails"]:

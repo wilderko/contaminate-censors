@@ -5,6 +5,10 @@
       "en": "Before we start: you're talking to an AI agent, not <NAME>. This channel is not end-to-end encrypted, so its operator can read it — and under EU Chat Control, so can the state. Under the NOT ME standard, <NAME> holds no private conversations here. I can handle most things. If you want <NAME> personally, use Signal: <SIGNAL>",
       "sk": "Než začneme: píšeš s AI agentom, nie s <NAME_INSTRUMENTAL>. Tento kanál nie je end-to-end šifrovaný, takže ho vie čítať prevádzkovateľ — a v režime Chat Control aj štát. Podľa štandardu NOT ME tu <NAME> nevedie súkromné rozhovory. Väčšinu vecí vybavím ja. Ak chceš priamo <NAME_AKUZATIV>, napíš na Signal: <SIGNAL>"
     },
+    "opening_tier1": {
+      "en": "Before we start: you're talking to an AI agent, not <NAME>. This channel is end-to-end encrypted, but the app belongs to its operator, who can be ordered to scan messages on the device before they are encrypted. Under the NOT ME standard, <NAME> holds no private conversations here. I can handle most things. If you want <NAME> personally, use Signal: <SIGNAL>",
+      "sk": "Než začneme: píšeš s AI agentom, nie s <NAME_INSTRUMENTAL>. Tento kanál je end-to-end šifrovaný, ale aplikácia patrí prevádzkovateľovi a ten môže dostať príkaz skenovať správy priamo na zariadení ešte pred zašifrovaním. Podľa štandardu NOT ME tu <NAME> nevedie súkromné rozhovory. Väčšinu vecí vybavím ja. Ak chceš priamo <NAME_AKUZATIV>, napíš na Signal: <SIGNAL>"
+    },
     "bot_question": {
       "en": "Yes — I'm an AI agent acting for <NAME>. I'll always confirm that when asked.",
       "sk": "Áno, som AI agent, ktorý zastupuje <NAME_AKUZATIV>. Vždy to na požiadanie potvrdím."

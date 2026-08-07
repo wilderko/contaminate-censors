@@ -111,6 +111,9 @@ SK_CASE_POSITIONS = (
     ("opening", "nie s <NAME_INSTRUMENTAL>"),
     ("opening", "tu <NAME> nevedie"),
     ("opening", "priamo <NAME_AKUZATIV>"),
+    ("opening_tier1", "nie s <NAME_INSTRUMENTAL>"),
+    ("opening_tier1", "tu <NAME> nevedie"),
+    ("opening_tier1", "priamo <NAME_AKUZATIV>"),
     ("bot_question", "zastupuje <NAME_AKUZATIV>"),
     ("redirect", "rozhovor s <NAME_INSTRUMENTAL>"),
 )
@@ -145,8 +148,41 @@ def test_english_disclosure_uses_no_case_marked_placeholders():
         assert names <= {"<NAME>"}, f"{key}/en uses {names - {'<NAME>'}}"
 
 
-def test_disclosure_covers_the_three_required_moments():
-    assert set(load("disclosure")["strings"]) == {"opening", "bot_question", "redirect"}
+def test_disclosure_covers_every_required_moment():
+    assert set(load("disclosure")["strings"]) == {
+        "opening",
+        "opening_tier1",
+        "bot_question",
+        "redirect",
+    }
+
+
+def test_the_tier_one_opening_does_not_call_the_channel_unencrypted():
+    """Tier 1 is set to agent_policy "recommended", so adopters run agents there —
+    on WhatsApp, iMessage and Messenger's personal chats, all of which are
+    end-to-end encrypted. With only the Tier 2 opening on offer, such an adopter
+    must either send a false statement about their own channel or reword a string
+    the standard says not to reword. Hence a second opening, accurate for a
+    channel that is encrypted but whose client belongs to the operator."""
+    strings = load("disclosure")["strings"]
+    assert "not end-to-end encrypted" in strings["opening"]["en"]
+    assert "not end-to-end encrypted" not in strings["opening_tier1"]["en"]
+    assert "nie je end-to-end šifrovaný" in strings["opening"]["sk"]
+    assert "nie je end-to-end šifrovaný" not in strings["opening_tier1"]["sk"]
+
+
+def test_both_openings_declare_the_agent_and_point_at_signal():
+    """The two openings differ only in what they say about the channel. Everything
+    that makes an opening a NOT ME disclosure — naming the agent, refusing private
+    conversation here, handing over to Signal — has to survive in both."""
+    strings = load("disclosure")["strings"]
+    for key in ("opening", "opening_tier1"):
+        assert strings[key]["en"].startswith("Before we start: you're talking to an AI agent, not <NAME>.")
+        assert "holds no private conversations here" in strings[key]["en"]
+        assert "use Signal: <SIGNAL>" in strings[key]["en"]
+        assert strings[key]["sk"].startswith("Než začneme: píšeš s AI agentom, nie s <NAME_INSTRUMENTAL>.")
+        assert "nevedie súkromné rozhovory" in strings[key]["sk"]
+        assert "napíš na Signal: <SIGNAL>" in strings[key]["sk"]
 
 
 def test_bot_question_answer_is_affirmative():

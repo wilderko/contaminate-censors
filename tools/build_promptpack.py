@@ -21,7 +21,20 @@ def load(name):
 
 def build_disclosure(disclosure):
     order = [
-        ("opening", "Opening message", "Send this as the first message in any Tier 2 conversation."),
+        (
+            "opening",
+            "Opening message — Tier 2",
+            "Send this as the first message in any Tier 2 conversation: a channel whose "
+            "operator can read the plaintext.",
+        ),
+        (
+            "opening_tier1",
+            "Opening message — Tier 1",
+            "Send this one instead on a Tier 1 channel — end-to-end encrypted, but through "
+            "a client its operator controls. The Tier 2 opening says the channel is not "
+            "end-to-end encrypted, which on WhatsApp or iMessage is simply untrue, and a "
+            "disclosure that is untrue is worth nothing.",
+        ),
         ("bot_question", 'Answer to "are you a bot?"', "Use this verbatim, every time, without hedging."),
         ("redirect", "Redirect to encrypted messaging", "Use whenever the conversation turns personal."),
     ]
@@ -32,6 +45,12 @@ def build_disclosure(disclosure):
         "",
         "This wording is normative. The NOT ME standard only means something if",
         "everyone discloses the same thing, so translate it but do not reword it.",
+        "",
+        "There are two openings, one per tier, because they state different facts",
+        "about the channel. Send the Tier 2 opening where the operator can read the",
+        "plaintext, and the Tier 1 opening where the channel is end-to-end encrypted",
+        "through a client the operator controls. `operating-rules.md` says which",
+        "channel is which. Everything after the opening is the same on both.",
         "",
         "Replace `<NAME>` with the account owner's name and `<SIGNAL>` with their",
         "Signal handle.",

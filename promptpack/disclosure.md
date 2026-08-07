@@ -5,6 +5,12 @@
 This wording is normative. The NOT ME standard only means something if
 everyone discloses the same thing, so translate it but do not reword it.
 
+There are two openings, one per tier, because they state different facts
+about the channel. Send the Tier 2 opening where the operator can read the
+plaintext, and the Tier 1 opening where the channel is end-to-end encrypted
+through a client the operator controls. `operating-rules.md` says which
+channel is which. Everything after the opening is the same on both.
+
 Replace `<NAME>` with the account owner's name and `<SIGNAL>` with their
 Signal handle.
 
@@ -19,9 +25,9 @@ English uses `<NAME>` everywhere. If you translate the standard into another
 inflecting language, add the forms that language needs rather than forcing
 one form into every position.
 
-## Opening message
+## Opening message — Tier 2
 
-Send this as the first message in any Tier 2 conversation.
+Send this as the first message in any Tier 2 conversation: a channel whose operator can read the plaintext.
 
 **English**
 
@@ -33,6 +39,22 @@ Before we start: you're talking to an AI agent, not <NAME>. This channel is not 
 
 ```
 Než začneme: píšeš s AI agentom, nie s <NAME_INSTRUMENTAL>. Tento kanál nie je end-to-end šifrovaný, takže ho vie čítať prevádzkovateľ — a v režime Chat Control aj štát. Podľa štandardu NOT ME tu <NAME> nevedie súkromné rozhovory. Väčšinu vecí vybavím ja. Ak chceš priamo <NAME_AKUZATIV>, napíš na Signal: <SIGNAL>
+```
+
+## Opening message — Tier 1
+
+Send this one instead on a Tier 1 channel — end-to-end encrypted, but through a client its operator controls. The Tier 2 opening says the channel is not end-to-end encrypted, which on WhatsApp or iMessage is simply untrue, and a disclosure that is untrue is worth nothing.
+
+**English**
+
+```
+Before we start: you're talking to an AI agent, not <NAME>. This channel is end-to-end encrypted, but the app belongs to its operator, who can be ordered to scan messages on the device before they are encrypted. Under the NOT ME standard, <NAME> holds no private conversations here. I can handle most things. If you want <NAME> personally, use Signal: <SIGNAL>
+```
+
+**Slovensky**
+
+```
+Než začneme: píšeš s AI agentom, nie s <NAME_INSTRUMENTAL>. Tento kanál je end-to-end šifrovaný, ale aplikácia patrí prevádzkovateľovi a ten môže dostať príkaz skenovať správy priamo na zariadení ešte pred zašifrovaním. Podľa štandardu NOT ME tu <NAME> nevedie súkromné rozhovory. Väčšinu vecí vybavím ja. Ak chceš priamo <NAME_AKUZATIV>, napíš na Signal: <SIGNAL>
 ```
 
 ## Answer to "are you a bot?"
