@@ -1,0 +1,64 @@
+import json
+import pathlib
+import re
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+CLAIMS = json.loads((ROOT / "standard" / "claims.json").read_text(encoding="utf-8"))
+
+TEXT_FILES = ["MANIFESTO.md", "MANIFESTO.sk.md"]
+SECTIONS = [
+    "What happened",
+    "What we are not going to do",
+    "The rule",
+    "Why this works",
+    "What it costs",
+    "What we are not building",
+    "Where this comes from",
+    "How to join",
+]
+
+
+def existing_text_files():
+    return [ROOT / name for name in TEXT_FILES if (ROOT / name).exists()]
+
+
+def test_manifesto_exists():
+    assert (ROOT / "MANIFESTO.md").exists()
+
+
+def test_manifesto_has_every_required_section():
+    body = (ROOT / "MANIFESTO.md").read_text(encoding="utf-8")
+    found = re.findall(r"^##\s+\d*\.?\s*(.+?)\s*$", body, re.M)
+    for section in SECTIONS:
+        assert section in found, f"missing section: {section}"
+
+
+def test_manifesto_states_the_canonical_evidentiary_claim():
+    body = (ROOT / "MANIFESTO.md").read_text(encoding="utf-8")
+    assert CLAIMS["canonical"]["evidentiary_value"]["en"] in body
+
+
+def test_manifesto_states_the_canonical_adoption_claim():
+    body = (ROOT / "MANIFESTO.md").read_text(encoding="utf-8")
+    assert CLAIMS["canonical"]["adoption_not_volume"]["en"] in body
+
+
+def test_no_forbidden_liability_phrase_anywhere():
+    for path in existing_text_files():
+        body = path.read_text(encoding="utf-8").lower()
+        for locale in ("en", "sk"):
+            for phrase in CLAIMS["forbidden_phrases"][locale]:
+                assert phrase.lower() not in body, f"{path.name} contains forbidden claim: {phrase}"
+
+
+def test_manifesto_cites_its_chat_control_facts():
+    body = (ROOT / "MANIFESTO.md").read_text(encoding="utf-8")
+    assert "9 July 2026" in body
+    assert "361" in body and "314" in body
+    assert "fightchatcontrol.eu" in body or "stateofsurveillance.org" in body
+
+
+def test_manifesto_names_tier_zero_messengers_as_off_limits():
+    body = (ROOT / "MANIFESTO.md").read_text(encoding="utf-8")
+    for messenger in ("Signal", "SimpleX", "Threema"):
+        assert messenger in body
