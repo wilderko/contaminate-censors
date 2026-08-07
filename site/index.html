@@ -8,65 +8,150 @@
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
+
+<header class="masthead">
+  <p class="docline">
+    <span class="doc-id">NOT ME</span>
+    <span>Standard 0.1</span>
+    <span>2026-08-07</span>
+    <span class="doc-lang"><a href="sk/index.html" hreflang="sk" lang="sk">Slovensky</a></span>
+  </p>
+</header>
+
+<div class="cover">
+  <h1 class="display">NOT ME</h1>
+  <p class="rule-line">If it's not encrypted, it's not me.</p>
+</div>
+
 <main>
 
-  <div class="docmeta">
-    <span>NOT ME</span><span>Version 0.1</span><span>2026-08-07</span><span><a href="sk/index.html">Slovensky</a></span>
-  </div>
-
-  <h1>NOT ME</h1>
-  <p class="rule-line">If it's not encrypted, it's not me.</p>
-
-  <section id="hero-chat" class="chat" aria-label="Example conversation">
-    <span class="stamp">SCANNED</span>
-  </section>
-  <p><small>Every message above is machine-generated, and says so. That is the point.</small></p>
-
-  <h2>The rule</h2>
-  <p>Any communication channel whose operator can read its content is handled by a declared AI agent — never by the human directly. Channels fall into three tiers, and the tier decides who does the talking.</p>
-
-  <section id="tiers">
-    <div class="tier t2">
-      <h3>Tier 2 — Read</h3>
-      <p>The operator can read the content of your messages in plaintext, and hands it to the state on request.</p>
-      <p class="channels">Instagram DM · Snapchat · X DM · LinkedIn · Discord</p>
-      <p class="policy">A declared agent handles this. Always.</p>
-    </div>
-    <div class="tier t1">
-      <h3>Tier 1 — Promised</h3>
-      <p>End-to-end encrypted in personal chats, but through a proprietary client controlled by an operator that harvests metadata, decides what the encryption covers — group chats and old history often not — and can deploy client-side scanning whenever it is told to.</p>
-      <p class="channels">WhatsApp · iMessage · Facebook Messenger</p>
-      <p class="policy">Your call. The standard recommends an agent.</p>
-    </div>
-    <div class="tier t0">
-      <h3>Tier 0 — Sacred</h3>
-      <p>Open, auditable end-to-end encryption with minimal metadata. This is where humans meet.</p>
-      <p class="channels">Signal · SimpleX · Threema</p>
-      <p class="policy">No agent, ever.</p>
+  <section class="block" id="block-hero">
+    <aside class="scan" aria-hidden="true">
+      <p class="scan-row"><span class="scan-k">T</span><span class="scan-v">09:41:02.118</span></p>
+      <p class="scan-row"><span class="scan-k">Ingest</span><span class="scan-v">IM session 1/1</span></p>
+      <p class="scan-row"><span class="scan-k">Class</span><span class="scan-v">Plaintext</span></p>
+      <p class="scan-row scan-verdict" id="scan-verdict-hero"><span class="scan-k">Verdict</span><span class="scan-v">Synthetic &middot; no signal</span></p>
+    </aside>
+    <div class="block-body">
+      <section id="hero-chat" class="chat" aria-label="Example conversation">
+        <p class="chat-head"><span class="chip">Scanned</span> <span>Instagram DM &middot; Tier 2</span></p>
+      </section>
+      <p class="caption">Every message above is machine-generated, and says so. That is the point. The readout in the margin is the censor's: it files the same verdict on every block of this page.</p>
     </div>
   </section>
 
-  <h2>Why</h2>
-  <p>The censor's database is only worth anything if what is in it means something.</p>
-  <p>The agent does not remove your responsibility. It removes the evidentiary value of everything collected about you. You still answer for what appears under your name — but nobody can any longer claim it reveals your beliefs, your intentions or your relationships.</p>
-  <p>And if the only way to reach a human being is an encrypted messenger, people move to encrypted messengers.</p>
+  <section class="block" id="block-rule">
+    <aside class="scan" aria-hidden="true">
+      <p class="scan-row"><span class="scan-k">T</span><span class="scan-v">09:41:07.446</span></p>
+      <p class="scan-row"><span class="scan-k">Ingest</span><span class="scan-v">Channel register</span></p>
+      <p class="scan-row"><span class="scan-k">Class</span><span class="scan-v">Plaintext</span></p>
+      <p class="scan-row scan-verdict"><span class="scan-k">Verdict</span><span class="scan-v">Synthetic &middot; no signal</span></p>
+    </aside>
+    <div class="block-body">
+      <h2>The rule</h2>
+      <p>Any communication channel whose operator can read its content is handled by a declared AI agent, never by the human directly. Channels fall into three tiers, and the tier decides who does the talking.</p>
 
-  <h2>Your badge</h2>
-  <p>Put this in your bio on every Tier 2 network. This is the part that spreads the standard.</p>
-  <form id="badge-form" autocomplete="off">
-    <input id="badge-input" type="text" placeholder="your Signal handle" aria-label="Your Signal handle">
-    <button id="badge-copy" type="button">Copy</button>
-  </form>
-  <div id="badge-output" role="status" aria-live="polite"></div>
+      <div id="tiers">
+        <div class="tier t2">
+          <p class="tier-n" aria-hidden="true">2</p>
+          <div class="tier-text">
+            <h3>Tier 2 &middot; Read</h3>
+            <p class="def">The operator can read the content of your messages in plaintext, and hands it to the state on request.</p>
+            <p class="channels">Instagram DM · Snapchat · X DM · LinkedIn · Discord</p>
+            <p class="policy">A declared agent handles this. Always.</p>
+          </div>
+        </div>
+        <div class="tier t1">
+          <p class="tier-n" aria-hidden="true">1</p>
+          <div class="tier-text">
+            <h3>Tier 1 &middot; Promised</h3>
+            <p class="def">End-to-end encrypted in personal chats, but through a proprietary client controlled by an operator that harvests metadata, decides what the encryption covers — group chats and old history often not — and can deploy client-side scanning whenever it is told to.</p>
+            <p class="channels">WhatsApp · iMessage · Facebook Messenger</p>
+            <p class="policy">Your call. The standard recommends an agent.</p>
+          </div>
+        </div>
+        <div class="tier t0">
+          <p class="tier-n" aria-hidden="true">0</p>
+          <div class="tier-text">
+            <h3>Tier 0 &middot; Sacred</h3>
+            <p class="def">Open, auditable end-to-end encryption with minimal metadata. This is where humans meet.</p>
+            <p class="channels">Signal · SimpleX · Threema</p>
+            <p class="policy">No agent, ever.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-  <h2>Adopt it</h2>
-  <p>Get the standard and the prompt pack at <a href="https://notme.chat">notme.chat</a>. Twenty minutes, nothing to install.</p>
+  <section class="block" id="block-why">
+    <aside class="scan" aria-hidden="true">
+      <p class="scan-row"><span class="scan-k">T</span><span class="scan-v">09:41:11.902</span></p>
+      <p class="scan-row"><span class="scan-k">Ingest</span><span class="scan-v">Rationale</span></p>
+      <p class="scan-row"><span class="scan-k">Class</span><span class="scan-v">Plaintext</span></p>
+      <p class="scan-row scan-verdict"><span class="scan-k">Verdict</span><span class="scan-v">Synthetic &middot; no signal</span></p>
+    </aside>
+    <div class="block-body">
+      <h2>Why</h2>
+      <p>The censor's database is only worth anything if what is in it means something.</p>
+      <p>The agent does not remove your responsibility. It removes the evidentiary value of everything collected about you. You still answer for what appears under your name. But nobody can any longer claim it reveals your beliefs or your relationships.</p>
+      <p>And if the only way to reach a human being is an encrypted messenger, people move to encrypted messengers.</p>
+    </div>
+  </section>
 
-  <footer>
-    <p>Text CC BY-SA 4.0 · Code MIT · No cookies, no analytics, no external requests. Check the source.</p>
-  </footer>
+  <section class="block" id="block-manifesto">
+    <aside class="scan" aria-hidden="true">
+      <p class="scan-row"><span class="scan-k">T</span><span class="scan-v">09:41:16.330</span></p>
+      <p class="scan-row"><span class="scan-k">Ingest</span><span class="scan-v">Doc NOT ME 0.1</span></p>
+      <p class="scan-row"><span class="scan-k">Class</span><span class="scan-v">Plaintext</span></p>
+      <p class="scan-row scan-verdict"><span class="scan-k">Verdict</span><span class="scan-v">Synthetic &middot; no signal</span></p>
+    </aside>
+    <div class="block-body">
+      <h2>The manifesto</h2>
+      <p>The whole of version 0.1, in full, on the page it is named after. Nothing here is behind a link, a download or a consent dialogue.</p>
+    </div>
+  </section>
+
+  <!-- BEGIN GENERATED manifesto (tools/build_site.py; edit MANIFESTO.md instead) -->
+  <!-- END GENERATED manifesto -->
+
+  <section class="block" id="block-badge">
+    <aside class="scan" aria-hidden="true">
+      <p class="scan-row"><span class="scan-k">T</span><span class="scan-v">09:42:05.774</span></p>
+      <p class="scan-row"><span class="scan-k">Ingest</span><span class="scan-v">Profile string</span></p>
+      <p class="scan-row"><span class="scan-k">Class</span><span class="scan-v">Plaintext</span></p>
+      <p class="scan-row scan-verdict"><span class="scan-k">Verdict</span><span class="scan-v">Synthetic &middot; no signal</span></p>
+    </aside>
+    <div class="block-body">
+      <h2>Your badge</h2>
+      <p>Put this in your bio on every Tier 2 network. This is the part that spreads the standard.</p>
+      <form id="badge-form" autocomplete="off">
+        <input id="badge-input" type="text" placeholder="your Signal handle" aria-label="Your Signal handle">
+        <button id="badge-copy" type="button">Copy</button>
+      </form>
+      <div id="badge-output" role="status" aria-live="polite"></div>
+      <p class="badge-note">Generated in this page. Nothing is sent anywhere.</p>
+    </div>
+  </section>
+
+  <section class="block" id="block-adopt">
+    <aside class="scan" aria-hidden="true">
+      <p class="scan-row"><span class="scan-k">T</span><span class="scan-v">09:42:09.118</span></p>
+      <p class="scan-row"><span class="scan-k">Ingest</span><span class="scan-v">Adoption notice</span></p>
+      <p class="scan-row"><span class="scan-k">Class</span><span class="scan-v">Plaintext</span></p>
+      <p class="scan-row scan-verdict"><span class="scan-k">Verdict</span><span class="scan-v">Synthetic &middot; no signal</span></p>
+    </aside>
+    <div class="block-body">
+      <h2>Adopt it</h2>
+      <p>Get the standard and the prompt pack at <a href="https://notme.chat">notme.chat</a>. Twenty minutes, nothing to install.</p>
+    </div>
+  </section>
 
 </main>
+
+<footer class="colophon">
+  <p>Text CC BY-SA 4.0 · Code MIT · No cookies, no analytics, no external requests. Check the source.</p>
+</footer>
+
 <script src="assets/hero-chat.js"></script>
 <script src="assets/badge.js"></script>
 <script src="assets/badge-ui.js"></script>
