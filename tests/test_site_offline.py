@@ -10,25 +10,94 @@ NETWORK_APIS = re.compile(
     r"\b(fetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts)"
 )
 STORAGE_APIS = re.compile(r"\b(document\.cookie|localStorage|sessionStorage|indexedDB)")
+CSS_URL_PATTERN = r"url\(\s*['\"]?([^'\")]+)"
+CSS_IMPORT_PATTERN = r"@import\s+['\"]([^'\"]+)"
+META_REFRESH_URL_PATTERN = re.compile(r"url\s*=\s*(.+)$", re.IGNORECASE)
 
 
 def is_remote(url):
     return url.strip().lower().startswith(("http://", "https://", "//"))
 
 
+def remote_css_refs(css_text):
+    """Remote URLs referenced via CSS url(...) or @import in the given text.
+
+    Shared by the standalone stylesheet check and by RemoteRefs, so inline
+    <style> blocks / style="" attributes and *.css files are held to the
+    exact same rule instead of two hand-maintained copies of it.
+    """
+    return [
+        match
+        for match in re.findall(CSS_URL_PATTERN, css_text) + re.findall(CSS_IMPORT_PATTERN, css_text)
+        if is_remote(match)
+    ]
+
+
+def is_remote_attr(name, value):
+    """True if a loading attribute points at a remote origin.
+
+    srcset is a comma-separated list of "url descriptor" candidates (e.g.
+    "a.jpg 1x, https://evil.example/b.jpg 2x"), so is_remote() on the raw
+    attribute string would miss a remote candidate that isn't first. Every
+    other loading attribute is a single URL.
+    """
+    if name == "srcset":
+        candidates = []
+        for part in value.split(","):
+            part = part.strip()
+            if part:
+                candidates.append(part.split()[0])
+        return any(is_remote(candidate) for candidate in candidates)
+    return is_remote(value)
+
+
 class RemoteRefs(HTMLParser):
     def __init__(self):
         super().__init__()
         self.hits = []
+        self._in_style = False
 
     def handle_starttag(self, tag, attrs):
         attributes = dict(attrs)
+
+        if tag == "base":
+            # <base href="..."> silently retargets every relative URL on the
+            # page (stylesheets, scripts, the sk/ link) to whatever origin it
+            # names, while every individual attribute in the file stays
+            # relative. There is no legitimate use of <base> on this site,
+            # so it is banned outright rather than judged case by case.
+            self.hits.append(f"<base {attrs}>: <base> elements are forbidden")
+
         for name in LOADING_ATTRS:
             value = attributes.get(name)
-            if value and is_remote(value):
+            if value and is_remote_attr(name, value):
                 self.hits.append(f"<{tag} {name}={value}>")
+
         if tag == "link" and is_remote(attributes.get("href") or ""):
             self.hits.append(f"<link href={attributes['href']}>")
+
+        if tag == "meta" and (attributes.get("http-equiv") or "").strip().lower() == "refresh":
+            content = attributes.get("content") or ""
+            match = META_REFRESH_URL_PATTERN.search(content)
+            if match and is_remote(match.group(1)):
+                self.hits.append(f"<meta http-equiv=refresh content={content}>")
+
+        style_attr = attributes.get("style")
+        if style_attr:
+            for ref in remote_css_refs(style_attr):
+                self.hits.append(f"<{tag} style={style_attr}> references {ref}")
+
+        if tag == "style":
+            self._in_style = True
+
+    def handle_endtag(self, tag):
+        if tag == "style":
+            self._in_style = False
+
+    def handle_data(self, data):
+        if self._in_style:
+            for ref in remote_css_refs(data):
+                self.hits.append(f"<style> block references {ref}")
 
 
 def html_files():
@@ -53,10 +122,8 @@ def test_no_html_element_loads_anything_remote():
 def test_no_stylesheet_imports_anything_remote():
     for path in SITE.rglob("*.css"):
         body = path.read_text(encoding="utf-8")
-        for match in re.findall(r"url\(\s*['\"]?([^'\")]+)", body) + re.findall(
-            r"@import\s+['\"]([^'\"]+)", body
-        ):
-            assert not is_remote(match), f"{path} references {match}"
+        hits = remote_css_refs(body)
+        assert not hits, f"{path} references {hits}"
 
 
 def test_no_script_uses_a_network_api():
