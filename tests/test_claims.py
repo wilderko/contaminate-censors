@@ -65,3 +65,44 @@ def test_manifesto_names_tier_zero_messengers_as_off_limits():
     body = (ROOT / "MANIFESTO.md").read_text(encoding="utf-8")
     for messenger in ("Signal", "SimpleX", "Threema"):
         assert messenger in body
+
+
+SK_SECTIONS = [
+    "Čo sa stalo",
+    "Čo robiť nebudeme",
+    "Pravidlo",
+    "Prečo to funguje",
+    "Čo to stojí",
+    "Čo nestaviame",
+    "Odkiaľ to je",
+    "Ako sa pridať",
+]
+
+
+def test_slovak_manifesto_exists():
+    assert (ROOT / "MANIFESTO.sk.md").exists()
+
+
+def test_slovak_manifesto_has_every_required_section():
+    body = (ROOT / "MANIFESTO.sk.md").read_text(encoding="utf-8")
+    found = re.findall(r"^##\s+\d*\.?\s*(.+?)\s*$", body, re.M)
+    for section in SK_SECTIONS:
+        assert section in found, f"missing section: {section}"
+
+
+def test_manifestos_have_the_same_section_count():
+    en = re.findall(r"^##\s", (ROOT / "MANIFESTO.md").read_text(encoding="utf-8"), re.M)
+    sk = re.findall(r"^##\s", (ROOT / "MANIFESTO.sk.md").read_text(encoding="utf-8"), re.M)
+    assert len(en) == len(sk)
+
+
+def test_slovak_manifesto_states_the_canonical_claims():
+    body = (ROOT / "MANIFESTO.sk.md").read_text(encoding="utf-8")
+    assert CLAIMS["canonical"]["evidentiary_value"]["sk"] in body
+    assert CLAIMS["canonical"]["adoption_not_volume"]["sk"] in body
+
+
+def test_slovak_manifesto_cites_its_facts():
+    body = (ROOT / "MANIFESTO.sk.md").read_text(encoding="utf-8")
+    assert "9. júla 2026" in body
+    assert "361" in body and "314" in body
