@@ -112,3 +112,50 @@ def test_slovak_hero_chat_quotes_the_slovak_bot_question_verbatim():
     disclosure = standard("disclosure.json")
     body = (SITE / "assets" / "hero-chat.sk.js").read_text(encoding="utf-8")
     assert filled(disclosure["strings"]["bot_question"]["sk"]) in body
+
+
+# The two demo scripts were forked from one another, and the incoming messages
+# were never translated: the English page shipped "ahoj, mas cas vo stvrtok?"
+# and "si bot?" with English replies, so the first thing an English reader saw
+# was a conversation in a language the page is not written in. Only the human's
+# lines differ between the files — the agent's are pinned to disclosure.json —
+# so those are what these tests read.
+HUMAN_LINE = re.compile(r'side:\s*"them",\s*text:\s*"([^"]+)"')
+SLOVAK_WORDS = ("ahoj", "mas", "cas", "stvrtok", "aha", "si bot", "tak")
+ENGLISH_WORDS = ("hey", "thursday", "free", "you", " u ", "r u")
+
+
+def human_lines(name):
+    body = (SITE / "assets" / name).read_text(encoding="utf-8")
+    lines = HUMAN_LINE.findall(body)
+    assert lines, f"{name} has no incoming messages to check"
+    return lines
+
+
+def contains_word(text, word):
+    return re.search(rf"(?<![a-z]){re.escape(word)}(?![a-z])", text) is not None
+
+
+def test_the_english_demo_conversation_is_entirely_in_english():
+    for line in human_lines("hero-chat.js"):
+        for word in SLOVAK_WORDS:
+            assert not contains_word(line.lower(), word), (
+                f"the English demo has a Slovak incoming message: {line!r}"
+            )
+
+
+def test_the_slovak_demo_conversation_is_entirely_in_slovak():
+    for line in human_lines("hero-chat.sk.js"):
+        for word in ENGLISH_WORDS:
+            assert not contains_word(line.lower(), word), (
+                f"the Slovak demo has an English incoming message: {line!r}"
+            )
+
+
+def test_the_two_demo_conversations_share_no_message_text():
+    """Identical human lines in both files means one language was left
+    untranslated, whichever way round it happened."""
+    english = set(human_lines("hero-chat.js"))
+    slovak = set(human_lines("hero-chat.sk.js"))
+    assert len(english) == len(slovak)
+    assert not english & slovak, f"both demos send {english & slovak}"
