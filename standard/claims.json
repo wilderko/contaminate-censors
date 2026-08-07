@@ -1,0 +1,28 @@
+{
+  "canonical": {
+    "evidentiary_value": {
+      "en": "The agent does not remove your responsibility. It removes the evidentiary value of everything collected about you.",
+      "sk": "Agent neruší tvoju zodpovednosť. Ruší dôkaznú hodnotu všetkého, čo o tebe zozbierali."
+    },
+    "adoption_not_volume": {
+      "en": "Contamination is a function of how many people adopt the standard, not of how much any one account emits.",
+      "sk": "Kontaminácia je funkciou počtu ľudí, ktorí štandard prijmú, nie objemu, ktorý vyprodukuje jeden účet."
+    }
+  },
+  "forbidden_phrases": {
+    "en": [
+      "you are not responsible for what the agent",
+      "you are not liable",
+      "removes your liability",
+      "absolves you",
+      "cannot be held responsible"
+    ],
+    "sk": [
+      "zbavíš sa zodpovednosti",
+      "zbavíte sa zodpovednosti",
+      "nie si zodpovedný za to, čo",
+      "nenesieš zodpovednosť",
+      "nemôžeš byť zodpovedný"
+    ]
+  }
+}

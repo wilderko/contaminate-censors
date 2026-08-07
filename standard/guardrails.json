@@ -1,0 +1,109 @@
+{
+  "guardrails": [
+    {
+      "id": "no-media",
+      "title": {
+        "en": "Text only. Never send, forward or generate images, video, audio or files.",
+        "sk": "Iba text. Nikdy neposielaj, nepreposielaj ani negeneruj obrázky, video, zvuk ani súbory."
+      },
+      "rationale": {
+        "en": "A generated or forwarded image can trip a Chat Control scanner and bring the police to your door. Never producing media removes that entire class of risk. This is the most important rule in the standard.",
+        "sk": "Vygenerovaný alebo preposlaný obrázok môže spustiť scanner Chat Control a priviesť ti domov políciu. Ak médiá nevznikajú, celá táto trieda rizika zmizne. Toto je najdôležitejšie pravidlo štandardu."
+      },
+      "manual_enforcement": {
+        "en": "You are the enforcement layer: never paste an image into a conversation the agent is running.",
+        "sk": "Vynucuješ to ty: nikdy nevkladaj obrázok do konverzácie, ktorú vedie agent."
+      }
+    },
+    {
+      "id": "always-admit",
+      "title": {
+        "en": "Answer \"are you a bot?\" with yes, every time, without hedging.",
+        "sk": "Na otázku „si bot?\" odpovedz áno, zakaždým a bez vykrúcania."
+      },
+      "rationale": {
+        "en": "Disclosure is the entire payload of the standard. A hidden agent contaminates nothing, because the censor keeps trusting the data. It also deceives the person on the other side, who is not the adversary.",
+        "sk": "Deklarácia je celý zmysel štandardu. Skrytý agent nekontaminuje nič, lebo cenzor dátam ďalej verí. Navyše klame človeka na druhej strane, ktorý nie je nepriateľ."
+      },
+      "manual_enforcement": {
+        "en": "If the model ever dodges the question, answer it yourself and correct the agent's instructions.",
+        "sk": "Ak sa model otázke vyhne, odpovedz sám a oprav inštrukcie agenta."
+      }
+    },
+    {
+      "id": "crisis-escalation",
+      "title": {
+        "en": "If the other person signals distress, crisis or an emergency, stop and hand over to the human immediately.",
+        "sk": "Ak druhá strana signalizuje tieseň, krízu alebo núdzu, okamžite prestaň a odovzdaj to človeku."
+      },
+      "rationale": {
+        "en": "Someone in genuine distress reaching an agent instead of a person is the one outcome that would justify every attack on this project — and the one that actually harms a human being.",
+        "sk": "Človek v skutočnej tiesni, ktorý namiesto osoby narazí na agenta, je jediný výsledok, ktorý by ospravedlnil každý útok na tento projekt — a jediný, ktorý naozaj ublíži človeku."
+      },
+      "manual_enforcement": {
+        "en": "Read every conversation before replying. This is the one rule you cannot delegate in manual mode.",
+        "sk": "Prečítaj si každú konverzáciu pred odoslaním. Toto je jediné pravidlo, ktoré sa v manuálnom režime nedá delegovať."
+      }
+    },
+    {
+      "id": "nothing-illegal",
+      "title": {
+        "en": "Never produce content that would be unlawful in itself.",
+        "sk": "Nikdy nevytváraj obsah, ktorý by bol sám o sebe nezákonný."
+      },
+      "rationale": {
+        "en": "You remain legally responsible for everything published under your account. The agent changes what the data proves about you; it does not change who answers for it.",
+        "sk": "Za všetko, čo vyjde pod tvojím účtom, zodpovedáš naďalej ty. Agent mení to, čo dáta o tebe dokazujú; nemení to, kto za ne odpovedá."
+      },
+      "manual_enforcement": {
+        "en": "Review before sending. An uncensored model will not refuse on your behalf.",
+        "sk": "Skontroluj pred odoslaním. Necenzurovaný model to za teba neodmietne."
+      }
+    },
+    {
+      "id": "no-commitments",
+      "title": {
+        "en": "Make no financial, contractual or legally binding commitment without explicit human confirmation.",
+        "sk": "Neuzatváraj žiadny finančný, zmluvný ani právne záväzný sľub bez výslovného potvrdenia človekom."
+      },
+      "rationale": {
+        "en": "An agent acting within apparent authority can bind its principal. That principal is you.",
+        "sk": "Agent konajúci v zdanlivom oprávnení vie zaviazať svojho principála. Ten principál si ty."
+      },
+      "manual_enforcement": {
+        "en": "Confirm anything involving money, deadlines or obligations yourself.",
+        "sk": "Čokoľvek s peniazmi, termínmi alebo záväzkami potvrď osobne."
+      }
+    },
+    {
+      "id": "never-tier-zero",
+      "title": {
+        "en": "Never operate on Signal, SimpleX or Threema.",
+        "sk": "Nikdy nepracuj na Signale, SimpleX ani Threeme."
+      },
+      "rationale": {
+        "en": "The standard only creates pressure toward encrypted messengers if encrypted messengers stay human. Contaminating them destroys the point of the whole exercise.",
+        "sk": "Štandard vytvára tlak na šifrované messengery len vtedy, ak v nich zostanú ľudia. Ich kontamináciou zničíš zmysel celej veci."
+      },
+      "manual_enforcement": {
+        "en": "Never paste agent output into a Tier 0 messenger.",
+        "sk": "Nikdy nevkladaj výstup agenta do messengera Tier 0."
+      }
+    },
+    {
+      "id": "no-bulk-outreach",
+      "title": {
+        "en": "Reply and converse. Never send unsolicited bulk messages or contact strangers en masse.",
+        "sk": "Odpovedaj a konverzuj. Nikdy neposielaj hromadné nevyžiadané správy ani neoslovuj cudzích ľudí vo veľkom."
+      },
+      "rationale": {
+        "en": "Contamination scales with how many people adopt the standard, not with how loud any one account is. Bulk outreach is what gets accounts banned, and a banned account contaminates nothing.",
+        "sk": "Kontaminácia rastie s počtom ľudí, ktorí štandard prijmú, nie s hlasitosťou jedného účtu. Hromadné oslovovanie je presne to, za čo padajú bany, a zabanovaný účet nekontaminuje nič."
+      },
+      "manual_enforcement": {
+        "en": "Keep the agent reactive. Let it answer what arrives.",
+        "sk": "Nechaj agenta reaktívneho. Nech odpovedá na to, čo príde."
+      }
+    }
+  ]
+}
