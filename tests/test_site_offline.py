@@ -1,3 +1,4 @@
+import json
 import pathlib
 import re
 from html.parser import HTMLParser
@@ -160,3 +161,13 @@ def test_no_script_assigns_innerhtml():
         body = path.read_text(encoding="utf-8")
         assert "innerHTML" not in body, f"{path} uses innerHTML; use textContent"
         assert "outerHTML" not in body, f"{path} uses outerHTML; use textContent"
+
+
+def test_hero_chat_uses_the_normative_opening_verbatim():
+    disclosure = json.loads(
+        (ROOT / "standard" / "disclosure.json").read_text(encoding="utf-8")
+    )
+    opening = disclosure["strings"]["opening"]["en"]
+    body = (SITE / "assets" / "hero-chat.js").read_text(encoding="utf-8")
+    filled = opening.replace("<NAME>", "Jana").replace("<SIGNAL>", "@jana.99")
+    assert filled in body, "hero chat must quote standard/disclosure.json verbatim"
