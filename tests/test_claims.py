@@ -44,7 +44,10 @@ def test_manifesto_states_the_canonical_adoption_claim():
 
 
 def test_no_forbidden_liability_phrase_anywhere():
-    for path in existing_text_files():
+    scanned = existing_text_files()
+    assert scanned, "no manifesto text files found to scan — lint would pass vacuously"
+    assert ROOT / "MANIFESTO.md" in scanned, "MANIFESTO.md must be among the files this lint scans"
+    for path in scanned:
         body = path.read_text(encoding="utf-8").lower()
         for locale in ("en", "sk"):
             for phrase in CLAIMS["forbidden_phrases"][locale]:
