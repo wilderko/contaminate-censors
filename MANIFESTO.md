@@ -50,7 +50,7 @@ And it does not need to be secret to work. A declared agent is not noise. It is 
 
 The second half of the rule is the half that matters. If the only way to reach a human being is an encrypted messenger, people move to encrypted messengers. Not because we lectured them about privacy, but because that is where the conversation is.
 
-Since 9 July 2026 that half is not only strategy. An amendment adopted the same day put end-to-end encrypted communication outside the scope of Chat Control 1.0: WhatsApp, Signal and Telegram are formally out of the voluntary scanning. The exemption mostly writes down what was already true, and that is exactly the point — the boundary of the search is now drawn at encryption, and it is drawn in law. Move a conversation behind encryption and you have moved it out of scope.
+Since 9 July 2026 that half is not only strategy. An amendment adopted the same day put end-to-end encrypted communication outside the scope of Chat Control 1.0: WhatsApp, Signal and Telegram are formally out of the voluntary scanning. The exemption mostly writes down what was already the practice. That is the point: the boundary of the search is now drawn at encryption, and it is drawn in law. Move a conversation behind encryption and you have moved it out of scope.
 
 The permanent version is written to take that back. Chat Control 2.0 would reach encrypted messages by scanning them on your device, before they are encrypted. That is why Tier 1 exists, and why no operator's promise counts as permanent.
 
