@@ -36,8 +36,8 @@
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", "DejaVu Sans Mono", monospace;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
 
-  --shell: 50rem;
-  --gutter: 12rem;
+  --shell: 52rem;
+  --gutter: 14rem;
   --gutter-gap: 2.5rem;
   --scan-key: 4rem;        /* fits the longest key either language uses: VERDICT / VERDIKT */
 }
@@ -135,7 +135,7 @@ button,
   letter-spacing: -0.01em;
   color: var(--eu);
   margin: 1rem 0 0;
-  max-width: 34ch;
+  max-width: 46ch;
 }
 
 /* ---- the scan gutter ----------------------------------------------------- */
@@ -167,25 +167,20 @@ button,
 .scan-v { color: var(--ink); }
 .scan-verdict .scan-v { color: var(--flag-ink); font-weight: 700; }
 
+/* The verdict is the conclusion, so it gets the full width of the gutter
+ * rather than the key/value split the other rows use: "SYNTHETIC · NO SIGNAL"
+ * does not fit beside its own label. */
+.scan-verdict { display: block; }
+.scan-verdict .scan-k,
+.scan-verdict .scan-v { display: block; }
+
 /* The verdict is written into the HTML, so with scripting off it is simply
  * there. hero-chat.js adds .is-pending on load and removes it a beat after the
- * last message lands, so the machine is seen to conclude. */
-.scan-verdict { position: relative; }
-
+ * last message lands, so the machine is seen to conclude. The value keeps its
+ * space while hidden, so nothing below it moves when the verdict lands. */
 .scan-verdict .scan-v { transition: opacity 260ms linear; }
 .scan-verdict.is-pending .scan-v { opacity: 0; }
-
-.scan-verdict::after {
-  /* Sits where .scan-v would: the key's flex basis plus the row gap. */
-  content: "\2026";
-  position: absolute;
-  left: calc(var(--scan-key) + 0.6rem);
-  top: 0;
-  opacity: 0;
-  color: var(--ink-soft);
-}
-
-.scan-verdict.is-pending::after { opacity: 1; }
+.scan-verdict.is-pending .scan-k::after { content: " \2026"; }
 
 .block-body > *:first-child { margin-top: 0; }
 .block-body p,
@@ -421,7 +416,12 @@ a { color: var(--eu); text-underline-offset: 0.2em; text-decoration-thickness: 1
     margin-bottom: 1.5rem;
   }
 
+  /* Collapsed to a log line, the verdict goes back inline with the others. */
   .scan-k { flex: 0 0 auto; }
+  .scan-verdict { display: flex; }
+  .scan-verdict .scan-k,
+  .scan-verdict .scan-v { display: inline; }
+
   .msg.agent { margin-left: 1.25rem; }
 }
 
