@@ -5,7 +5,7 @@ import re
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CLAIMS = json.loads((ROOT / "standard" / "claims.json").read_text(encoding="utf-8"))
 
-TEXT_FILES = ["MANIFESTO.md", "MANIFESTO.sk.md"]
+TEXT_FILES = ["MANIFESTO.md", "MANIFESTO.sk.md", "README.md"]
 SECTIONS = [
     "What happened",
     "What we are not going to do",
