@@ -10,5 +10,7 @@ export function normaliseHandle(raw) {
 
 export function buildBadge(raw) {
   const handle = normaliseHandle(raw);
+  // Safe as a plain string replacement only because HANDLE excludes "$": a
+  // handle containing "$" would otherwise be read as a $-pattern by replace().
   return handle === null ? null : BADGE_TEMPLATE.replace("{handle}", handle);
 }

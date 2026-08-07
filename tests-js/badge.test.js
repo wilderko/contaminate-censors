@@ -33,6 +33,22 @@ test("rejects absurdly long input", () => {
   assert.equal(buildBadge("a".repeat(65)), null);
 });
 
+test("accepts exactly 64 characters", () => {
+  const handle = "a".repeat(64);
+  assert.equal(normaliseHandle(handle), handle);
+});
+
+test("rejects unicode look-alikes and control characters", () => {
+  // U+0430 CYRILLIC SMALL LETTER A standing in for ASCII "a" (homoglyph).
+  assert.equal(buildBadge("\u0430lice"), null);
+  // U+202E RIGHT-TO-LEFT OVERRIDE.
+  assert.equal(buildBadge("\u202Ealice"), null);
+  // U+200B ZERO WIDTH SPACE, embedded mid-string so trim() cannot mask it.
+  assert.equal(buildBadge("al\u200Bice"), null);
+  // U+1F916 ROBOT FACE emoji.
+  assert.equal(buildBadge("alice\u{1F916}"), null);
+});
+
 test("rejects non-string input", () => {
   assert.equal(buildBadge(null), null);
   assert.equal(buildBadge(undefined), null);
