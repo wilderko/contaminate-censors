@@ -131,13 +131,52 @@ def test_disclosure_documents_every_placeholder_it_uses():
         )
 
 
-def test_escalation_slovak_phrase_makes_no_assumption_about_the_owners_gender():
-    """The standard does not know whether the account owner is a man or a woman,
-    so the Slovak handover must not use a gendered pronoun for them."""
+def slovak_handover_phrase():
+    """The Slovak blockquote in escalation.md, as one string.
+
+    Unlike the disclosure strings, this phrase is hand-written prose with no
+    JSON source of truth, so it needs its own pins rather than being checked
+    against standard/disclosure.json.
+    """
     body = (PACK / "escalation.md").read_text(encoding="utf-8")
     blocks = [b for b in body.split("\n\n") if b.startswith("> ") and "vybavujem" in b]
     assert len(blocks) == 1, "expected exactly one Slovak handover phrase in escalation.md"
-    slovak = blocks[0]
+    return " ".join(line[2:] for line in blocks[0].splitlines())
+
+
+# Slovak inflects personal names here too, and escalation.md has no generator to
+# keep it honest: reverting "za <NAME_AKUZATIV>" to "za <NAME>" would otherwise
+# ship "za Jana vybavujem" with every test still green. "za" in the sense of "on
+# behalf of" governs the accusative; the second clause names the person in the
+# nominative as its subject, which is also what keeps the phrase gender-neutral.
+ESCALATION_SK_CASE_POSITIONS = (
+    "za <NAME_AKUZATIV> vybavujem",
+    "<NAME> sa ozve",
+)
+
+
+def test_escalation_slovak_phrase_inflects_the_name_by_case():
+    slovak = slovak_handover_phrase()
+    for fragment in ESCALATION_SK_CASE_POSITIONS:
+        assert fragment in slovak, (
+            f"the Slovak handover phrase no longer reads {fragment!r} — the name must "
+            "carry the case its position governs, or substitution produces "
+            "ungrammatical Slovak"
+        )
+
+
+def test_escalation_slovak_phrase_uses_only_declared_placeholders():
+    """A case form invented here but never declared in standard/disclosure.json
+    is a field persona.md never asks for, so nothing would ever fill it in."""
+    declared = set(load("disclosure")["placeholders"])
+    used = set(re.findall(r"<[A-Z_]+>", slovak_handover_phrase()))
+    assert used <= declared, f"escalation.md uses undeclared {used - declared}"
+
+
+def test_escalation_slovak_phrase_makes_no_assumption_about_the_owners_gender():
+    """The standard does not know whether the account owner is a man or a woman,
+    so the Slovak handover must not use a gendered pronoun for them."""
+    slovak = slovak_handover_phrase()
     for gendered in ("jemu", "mu", "jej", "ho", "ju", "neho", "nemu", "ňu", "nej", "ňou", "nim"):
         assert not re.search(rf"\b{gendered}\b", slovak, re.IGNORECASE), (
             f"Slovak handover phrase uses gendered pronoun '{gendered}' for the owner"
