@@ -272,7 +272,7 @@ h2 .h2-n {
  * off at Tier 0: it is the one row on the page the machine has nothing to say
  * about. */
 
-#tiers { border-top: 1px solid var(--rule); margin-top: 1.75rem; }
+#tiers { border-top: 1px solid var(--rule); margin: 1.75rem 0; }
 
 .tier {
   display: grid;
@@ -282,7 +282,10 @@ h2 .h2-n {
   border-bottom: 1px solid var(--rule);
 }
 
-.tier-n {
+/* Scoped to .tier so it outweighs `.manifesto-body p`: the register now sits
+ * inside section 3 of the manifesto, and the paragraph rhythm there would
+ * otherwise push a bottom margin under the tier's numeral. */
+.tier .tier-n {
   font-family: var(--mono);
   font-size: 2.6rem;
   font-weight: 700;
@@ -428,7 +431,7 @@ a { color: var(--eu); text-underline-offset: 0.2em; text-decoration-thickness: 1
 @media (max-width: 34rem) {
   body { font-size: 1rem; padding: 0 1rem 3.5rem; }
   .tier { grid-template-columns: 2.5rem minmax(0, 1fr); column-gap: 0.85rem; }
-  .tier-n { font-size: 2rem; }
+  .tier .tier-n { font-size: 2rem; }
   .msg { max-width: none; }
 }
 

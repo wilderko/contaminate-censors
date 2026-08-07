@@ -5,6 +5,7 @@ now, and it is rendered by tools/build_site.py rather than hand-copied, so these
 tests hold the copy on the page to the file it came from.
 """
 import importlib.util
+import json
 import pathlib
 import re
 
@@ -62,16 +63,60 @@ def test_both_pages_carry_every_manifesto_section():
 def test_the_full_text_of_every_paragraph_reaches_the_page():
     """A renderer that drops a block it does not understand would still produce a
     page that looks finished. Every plain paragraph of the source has to be on
-    the page, so silent loss is not possible."""
+    the page, so silent loss is not possible.
+
+    The one exception is the taxonomy prose of section 3, which the tier cards
+    state instead — verbatim from standard/tiers.json, and checked by the two
+    tests below and by tests/test_taxonomy_parity.py."""
     for code, page in PAGES.items():
         body = read(page)
-        for _, _, blocks in build_site.parse_sections(read(SOURCES[code])):
+        for number, _, blocks in build_site.parse_sections(read(SOURCES[code])):
             for kind, payload in blocks:
                 if kind != "p":
                     continue
+                if number == build_site.CARDS_SECTION and build_site.states_a_tier(payload):
+                    continue  # the cards stand in for this paragraph
                 if any(c in payload for c in "*[`"):
                     continue  # carries inline markup; checked by rendering it
                 assert payload in body, f"{code}: paragraph missing from page: {payload[:60]!r}"
+
+
+def test_the_tier_cards_replace_the_taxonomy_prose_rather_than_joining_it():
+    """The cards are section 3. Carrying both them and the prose they restate is
+    the fault this arrangement exists to remove, so the prose must be gone from
+    the page and the cards must be standing where it was — inside the section
+    that keeps the manifesto's own number 3, between sections 2 and 4."""
+    for code, page in PAGES.items():
+        body = read(page)
+        sections = build_site.parse_sections(read(SOURCES[code]))
+        replaced = [
+            payload
+            for number, _, blocks in sections
+            if number == build_site.CARDS_SECTION
+            for kind, payload in blocks
+            if kind == "p" and build_site.states_a_tier(payload)
+        ]
+        assert len(replaced) == 3, f"{code}: section 3 states {len(replaced)} tiers, expected 3"
+        for prose in replaced:
+            assert prose not in body, f"{code}: the page states a tier twice: {prose[:60]!r}"
+        assert body.index('id="manifesto-2"') < body.index('id="tiers"') < body.index(
+            'id="manifesto-4"'
+        ), f"{code}: the tier register is not where section 3 falls"
+
+
+def test_the_tier_cards_are_built_from_the_standard():
+    """Nothing on a card is typed onto the page: the names, definitions and
+    channel lists come from standard/tiers.json and the policy line from the
+    tier's agent_policy. A card that disagrees with the standard is a standard
+    that disagrees with itself."""
+    tiers = json.loads((ROOT / "standard" / "tiers.json").read_text(encoding="utf-8"))
+    for code, page in PAGES.items():
+        body = read(page)
+        language = build_site.LANGUAGES[code]
+        for tier in tiers["tiers"]:
+            assert f'<h3>Tier {tier["id"]} &middot; {tier["name"][code]}</h3>' in body
+            assert f'<p class="def">{tier["definition"][code]}</p>' in body
+            assert f'<p class="policy">{language["policies"][tier["agent_policy"]]}</p>' in body
 
 
 def test_a_slovak_date_is_not_rendered_as_a_list_item():
@@ -86,16 +131,22 @@ def test_a_slovak_date_is_not_rendered_as_a_list_item():
 
 
 def test_the_hand_written_parts_of_the_page_are_left_alone():
-    """The generator owns the region between the sentinels and nothing else."""
+    """The generator owns the region between the sentinels and nothing else.
+
+    The tier register moved inside that region when the cards became section 3,
+    so it is asserted there rather than above it: the hand-written hero stays
+    before the manifesto and the hand-written badge form stays after it."""
     for code, page in PAGES.items():
         body = read(page)
         assert body.count(build_site.BEGIN) == 1
         assert body.count(build_site.END) == 1
         assert body.index(build_site.BEGIN) < body.index(build_site.END)
         before = body[: body.index(build_site.BEGIN)]
+        generated = body[body.index(build_site.BEGIN) : body.index(build_site.END)]
         after = body[body.index(build_site.END) :]
         assert 'id="hero-chat"' in before
-        assert 'id="tiers"' in before
+        assert 'id="tiers"' not in before
+        assert 'id="tiers"' in generated
         assert 'id="badge-form"' in after
 
 

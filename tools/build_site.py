@@ -7,6 +7,13 @@ than hand-copied for the same reason the prompt pack is: a hand copy drifts, and
 a standard whose site and whose manifesto disagree within one release has no
 answer to "which one is it?".
 
+Section 3 is the exception. The manifesto states the taxonomy in prose because a
+document has to; the page states it as the register the standard actually is,
+and cards read better than three paragraphs that all start "Tier n is". So the
+tier prose is replaced in place by the cards, built from standard/tiers.json,
+under the section's own heading and number. The page is one document with eight
+sections, not a summary followed by the thing it summarised.
+
 Only the region between the sentinels is generated. Everything above and below
 them is hand-written and stays that way.
 
@@ -17,11 +24,17 @@ Run it, then commit the changed pages:
 tests/test_site_manifesto.py::test_generated_files_are_up_to_date calls the
 functions below in-process and compares, so running the suite never writes.
 """
+import json
 import pathlib
 import re
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
+
+TIERS = json.loads((ROOT / "standard" / "tiers.json").read_text(encoding="utf-8"))["tiers"]
+
+# The manifesto section the cards stand in for, by its own number.
+CARDS_SECTION = "3"
 
 BEGIN = "<!-- BEGIN GENERATED manifesto"
 END = "<!-- END GENERATED manifesto -->"
@@ -46,20 +59,34 @@ SCAN_STEP = 4
 
 LANGUAGES = {
     "en": {
+        "code": "en",
         "source": ROOT / "MANIFESTO.md",
         "page": SITE / "index.html",
         "keys": ("T", "Ingest", "Class", "Verdict"),
         "ingest": "Doc 0.1 §{number}/{total}",
         "classification": "Plaintext",
         "verdict": "Synthetic &middot; no signal",
+        # The one part of a tier card standard/tiers.json holds as a code
+        # (agent_policy) rather than as a sentence.
+        "policies": {
+            "required": "A declared agent handles this. Always.",
+            "recommended": "Your call. The standard recommends an agent.",
+            "forbidden": "No agent, ever.",
+        },
     },
     "sk": {
+        "code": "sk",
         "source": ROOT / "MANIFESTO.sk.md",
         "page": SITE / "sk" / "index.html",
         "keys": ("Čas", "Príjem", "Trieda", "Verdikt"),
         "ingest": "Dok 0.1 §{number}/{total}",
         "classification": "Čitateľné",
         "verdict": "Syntetické &middot; žiadny signál",
+        "policies": {
+            "required": "Tieto kanály vedie deklarovaný agent. Vždy.",
+            "recommended": "Tvoje rozhodnutie. Štandard odporúča agenta.",
+            "forbidden": "Sem agent nevstúpi. Nikdy.",
+        },
     },
 }
 
@@ -182,6 +209,70 @@ def render_scan(language, index, total, number):
     return lines
 
 
+def states_a_tier(paragraph):
+    """True for a paragraph of the manifesto that states one tier of the taxonomy.
+
+    Recognised by its run of channels, which tests/test_taxonomy_parity.py pins
+    to standard/tiers.json in both manifestos. Matching the channels rather than
+    "Tier n" means the rule reads the same list the cards are built from, so the
+    prose and the cards cannot be about different taxonomies.
+    """
+    return any(", ".join(tier["channels"]) in paragraph for tier in TIERS)
+
+
+def render_tiers(language):
+    """The tier register, built from standard/tiers.json.
+
+    Every string here is either the standard's own or the policy sentence for
+    this tier's agent_policy. Nothing is re-worded on the way to the page.
+    """
+    code = language["code"]
+    lines = ['      <div id="tiers">']
+    for tier in TIERS:
+        name = escape(tier["name"][code])
+        lines += [
+            f'        <div class="tier t{tier["id"]}">',
+            f'          <p class="tier-n" aria-hidden="true">{tier["id"]}</p>',
+            '          <div class="tier-text">',
+            f'            <h3>Tier {tier["id"]} &middot; {name}</h3>',
+            f'            <p class="def">{escape(tier["definition"][code])}</p>',
+            f'            <p class="channels">{escape(" · ".join(tier["channels"]))}</p>',
+            f'            <p class="policy">{escape(language["policies"][tier["agent_policy"]])}</p>',
+            "          </div>",
+            "        </div>",
+        ]
+    lines.append("      </div>")
+    return lines
+
+
+def render_blocks(blocks, number, language):
+    """One section's blocks, with the cards standing in for the tier prose."""
+    lines = []
+    cards_placed = False
+    for kind, payload in blocks:
+        if kind == "p" and number == CARDS_SECTION and states_a_tier(payload):
+            if not cards_placed:
+                lines += render_tiers(language)
+                cards_placed = True
+            continue  # the cards say this, verbatim from the standard
+        if kind == "p":
+            lines.append(f"      <p>{render_inline(payload)}</p>")
+        else:
+            lines.append("      <ol>")
+            for item in payload:
+                lines.append(f"        <li>{render_inline(item)}</li>")
+            lines.append("      </ol>")
+    if number == CARDS_SECTION and not cards_placed:
+        # Section 3 no longer states the tiers the way states_a_tier() looks for.
+        # Shipping the cards nowhere, or the prose and the cards both, are the
+        # two failures this replacement exists to prevent, so neither is allowed
+        # to happen quietly.
+        raise ValueError(
+            f"section {CARDS_SECTION} states no tier, so the cards have no place to go"
+        )
+    return lines
+
+
 def render_manifesto(markdown, language):
     sections = parse_sections(markdown)
     total = len(sections)
@@ -193,14 +284,7 @@ def render_manifesto(markdown, language):
         lines.append(
             f'      <h2><span class="h2-n">{number}</span>{render_inline(title)}</h2>'
         )
-        for kind, payload in blocks:
-            if kind == "p":
-                lines.append(f"      <p>{render_inline(payload)}</p>")
-            else:
-                lines.append("      <ol>")
-                for item in payload:
-                    lines.append(f"        <li>{render_inline(item)}</li>")
-                lines.append("      </ol>")
+        lines += render_blocks(blocks, number, language)
         lines.append("    </div>")
         lines.append("  </section>")
         if index < total:
