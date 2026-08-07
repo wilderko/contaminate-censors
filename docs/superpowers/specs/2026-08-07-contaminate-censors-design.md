@@ -135,6 +135,18 @@ Track do.
 | `synthetic.eu` | **TAKEN** | 6 NS, SOA record. |
 | `notme.org`, `contaminate.org` | **TAKEN** | RDAP 200. |
 
+**Deployment split (owner's decision, 2026-08-07):**
+
+- **`contaminatecensors.org`** — the public-facing site: manifesto, the tier
+  taxonomy, the badge generator. This is what gets shared and linked.
+- **`notme.chat`** — the GitHub repository: the standard as JSON and the prompt
+  pack that replaces unencrypted communication with declared agents. Serve it as
+  a redirect to the repo, or as GitHub Pages for the repo.
+
+Consequence for implementation: the site's "adopt it" call to action links to
+`https://notme.chat`, and the README's canonical site link is
+`https://contaminatecensors.org`.
+
 ### 6.2 Slogans
 
 - Cenzor dostane robota. Priatelia dostanú teba. / *The censor gets a robot. Your friends get you.*
