@@ -1,6 +1,27 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BADGE_TEMPLATE, buildBadge, normaliseHandle } from "../site/assets/badge.js";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import vm from "node:vm";
+
+// site/assets/badge.js is a classic script so that the pages work when opened
+// from file:// — a module script would be blocked there. A classic script has
+// nothing to import, so the test evaluates the real file and picks up the
+// bindings it declares. That keeps one source of truth: the code under test is
+// byte-for-byte the code the page runs, not a copy of it.
+const SOURCE = readFileSync(
+  fileURLToPath(new URL("../site/assets/badge.js", import.meta.url)),
+  "utf8"
+);
+const { BADGE_TEMPLATE, buildBadge, normaliseHandle } = vm.runInNewContext(
+  `${SOURCE}\n;({ BADGE_TEMPLATE, buildBadge, normaliseHandle });`
+);
+
+test("the page's own script defines everything the badge UI uses", () => {
+  assert.equal(typeof buildBadge, "function");
+  assert.equal(typeof normaliseHandle, "function");
+  assert.equal(typeof BADGE_TEMPLATE, "string");
+});
 
 test("template states the rule and points at Signal", () => {
   assert.match(BADGE_TEMPLATE, /Non-E2EE = AI/);

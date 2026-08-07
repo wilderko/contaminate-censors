@@ -33,7 +33,7 @@ Then put this in your bio on every Tier 2 network:
 | `MANIFESTO.md`, `MANIFESTO.sk.md` | The manifesto |
 | `standard/` | The standard as machine-readable JSON — the single source of truth |
 | `promptpack/` | Copy-paste rules for any chat model, generated from `standard/`. No self-hosting |
-| `site/` | The bilingual website — English at `site/index.html`, Slovak at `site/sk/index.html`. Static, no build step, no external requests |
+| `site/` | The bilingual website — English at `site/index.html`, Slovak at `site/sk/index.html`. Static, no build step, no external requests, opens straight from `file://` |
 | `tools/` | Generates the normative prompt pack files from `standard/` |
 
 ## The three tiers

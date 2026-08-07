@@ -48,9 +48,15 @@ def test_both_pages_have_the_same_number_of_sections():
 
 
 def test_slovak_page_declares_its_language_and_links_back():
+    """The link names index.html rather than the directory: under file:// a
+    directory href opens a file listing, because nothing resolves the index."""
     body = SK.read_text(encoding="utf-8")
     assert '<html lang="sk">' in body
-    assert 'href="../"' in body
+    assert 'href="../index.html"' in body
+
+
+def test_english_page_links_to_the_slovak_page_by_filename():
+    assert 'href="sk/index.html"' in EN.read_text(encoding="utf-8")
 
 
 def test_slovak_page_uses_relative_asset_paths():

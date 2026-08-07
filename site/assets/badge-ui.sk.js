@@ -1,4 +1,5 @@
-import { buildBadge } from "./badge.js";
+// buildBadge comes from badge.js, loaded as a classic script just above this
+// one. No import, because a file:// page cannot fetch a module.
 
 const input = document.getElementById("badge-input");
 const output = document.getElementById("badge-output");

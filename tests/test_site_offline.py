@@ -156,6 +156,54 @@ def test_page_exposes_the_ids_later_tasks_bind_to():
         assert f'id="{element_id}"' in body, f"missing #{element_id}"
 
 
+def test_no_page_loads_a_module_script():
+    """Module scripts are fetched with CORS semantics, and a file:// document has
+    an opaque origin, so every browser blocks them when the page is opened from
+    disk: the hero chat renders as an empty box and the badge generator is dead.
+    The site must open correctly from file://, so all of its scripts are classic
+    scripts."""
+    for path in html_files():
+        body = path.read_text(encoding="utf-8")
+        assert 'type="module"' not in body, (
+            f"{path} loads a module script — it will not run from file://"
+        )
+
+
+def test_no_site_script_uses_es_module_syntax():
+    """Same reason, one level down: a classic script cannot import, and a nested
+    import from a module is blocked from file:// even when the outer script
+    somehow loads. Cross-file wiring is done by script order in the HTML."""
+    for path in script_files():
+        body = path.read_text(encoding="utf-8")
+        found = re.search(r"^\s*(import|export)\s", body, re.M)
+        assert not found, f"{path} uses ES module syntax: {found.group(0).strip()}"
+
+
+def test_the_badge_helper_loads_before_the_badge_ui():
+    """badge-ui.js reads buildBadge off the global scope, which only exists if
+    badge.js ran first. Nothing but source order enforces that."""
+    for path in html_files():
+        body = path.read_text(encoding="utf-8")
+        if "badge-ui" not in body:
+            continue
+        assert body.index("badge.js") < body.index("badge-ui"), (
+            f"{path} loads the badge UI before badge.js"
+        )
+
+
+def test_language_links_name_the_file_not_the_directory():
+    """A directory href opens a file listing under file://, not the page: only an
+    HTTP server resolves "sk/" to "sk/index.html"."""
+    for path in html_files():
+        body = path.read_text(encoding="utf-8")
+        for href in re.findall(r'href="([^"]+)"', body):
+            if is_remote(href) or href.startswith("#"):
+                continue
+            assert not href.endswith("/"), (
+                f"{path} links to directory {href!r} — name index.html explicitly"
+            )
+
+
 def test_no_script_assigns_innerhtml():
     for path in script_files() + html_files():
         body = path.read_text(encoding="utf-8")
