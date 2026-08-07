@@ -96,6 +96,29 @@ def test_manifestos_have_the_same_section_count():
     assert len(en) == len(sk)
 
 
+def manifesto_headings(name):
+    body = (ROOT / name).read_text(encoding="utf-8")
+    return re.findall(r"^##\s+\d*\.?\s*(.+?)\s*$", body, re.M)
+
+
+def test_manifestos_have_the_same_sections_in_the_same_order():
+    """SECTIONS[i] and SK_SECTIONS[i] are counterparts, so the two files must agree
+    position by position. Counting sections or checking membership is not enough:
+    both pass on shuffled headings."""
+    en = manifesto_headings("MANIFESTO.md")
+    sk = manifesto_headings("MANIFESTO.sk.md")
+    assert len(en) == len(SECTIONS), f"MANIFESTO.md has {len(en)} sections: {en}"
+    assert len(sk) == len(SK_SECTIONS), f"MANIFESTO.sk.md has {len(sk)} sections: {sk}"
+    for index, (expected_en, expected_sk) in enumerate(zip(SECTIONS, SK_SECTIONS)):
+        assert en[index] == expected_en, (
+            f"MANIFESTO.md section {index + 1} is {en[index]!r}, expected {expected_en!r}"
+        )
+        assert sk[index] == expected_sk, (
+            f"MANIFESTO.sk.md section {index + 1} is {sk[index]!r}, expected "
+            f"{expected_sk!r} — the Slovak counterpart of {expected_en!r}"
+        )
+
+
 def test_slovak_manifesto_states_the_canonical_claims():
     body = (ROOT / "MANIFESTO.sk.md").read_text(encoding="utf-8")
     assert CLAIMS["canonical"]["evidentiary_value"]["sk"] in body
