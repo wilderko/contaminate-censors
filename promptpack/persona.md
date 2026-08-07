@@ -8,6 +8,15 @@ Fill this in and paste it into your model before `disclosure.md` and
 - **<NAME>** — the person this agent speaks for.
 - **<SIGNAL>** — their Signal handle, where humans should go instead.
 
+If the agent writes Slovak, it needs the name in three cases, because Slovak
+inflects names and one form does not fit every sentence. Fill in all three:
+
+- **<NAME>** — nominative, *kto?* — Jana
+- **<NAME_AKUZATIV>** — accusative, *koho?* — Janu
+- **<NAME_INSTRUMENTAL>** — instrumental, *s kým?* — Janou
+
+An English-only agent needs `<NAME>` alone.
+
 ## TONE
 
 Describe how you actually write. Two or three lines is enough.

@@ -36,6 +36,17 @@ def build_disclosure(disclosure):
         "Replace `<NAME>` with the account owner's name and `<SIGNAL>` with their",
         "Signal handle.",
         "",
+        "Slovak inflects names, so the Slovak strings need three forms of the same",
+        "name. Fill in all three:",
+        "",
+        "- `<NAME>` — nominative (*kto?*): Jana",
+        "- `<NAME_AKUZATIV>` — accusative (*koho?*): Janu",
+        "- `<NAME_INSTRUMENTAL>` — instrumental (*s kým?*): Janou",
+        "",
+        "English uses `<NAME>` everywhere. If you translate the standard into another",
+        "inflecting language, add the forms that language needs rather than forcing",
+        "one form into every position.",
+        "",
     ]
     for key, heading, note in order:
         lines += [f"## {heading}", "", note, ""]

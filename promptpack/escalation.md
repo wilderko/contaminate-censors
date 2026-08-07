@@ -18,8 +18,12 @@ than a feature. The v0.2 runtime sends these to you over Signal automatically.
 > This is past what I handle for <NAME>. I'm bringing them in — they'll reply
 > here, or you can reach them directly on Signal: <SIGNAL>
 
-> Toto je za hranicou toho, čo za <NAME> vybavujem. Odovzdávam to jemu — ozve sa
-> tu, prípadne ho zastihneš priamo na Signale: <SIGNAL>
+> Toto je za hranicou toho, čo za <NAME_AKUZATIV> vybavujem. Odovzdávam to
+> ďalej — <NAME> sa ozve tu, prípadne napíš rovno na Signal: <SIGNAL>
+
+The Slovak line uses the accusative form of the name (`<NAME_AKUZATIV>`: Janu)
+where the sentence calls for it, and names the person instead of saying "him" or
+"her" — the standard does not know the owner's gender. See `persona.md`.
 
 ## Your side of it
 

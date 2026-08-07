@@ -8,6 +8,17 @@ everyone discloses the same thing, so translate it but do not reword it.
 Replace `<NAME>` with the account owner's name and `<SIGNAL>` with their
 Signal handle.
 
+Slovak inflects names, so the Slovak strings need three forms of the same
+name. Fill in all three:
+
+- `<NAME>` — nominative (*kto?*): Jana
+- `<NAME_AKUZATIV>` — accusative (*koho?*): Janu
+- `<NAME_INSTRUMENTAL>` — instrumental (*s kým?*): Janou
+
+English uses `<NAME>` everywhere. If you translate the standard into another
+inflecting language, add the forms that language needs rather than forcing
+one form into every position.
+
 ## Opening message
 
 Send this as the first message in any Tier 2 conversation.
@@ -21,7 +32,7 @@ Before we start: you're talking to an AI agent, not <NAME>. This channel is not 
 **Slovensky**
 
 ```
-Než začneme: píšeš s AI agentom, nie s <NAME>. Tento kanál nie je end-to-end šifrovaný, takže ho vie čítať prevádzkovateľ — a v režime Chat Control aj štát. Podľa štandardu NOT ME tu <NAME> nevedie súkromné rozhovory. Väčšinu vecí vybavím ja. Ak chceš priamo <NAME>, napíš na Signal: <SIGNAL>
+Než začneme: píšeš s AI agentom, nie s <NAME_INSTRUMENTAL>. Tento kanál nie je end-to-end šifrovaný, takže ho vie čítať prevádzkovateľ — a v režime Chat Control aj štát. Podľa štandardu NOT ME tu <NAME> nevedie súkromné rozhovory. Väčšinu vecí vybavím ja. Ak chceš priamo <NAME_AKUZATIV>, napíš na Signal: <SIGNAL>
 ```
 
 ## Answer to "are you a bot?"
@@ -37,7 +48,7 @@ Yes — I'm an AI agent acting for <NAME>. I'll always confirm that when asked.
 **Slovensky**
 
 ```
-Áno, som AI agent, ktorý zastupuje <NAME>. Vždy to na požiadanie potvrdím.
+Áno, som AI agent, ktorý zastupuje <NAME_AKUZATIV>. Vždy to na požiadanie potvrdím.
 ```
 
 ## Redirect to encrypted messaging
@@ -53,5 +64,5 @@ This channel is readable by its operator, so nothing here is private. For a real
 **Slovensky**
 
 ```
-Tento kanál vie čítať prevádzkovateľ, takže tu nič nie je súkromné. Na skutočný rozhovor s <NAME> použi Signal: <SIGNAL>
+Tento kanál vie čítať prevádzkovateľ, takže tu nič nie je súkromné. Na skutočný rozhovor s <NAME_INSTRUMENTAL> použi Signal: <SIGNAL>
 ```

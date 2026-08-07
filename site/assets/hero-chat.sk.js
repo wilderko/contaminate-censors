@@ -3,12 +3,12 @@ const SCRIPT = [
   {
     who: "Janin agent",
     side: "agent",
-    text: "Než začneme: píšeš s AI agentom, nie s Jana. Tento kanál nie je end-to-end šifrovaný, takže ho vie čítať prevádzkovateľ — a v režime Chat Control aj štát. Podľa štandardu NOT ME tu Jana nevedie súkromné rozhovory. Väčšinu vecí vybavím ja. Ak chceš priamo Jana, napíš na Signal: @jana.99"
+    text: "Než začneme: píšeš s AI agentom, nie s Janou. Tento kanál nie je end-to-end šifrovaný, takže ho vie čítať prevádzkovateľ — a v režime Chat Control aj štát. Podľa štandardu NOT ME tu Jana nevedie súkromné rozhovory. Väčšinu vecí vybavím ja. Ak chceš priamo Janu, napíš na Signal: @jana.99"
   },
   { who: "Marek", side: "them", text: "aha :) tak vo stvrtok o 18?" },
   { who: "Janin agent", side: "agent", text: "Štvrtok o 18:00 sedí. Zapísal som jej to do kalendára." },
   { who: "Marek", side: "them", text: "si bot?" },
-  { who: "Janin agent", side: "agent", text: "Áno, som AI agent, ktorý zastupuje Jana. Vždy to na požiadanie potvrdím." }
+  { who: "Janin agent", side: "agent", text: "Áno, som AI agent, ktorý zastupuje Janu. Vždy to na požiadanie potvrdím." }
 ];
 
 const host = document.getElementById("hero-chat");

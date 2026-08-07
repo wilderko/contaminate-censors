@@ -112,6 +112,38 @@ def test_persona_template_declares_the_required_fields():
         assert field in body
 
 
+def test_persona_template_asks_for_every_name_form_the_standard_uses():
+    """An adopter fills in persona.md and nothing else. Any name placeholder the
+    disclosure strings use has to be requested there, or it is never supplied and
+    the agent sends a literal <NAME_AKUZATIV> to a stranger."""
+    body = (PACK / "persona.md").read_text(encoding="utf-8")
+    for placeholder in load("disclosure")["placeholders"]:
+        assert placeholder in body, f"persona.md never asks for {placeholder}"
+
+
+def test_disclosure_documents_every_placeholder_it_uses():
+    body = (PACK / "disclosure.md").read_text(encoding="utf-8")
+    instructions = body.split("## ", 1)[0]
+    for placeholder in load("disclosure")["placeholders"]:
+        assert f"`{placeholder}`" in instructions, (
+            f"promptpack/disclosure.md does not explain {placeholder} — update the "
+            "prose in tools/build_promptpack.py"
+        )
+
+
+def test_escalation_slovak_phrase_makes_no_assumption_about_the_owners_gender():
+    """The standard does not know whether the account owner is a man or a woman,
+    so the Slovak handover must not use a gendered pronoun for them."""
+    body = (PACK / "escalation.md").read_text(encoding="utf-8")
+    blocks = [b for b in body.split("\n\n") if b.startswith("> ") and "vybavujem" in b]
+    assert len(blocks) == 1, "expected exactly one Slovak handover phrase in escalation.md"
+    slovak = blocks[0]
+    for gendered in ("jemu", "mu", "jej", "ho", "ju", "neho", "nemu", "ňu", "nej", "ňou", "nim"):
+        assert not re.search(rf"\b{gendered}\b", slovak, re.IGNORECASE), (
+            f"Slovak handover phrase uses gendered pronoun '{gendered}' for the owner"
+        )
+
+
 def test_quickstart_promises_twenty_minutes_and_needs_no_install():
     body = (PACK / "QUICKSTART.md").read_text(encoding="utf-8").lower()
     assert "20 minutes" in body

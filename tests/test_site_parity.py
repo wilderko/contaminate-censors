@@ -13,9 +13,24 @@ def standard(name):
     return json.loads((ROOT / "standard" / name).read_text(encoding="utf-8"))
 
 
+# The demo owner is Jana, so Slovak needs her name in three cases: nominative
+# (kto? Jana), accusative (koho? Janu) and instrumental (s kým? Janou).
+DEMO_VALUES = {
+    "<NAME>": "Jana",
+    "<NAME_AKUZATIV>": "Janu",
+    "<NAME_INSTRUMENTAL>": "Janou",
+    "<SIGNAL>": "@jana.99",
+}
+
+
 def filled(template):
     """A disclosure template as the demo conversation renders it."""
-    return template.replace("<NAME>", "Jana").replace("<SIGNAL>", "@jana.99")
+    text = template
+    for placeholder, value in DEMO_VALUES.items():
+        text = text.replace(placeholder, value)
+    left = re.findall(r"<[A-Z_]+>", text)
+    assert not left, f"no demo value for {left} — add it to DEMO_VALUES"
+    return text
 
 
 def test_slovak_page_exists():
@@ -82,16 +97,9 @@ def test_slovak_page_makes_no_forbidden_liability_claim():
 
 
 def test_slovak_hero_chat_quotes_the_slovak_disclosure_verbatim():
-    disclosure = json.loads(
-        (ROOT / "standard" / "disclosure.json").read_text(encoding="utf-8")
-    )
-    opening = (
-        disclosure["strings"]["opening"]["sk"]
-        .replace("<NAME>", "Jana")
-        .replace("<SIGNAL>", "@jana.99")
-    )
+    disclosure = standard("disclosure.json")
     body = (SITE / "assets" / "hero-chat.sk.js").read_text(encoding="utf-8")
-    assert opening in body
+    assert filled(disclosure["strings"]["opening"]["sk"]) in body
 
 
 def test_slovak_hero_chat_quotes_the_slovak_bot_question_verbatim():

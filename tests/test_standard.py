@@ -65,6 +65,60 @@ def test_disclosure_strings_use_only_declared_placeholders():
             assert used <= declared, f"{key}/{locale} uses undeclared {used - declared}"
 
 
+def test_every_declared_placeholder_is_actually_used():
+    import re
+
+    data = load("disclosure")
+    used = set()
+    for translations in data["strings"].values():
+        for locale in LOCALES:
+            used |= set(re.findall(r"<[A-Z_]+>", translations[locale]))
+    unused = set(data["placeholders"]) - used
+    assert not unused, f"declared but never used: {unused} — adopters would fill them in for nothing"
+
+
+# Slovak inflects personal names, so one <NAME> substituted into every position
+# produces "nie s Jana" where the sentence needs "nie s Janou". Each position
+# below is pinned to the case that position governs. The wording is normative,
+# so these fragments are not expected to drift.
+SK_CASE_POSITIONS = (
+    ("opening", "nie s <NAME_INSTRUMENTAL>"),
+    ("opening", "tu <NAME> nevedie"),
+    ("opening", "priamo <NAME_AKUZATIV>"),
+    ("bot_question", "zastupuje <NAME_AKUZATIV>"),
+    ("redirect", "rozhovor s <NAME_INSTRUMENTAL>"),
+)
+
+
+def test_slovak_disclosure_inflects_the_name_by_case():
+    strings = load("disclosure")["strings"]
+    for key, fragment in SK_CASE_POSITIONS:
+        assert fragment in strings[key]["sk"], (
+            f"{key}/sk no longer reads {fragment!r} — the name must carry the case "
+            "its position governs, or substitution produces ungrammatical Slovak"
+        )
+
+
+def test_no_slovak_string_puts_the_nominative_name_after_a_preposition():
+    """A rule rather than a fixture, so it also covers strings added later."""
+    for key, translations in load("disclosure")["strings"].items():
+        for preposition in (" s ", " so ", " pre ", " od ", " k ", " u ", " na "):
+            assert preposition + "<NAME>" not in translations["sk"], (
+                f"{key}/sk has nominative <NAME> after '{preposition.strip()}' — "
+                "that preposition governs another case"
+            )
+
+
+def test_english_disclosure_uses_no_case_marked_placeholders():
+    """English does not inflect names: <NAME> is the only name form it may use,
+    otherwise English adopters are asked for fields their language has no use for."""
+    import re
+
+    for key, translations in load("disclosure")["strings"].items():
+        names = set(re.findall(r"<NAME[A-Z_]*>", translations["en"]))
+        assert names <= {"<NAME>"}, f"{key}/en uses {names - {'<NAME>'}}"
+
+
 def test_disclosure_covers_the_three_required_moments():
     assert set(load("disclosure")["strings"]) == {"opening", "bot_question", "redirect"}
 
