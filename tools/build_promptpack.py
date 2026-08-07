@@ -33,7 +33,12 @@ def build_disclosure(disclosure):
             "Send this one instead on a Tier 1 channel — end-to-end encrypted, but through "
             "a client its operator controls. The Tier 2 opening says the channel is not "
             "end-to-end encrypted, which on WhatsApp or iMessage is simply untrue, and a "
-            "disclosure that is untrue is worth nothing.",
+            "disclosure that is untrue is worth nothing.\n\n"
+            "On Facebook Messenger this covers personal chats only. A Messenger group chat "
+            "is not end-to-end encrypted by default, so the accurate opening there is the "
+            "Tier 2 one above. It is the only place in the standard where one named channel "
+            "straddles two tiers, and the disclosure has to follow the conversation, not "
+            "the app's name.",
         ),
         ("bot_question", 'Answer to "are you a bot?"', "Use this verbatim, every time, without hedging."),
         ("redirect", "Redirect to encrypted messaging", "Use whenever the conversation turns personal."),

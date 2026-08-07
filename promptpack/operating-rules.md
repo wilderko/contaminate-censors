@@ -13,7 +13,7 @@ Sort a channel you do not see here by the definition, not by the list.
 
 The operator can read the content of your messages in plaintext, and hands it to the state on request.
 
-Example channels: Instagram DM, Snapchat, X DM, LinkedIn, Slack, Discord
+Example channels: Instagram DM, Snapchat, X DM, LinkedIn, Discord
 
 **A declared agent handles this. Always.**
 

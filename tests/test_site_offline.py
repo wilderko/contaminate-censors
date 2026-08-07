@@ -164,9 +164,11 @@ def test_no_page_loads_a_module_script():
     scripts."""
     for path in html_files():
         body = path.read_text(encoding="utf-8")
-        assert 'type="module"' not in body, (
-            f"{path} loads a module script — it will not run from file://"
-        )
+        # Attribute quoting is the author's choice, so match the attribute rather
+        # than one spelling of it: type='module' and type=module are the same
+        # blocked fetch as type="module".
+        found = re.search(r"""type\s*=\s*['"]?module""", body)
+        assert not found, f"{path} loads a module script — it will not run from file://"
 
 
 def test_no_site_script_uses_es_module_syntax():
@@ -175,7 +177,10 @@ def test_no_site_script_uses_es_module_syntax():
     somehow loads. Cross-file wiring is done by script order in the HTML."""
     for path in script_files():
         body = path.read_text(encoding="utf-8")
-        found = re.search(r"^\s*(import|export)\s", body, re.M)
+        # \b rather than \s: `import{x}from"y"` is valid, minified and would
+        # otherwise slip through. \b still refuses to match importScripts,
+        # which is a worker API and is caught by the network-API check instead.
+        found = re.search(r"^\s*(import|export)\b", body, re.M)
         assert not found, f"{path} uses ES module syntax: {found.group(0).strip()}"
 
 
@@ -191,16 +196,20 @@ def test_the_badge_helper_loads_before_the_badge_ui():
         )
 
 
-def test_language_links_name_the_file_not_the_directory():
+def test_local_links_name_a_file_not_a_directory():
     """A directory href opens a file listing under file://, not the page: only an
-    HTTP server resolves "sk/" to "sk/index.html"."""
+    HTTP server resolves "sk/" to "sk/index.html". Tested by requiring the last
+    path segment to carry an extension, because "sk" is as broken as "sk/" and
+    only the trailing slash is obvious."""
     for path in html_files():
         body = path.read_text(encoding="utf-8")
         for href in re.findall(r'href="([^"]+)"', body):
-            if is_remote(href) or href.startswith("#"):
+            if is_remote(href) or href.startswith(("#", "mailto:")):
                 continue
-            assert not href.endswith("/"), (
-                f"{path} links to directory {href!r} — name index.html explicitly"
+            last_segment = href.split("#")[0].split("?")[0].split("/")[-1]
+            assert "." in last_segment, (
+                f"{path} links to {href!r}, which names a directory — under file:// "
+                "that opens a listing. Name the file."
             )
 
 

@@ -57,6 +57,20 @@ def test_disclosure_says_which_opening_belongs_to_which_tier():
     assert "## Opening message — Tier 1" in body
 
 
+def test_disclosure_carves_messenger_group_chats_out_of_the_tier_one_opening():
+    """Facebook Messenger is the one named channel that straddles two tiers: its
+    personal chats are end-to-end encrypted by default, its group chats never
+    were. An adopter who reads "Messenger — Tier 1" and sends the Tier 1 opening
+    into a group chat states something false about the channel, which is the very
+    failure the second opening was added to prevent."""
+    body = (PACK / "disclosure.md").read_text(encoding="utf-8")
+    section = body.split("## Opening message — Tier 1", 1)[1].split("\n## ", 1)[0]
+    assert "group chat" in section, (
+        "the Tier 1 opening section does not tell adopters that Messenger group "
+        "chats take the Tier 2 opening"
+    )
+
+
 def test_operating_rules_contain_every_guardrail():
     body = (PACK / "operating-rules.md").read_text(encoding="utf-8")
     for guardrail in load("guardrails")["guardrails"]:

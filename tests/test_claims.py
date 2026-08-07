@@ -71,22 +71,41 @@ def test_manifesto_records_the_instagram_encryption_removal():
     assert "Instagram DM" in body
 
 
-def test_manifesto_records_the_encryption_carve_out_and_its_limit():
-    """Since the 9 July 2026 amendment, moving a conversation behind end-to-end
-    encryption takes it out of Chat Control 1.0's scope as a matter of law. The
-    manifesto must say that, and must say in the same breath that Chat Control
-    2.0 is written to take it back — otherwise the second half of the rule reads
-    as a settled victory rather than the reason Tier 1 exists."""
+def test_manifesto_states_the_encryption_carve_out_as_pending_not_as_law():
+    """Parliament adopted the end-to-end encryption exclusion at second reading on
+    9 July 2026, by 369 votes. That is a negotiating position: the amendments go
+    to the Council, whose own position of 2 July reinstated the derogation
+    unchanged, and the very article this manifesto cites is headlined "aims to
+    exclude". Section 1 argues procedure scrupulously on a vote that went against
+    us; arguing it loosely on a vote that went our way is the first thing a
+    hostile reader looks for. So the Council step must be named, the claim must
+    not be dressed as law, and Chat Control 2.0 must appear in the same breath."""
     body = (ROOT / "MANIFESTO.md").read_text(encoding="utf-8")
-    assert "Chat Control 1.0" in body
+    assert "369" in body
+    assert "Council" in body
+    assert "not law" in body
     assert "Chat Control 2.0" in body
 
 
-def test_slovak_manifesto_records_the_same_two_facts():
+def test_neither_manifesto_calls_telegram_end_to_end_encrypted():
+    """Telegram's default cloud chats are not end-to-end encrypted — only Secret
+    Chats are, and those are opt-in, per-conversation and mobile-only. Listing it
+    beside WhatsApp and Signal in a carve-out defined by end-to-end encryption is
+    the most recognisable privacy-literacy error there is, and by this standard's
+    own Tier 2 definition Telegram's cloud chats are readable: section 4 would
+    contradict section 3 two screens apart."""
+    for name in ("MANIFESTO.md", "MANIFESTO.sk.md"):
+        body = (ROOT / name).read_text(encoding="utf-8")
+        assert "Telegram" not in body, f"{name} names Telegram as encrypted"
+
+
+def test_slovak_manifesto_records_the_same_facts():
     body = (ROOT / "MANIFESTO.sk.md").read_text(encoding="utf-8")
     assert "8. mája 2026" in body
     assert "Instagram DM" in body
-    assert "Chat Control 1.0" in body
+    assert "369" in body
+    assert "Rady" in body
+    assert "nie zákon" in body
     assert "Chat Control 2.0" in body
 
 

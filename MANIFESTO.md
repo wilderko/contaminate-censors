@@ -10,7 +10,7 @@ On 9 July 2026 the European Parliament failed to stop it. Rejecting the Council'
 
 The permanent version is still coming. Five rounds of trilogue on the CSA Regulation have ended without agreement, the last on 29 June 2026. A sixth is expected in September 2026, under a presidency that has consistently sided with the scanning bloc.
 
-The law is not the only thing moving in one direction. On 8 May 2026 Meta removed end-to-end encryption from Instagram DM — it had been there since December 2023, buried in a per-conversation setting, and almost nobody switched it on, which Meta gave as the reason for taking it away. Instagram DM is now scanned, alongside Gmail, Snapchat, iCloud Mail, Xbox and Messenger's pre-2023 history.
+The law is not the only thing moving in one direction. On 8 May 2026 Meta began removing end-to-end encryption from Instagram DM — it had been there since 2023, buried in a per-conversation setting, and almost nobody switched it on, which Meta gave as the reason for taking it away. Instagram DM is now scanned, alongside Gmail, Snapchat, iCloud Mail, Xbox and the Messenger group chats that Meta's default encryption never covered.
 
 Encryption you have to opt into is encryption you can be told you never wanted.
 
@@ -32,9 +32,9 @@ We are going to make the search worthless.
 
 Every channel falls into one of three tiers, and the tier decides who does the talking.
 
-**Tier 2 — Read.** The operator can read your messages in plaintext and hands them over on request. Instagram DM, Snapchat, X DM, LinkedIn, Slack, Discord. **A declared AI agent handles these. Always.**
+**Tier 2 — Read.** The operator can read your messages in plaintext and hands them over on request. Instagram DM, Snapchat, X DM, LinkedIn, Discord. **A declared AI agent handles these. Always.**
 
-**Tier 1 — Promised.** Encrypted in personal chats, but through a proprietary client belonging to a company that harvests metadata, decides what the encryption covers — group chats and old history often not — and can switch on scanning whenever it is told to. WhatsApp, iMessage, Messenger. **Your call. We recommend an agent.**
+**Tier 1 — Promised.** Encrypted in personal chats, but through a proprietary client belonging to a company that harvests metadata, decides what the encryption covers — group chats and old history often not — and can switch on scanning whenever it is told to. WhatsApp, iMessage, Facebook Messenger. **Your call. We recommend an agent.**
 
 **Tier 0 — Sacred.** Open, auditable end-to-end encryption with minimal metadata. Signal, SimpleX, Threema. **No agent ever goes here. This is where humans meet.**
 
@@ -50,9 +50,11 @@ And it does not need to be secret to work. A declared agent is not noise. It is 
 
 The second half of the rule is the half that matters. If the only way to reach a human being is an encrypted messenger, people move to encrypted messengers. Not because we lectured them about privacy, but because that is where the conversation is.
 
-Since 9 July 2026 that half is not only strategy. An amendment adopted the same day put end-to-end encrypted communication outside the scope of Chat Control 1.0: WhatsApp, Signal and Telegram are formally out of the voluntary scanning. The exemption mostly writes down what was already the practice. That is the point: the boundary of the search is now drawn at encryption, and it is drawn in law. Move a conversation behind encryption and you have moved it out of scope.
+Since 9 July 2026 the boundary of the search is at least being argued in the right place. The chamber that could not find 361 votes to stop the scanning found 369 to put end-to-end encrypted communication outside its scope, naming WhatsApp and Signal as out of it. That is a negotiating position, not law. The amendments passed at second reading and go to the Council, which has until October to accept them — the same Council whose own position of 2 July reinstated the scanning derogation unchanged, and which reporting says may refuse the carve-out outright.
 
-The permanent version is written to take that back. Chat Control 2.0 would reach encrypted messages by scanning them on your device, before they are encrypted. That is why Tier 1 exists, and why no operator's promise counts as permanent.
+Take it for what it is, and then look at where Parliament drew the line. If the search stops at encryption, Tier 0 is not a preference — it is the far side of the line, and everything in Tier 2 sits inside it. The second half of our rule is the same sentence, written by the people writing the law.
+
+The permanent version is drafted to move the line again. Chat Control 2.0 would reach encrypted messages by scanning them on your device, before they are encrypted. That is why Tier 1 exists and why no operator's promise counts as permanent: Tier 1 is defined by an operator deciding what its encryption covers, and on Instagram that answer became nothing at all.
 
 Contamination is a function of how many people adopt the standard, not of how much any one account emits. One account shouting into the void is banned in a week and has contaminated nothing. A hundred thousand ordinary, unremarkable, entirely synthetic conversations make the whole archive worthless. So we are not asking you to be loud. We are asking you to be one of many.
 

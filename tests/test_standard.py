@@ -43,6 +43,18 @@ def test_facebook_messenger_is_tier_one():
     assert "Facebook Messenger" not in tiers[2]
 
 
+def test_employer_controlled_channels_are_not_listed():
+    """Slack is deliberately absent. Tier 2's policy is "always", and "always run
+    a declared agent on your employer's Slack" is advice that costs people their
+    jobs: the operator there is not merely a company that can suspend an account,
+    it is one that can end your income. Corporate Slack is also absent from the
+    Chat Control voluntary-scanning list, so an agent there contaminates nothing
+    the standard exists to devalue, and the opening disclosure is incoherent sent
+    to a colleague. Discord covers community chat."""
+    for tier in load("tiers")["tiers"]:
+        assert "Slack" not in tier["channels"]
+
+
 def test_instagram_dm_is_tier_two():
     """Meta removed end-to-end encryption from Instagram DM on 8 May 2026 — it had
     been opt-in since December 2023 and almost nobody enabled it, which was the
