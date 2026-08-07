@@ -1,0 +1,83 @@
+# NOT ME
+
+> **If it's not encrypted, it's not me.**
+
+A privacy standard for the third millennium, and the tools to adopt it.
+
+**Site: [contaminatecensors.org](https://contaminatecensors.org) · Standard and prompt pack: [notme.chat](https://notme.chat)**
+
+Any communication channel whose operator can read its content is handled by a
+**declared AI agent** — never by the human directly. The censor keeps the data
+and loses its meaning, and anyone who wants a real conversation moves to an
+encrypted messenger.
+
+**Read the manifesto: [English](MANIFESTO.md) · [Slovensky](MANIFESTO.sk.md)**
+
+## Adopt it in twenty minutes
+
+Nothing to install. See [`promptpack/QUICKSTART.md`](promptpack/QUICKSTART.md).
+
+Slovak inflects personal names. If your agent writes Slovak, `persona.md` asks
+for three forms of your name, not one — English needs only `<NAME>`.
+
+Then put this in your bio on every Tier 2 network:
+
+```
+🤖 Non-E2EE = AI. Real me: Signal @yourhandle
+```
+
+## What's here
+
+| Path | What it is |
+|---|---|
+| `MANIFESTO.md`, `MANIFESTO.sk.md` | The manifesto |
+| `standard/` | The standard as machine-readable JSON — the single source of truth |
+| `promptpack/` | Copy-paste rules for any chat model, generated from `standard/`. No self-hosting |
+| `site/` | The bilingual website — English at `site/index.html`, Slovak at `site/sk/index.html`. Static, no build step, no external requests |
+| `tools/` | Generates the normative prompt pack files from `standard/` |
+
+## The three tiers
+
+| Tier | | Examples | Rule |
+|---|---|---|---|
+| **2** | Read | Messenger, Instagram DM, X DM, LinkedIn, Slack, Discord | Declared agent. Always |
+| **1** | Promised | WhatsApp, iMessage | Your call. Agent recommended |
+| **0** | Sacred | Signal, SimpleX, Threema | No agent, ever |
+
+## What this is not
+
+No fingerprint spoofing, no device-ID rotation, no ban evasion, no proxy
+rotation, no adversarial tricks against detection classifiers. That toolkit is
+worth more to scammers than to anyone defending their privacy, and shipping it
+would make this a spam tool instead of a standard.
+
+The agent always declares itself. That is the entire point: a hidden agent
+contaminates nothing, because the censor keeps trusting the data.
+
+## Contributing
+
+Translations are the most useful contribution. Add `MANIFESTO.<lang>.md`, a
+`site/<lang>/` page, and your locale to every string in `standard/*.json`.
+
+Run the tests:
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+.venv/bin/pytest
+node --test tests-js/
+```
+
+## Roadmap
+
+**v0.1 (this)** — manifesto, standard, website, prompt pack.
+
+**v0.2** — the runtime: a Matrix homeserver plus [mautrix](https://github.com/mautrix)
+bridges for Tier 2 networks, and an agent that runs them. Tier 0 messengers are
+never bridged, so the agent's inability to touch them is verifiable in the code
+rather than promised in a document. Every guardrail moves out of the prompt and
+into deterministic code, so it holds whichever model you run — including an
+uncensored local one.
+
+## Licence
+
+Text CC BY-SA 4.0 ([`LICENSE-TEXT`](LICENSE-TEXT)) · Code MIT ([`LICENSE-CODE`](LICENSE-CODE))

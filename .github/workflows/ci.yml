@@ -1,0 +1,24 @@
+name: ci
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Install dev dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Content and site tests
+        run: pytest
+      - name: Badge tests
+        run: node --test tests-js/
+      - name: Prompt pack is not stale
+        run: |
+          python tools/build_promptpack.py
+          git diff --exit-code -- promptpack/
