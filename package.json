@@ -1,0 +1,6 @@
+{
+  "name": "not-me-site",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test tests-js/" }
+}

@@ -153,3 +153,10 @@ def test_page_exposes_the_ids_later_tasks_bind_to():
     body = (SITE / "index.html").read_text(encoding="utf-8")
     for element_id in ("hero-chat", "tiers", "badge-form", "badge-input", "badge-output", "badge-copy"):
         assert f'id="{element_id}"' in body, f"missing #{element_id}"
+
+
+def test_no_script_assigns_innerhtml():
+    for path in script_files() + html_files():
+        body = path.read_text(encoding="utf-8")
+        assert "innerHTML" not in body, f"{path} uses innerHTML; use textContent"
+        assert "outerHTML" not in body, f"{path} uses outerHTML; use textContent"
