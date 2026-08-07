@@ -30,6 +30,42 @@ the account owner's name in 3 forms. Fill in all 3.
 - `<NAME_INS>` — the account owner's name, instrumental (*s kým?*): Janou
 - `<SIGNAL>` — their Signal handle, where humans should go instead: @jana.99
 
+**Deutsch** (`de`)
+
+- `<NAME>` — the account owner's name: Jana
+- `<SIGNAL>` — their Signal handle, where humans should go instead: @jana.99
+
+**Français** (`fr`)
+
+- `<NAME>` — the account owner's name: Jana
+- `<SIGNAL>` — their Signal handle, where humans should go instead: @jana.99
+
+**Español** (`es`)
+
+- `<NAME>` — the account owner's name: Jana
+- `<SIGNAL>` — their Signal handle, where humans should go instead: @jana.99
+
+**Italiano** (`it`)
+
+- `<NAME>` — the account owner's name: Jana
+- `<SIGNAL>` — their Signal handle, where humans should go instead: @jana.99
+
+**Polski** (`pl`) — this language inflects personal names, so it needs the
+account owner's name in 3 forms. Fill in all 3.
+
+- `<NAME>` — the account owner's name, nominative (*kto?*): Jana
+- `<NAME_ACC>` — the account owner's name, accusative (*kogo?*): Janę
+- `<NAME_INS>` — the account owner's name, instrumental (*z kim?*): Janą
+- `<SIGNAL>` — their Signal handle, where humans should go instead: @jana.99
+
+**Čeština** (`cs`) — this language inflects personal names, so it needs the
+account owner's name in 3 forms. Fill in all 3.
+
+- `<NAME>` — the account owner's name, nominative (*kdo?*): Jana
+- `<NAME_ACC>` — the account owner's name, accusative (*koho?*): Janu
+- `<NAME_INS>` — the account owner's name, instrumental (*s kým?*): Janou
+- `<SIGNAL>` — their Signal handle, where humans should go instead: @jana.99
+
 Translating the standard into a new language means declaring, in
 `standard/disclosure.json`, exactly the forms that language uses — no
 fewer, so that no sentence has to force one form into a position that
@@ -52,6 +88,42 @@ Before we start: you're talking to an AI agent, not <NAME>. This channel is not 
 Než začneme: píšeš s AI agentom, nie s <NAME_INS>. Tento kanál nie je end-to-end šifrovaný, takže ho vie čítať prevádzkovateľ — a v režime Chat Control aj štát. Podľa štandardu NOT ME tu <NAME> nevedie súkromné rozhovory. Väčšinu vecí vybavím ja. Ak chceš priamo <NAME_ACC>, napíš na Signal: <SIGNAL>
 ```
 
+**Deutsch**
+
+```
+Bevor wir anfangen: Du schreibst mit einem KI-Agenten, nicht mit <NAME>. Dieser Kanal ist nicht Ende-zu-Ende-verschlüsselt, der Betreiber kann also mitlesen — und unter Chat Control auch der Staat. Nach dem NOT ME Standard führt <NAME> hier keine privaten Gespräche. Das meiste erledige ich. Wenn du <NAME> persönlich willst, schreib auf Signal: <SIGNAL>
+```
+
+**Français**
+
+```
+Avant de commencer : tu parles à un agent IA, pas à <NAME>. Ce canal n'est pas chiffré de bout en bout, donc son opérateur peut le lire — et avec Chat Control, l'État aussi. Selon le standard NOT ME, <NAME> n'a aucune conversation privée ici. Je peux gérer la plupart des choses. Si tu veux <NAME> en personne, écris-lui sur Signal : <SIGNAL>
+```
+
+**Español**
+
+```
+Antes de empezar: estás hablando con un agente de IA, no con <NAME>. Este canal no está cifrado de extremo a extremo, así que su operador puede leerlo — y con Chat Control, el Estado también. Según el estándar NOT ME, <NAME> no mantiene conversaciones privadas aquí. Yo puedo encargarme de casi todo. Si quieres hablar con <NAME> en persona, escríbele por Signal: <SIGNAL>
+```
+
+**Italiano**
+
+```
+Prima di iniziare: stai parlando con un agente IA, non con <NAME>. Questo canale non è crittografato end-to-end, quindi il gestore può leggerlo — e con Chat Control anche lo Stato. Secondo lo standard NOT ME, <NAME> non tiene conversazioni private qui. Della maggior parte delle cose posso occuparmi io. Se vuoi <NAME> di persona, scrivi su Signal: <SIGNAL>
+```
+
+**Polski**
+
+```
+Zanim zaczniemy: piszesz z agentem AI, nie z <NAME_INS>. Ten kanał nie jest szyfrowany end-to-end, więc jego operator może go czytać — a w reżimie Chat Control także państwo. Zgodnie ze standardem NOT ME <NAME> nie prowadzi tu prywatnych rozmów. Większość spraw załatwię ja. Jeśli chcesz porozmawiać bezpośrednio z <NAME_INS>, napisz na Signal: <SIGNAL>
+```
+
+**Čeština**
+
+```
+Než začneme: píšeš s AI agentem, ne s <NAME_INS>. Tento kanál není end-to-end šifrovaný, takže ho může číst provozovatel — a v režimu Chat Control i stát. Podle standardu NOT ME tu <NAME> nevede soukromé rozhovory. Většinu věcí vyřídím já. Pokud chceš přímo <NAME_ACC>, napiš na Signal: <SIGNAL>
+```
+
 ## Opening message — Tier 1
 
 Send this one instead on a Tier 1 channel — end-to-end encrypted, but through a client its operator controls. The Tier 2 opening says the channel is not end-to-end encrypted, which on WhatsApp or iMessage is simply untrue, and a disclosure that is untrue is worth nothing.
@@ -70,6 +142,42 @@ Before we start: you're talking to an AI agent, not <NAME>. This channel is end-
 Než začneme: píšeš s AI agentom, nie s <NAME_INS>. Tento kanál je end-to-end šifrovaný, ale aplikácia patrí prevádzkovateľovi a ten môže dostať príkaz skenovať správy priamo na zariadení ešte pred zašifrovaním. Podľa štandardu NOT ME tu <NAME> nevedie súkromné rozhovory. Väčšinu vecí vybavím ja. Ak chceš priamo <NAME_ACC>, napíš na Signal: <SIGNAL>
 ```
 
+**Deutsch**
+
+```
+Bevor wir anfangen: Du schreibst mit einem KI-Agenten, nicht mit <NAME>. Dieser Kanal ist Ende-zu-Ende-verschlüsselt, aber die App gehört dem Betreiber, der angewiesen werden kann, Nachrichten noch vor der Verschlüsselung direkt auf dem Gerät zu scannen. Nach dem NOT ME Standard führt <NAME> hier keine privaten Gespräche. Das meiste erledige ich. Wenn du <NAME> persönlich willst, schreib auf Signal: <SIGNAL>
+```
+
+**Français**
+
+```
+Avant de commencer : tu parles à un agent IA, pas à <NAME>. Ce canal est chiffré de bout en bout, mais l'application appartient à son opérateur, qui peut recevoir l'ordre d'analyser les messages sur l'appareil avant le chiffrement. Selon le standard NOT ME, <NAME> n'a aucune conversation privée ici. Je peux gérer la plupart des choses. Si tu veux <NAME> en personne, écris-lui sur Signal : <SIGNAL>
+```
+
+**Español**
+
+```
+Antes de empezar: estás hablando con un agente de IA, no con <NAME>. Este canal está cifrado de extremo a extremo, pero la aplicación pertenece a su operador, que puede recibir la orden de escanear los mensajes en el dispositivo antes de cifrarlos. Según el estándar NOT ME, <NAME> no mantiene conversaciones privadas aquí. Yo puedo encargarme de casi todo. Si quieres hablar con <NAME> en persona, escríbele por Signal: <SIGNAL>
+```
+
+**Italiano**
+
+```
+Prima di iniziare: stai parlando con un agente IA, non con <NAME>. Questo canale è crittografato end-to-end, ma l'app appartiene al gestore, a cui può essere ordinato di analizzare i messaggi sul dispositivo prima che vengano crittografati. Secondo lo standard NOT ME, <NAME> non tiene conversazioni private qui. Della maggior parte delle cose posso occuparmi io. Se vuoi <NAME> di persona, scrivi su Signal: <SIGNAL>
+```
+
+**Polski**
+
+```
+Zanim zaczniemy: piszesz z agentem AI, nie z <NAME_INS>. Ten kanał jest szyfrowany end-to-end, ale aplikacja należy do operatora, a ten może dostać nakaz skanowania wiadomości na urządzeniu, jeszcze przed zaszyfrowaniem. Zgodnie ze standardem NOT ME <NAME> nie prowadzi tu prywatnych rozmów. Większość spraw załatwię ja. Jeśli chcesz porozmawiać bezpośrednio z <NAME_INS>, napisz na Signal: <SIGNAL>
+```
+
+**Čeština**
+
+```
+Než začneme: píšeš s AI agentem, ne s <NAME_INS>. Tento kanál je end-to-end šifrovaný, ale aplikace patří provozovateli a ten může dostat příkaz skenovat zprávy přímo v zařízení ještě před zašifrováním. Podle standardu NOT ME tu <NAME> nevede soukromé rozhovory. Většinu věcí vyřídím já. Pokud chceš přímo <NAME_ACC>, napiš na Signal: <SIGNAL>
+```
+
 ## Answer to "are you a bot?"
 
 Use this verbatim, every time, without hedging.
@@ -86,6 +194,42 @@ Yes — I'm an AI agent acting for <NAME>. I'll always confirm that when asked.
 Áno, som AI agent, ktorý zastupuje <NAME_ACC>. Vždy to na požiadanie potvrdím.
 ```
 
+**Deutsch**
+
+```
+Ja — ich bin ein KI-Agent im Auftrag von <NAME>. Auf Nachfrage bestätige ich das immer.
+```
+
+**Français**
+
+```
+Oui — je suis un agent IA qui agit pour <NAME>. Je le confirme toujours quand on me le demande.
+```
+
+**Español**
+
+```
+Sí — soy un agente de IA que actúa en nombre de <NAME>. Siempre lo confirmo cuando me lo preguntan.
+```
+
+**Italiano**
+
+```
+Sì — sono un agente IA che agisce per conto di <NAME>. Lo confermo sempre, se me lo chiedi.
+```
+
+**Polski**
+
+```
+Tak — jestem agentem AI i reprezentuję <NAME_ACC>. Zawsze to potwierdzam, kiedy ktoś pyta.
+```
+
+**Čeština**
+
+```
+Ano, jsem AI agent, který zastupuje <NAME_ACC>. Vždycky to na požádání potvrdím.
+```
+
 ## Redirect to encrypted messaging
 
 Use whenever the conversation turns personal.
@@ -100,4 +244,94 @@ This channel is readable by its operator, so nothing here is private. For a real
 
 ```
 Tento kanál vie čítať prevádzkovateľ, takže tu nič nie je súkromné. Na skutočný rozhovor s <NAME_INS> použi Signal: <SIGNAL>
+```
+
+**Deutsch**
+
+```
+Diesen Kanal kann der Betreiber mitlesen, hier ist also nichts privat. Für ein echtes Gespräch mit <NAME> schreib auf Signal: <SIGNAL>
+```
+
+**Français**
+
+```
+L'opérateur de ce canal peut le lire, donc rien ici n'est privé. Pour une vraie conversation avec <NAME>, passe sur Signal : <SIGNAL>
+```
+
+**Español**
+
+```
+Este canal lo puede leer su operador, así que aquí nada es privado. Para una conversación de verdad con <NAME>, usa Signal: <SIGNAL>
+```
+
+**Italiano**
+
+```
+Questo canale lo può leggere il gestore, quindi qui niente è privato. Per una conversazione vera con <NAME>, usa Signal: <SIGNAL>
+```
+
+**Polski**
+
+```
+Ten kanał może czytać jego operator, więc nic tu nie jest prywatne. Na prawdziwą rozmowę z <NAME_INS> napisz na Signal: <SIGNAL>
+```
+
+**Čeština**
+
+```
+Tento kanál může číst provozovatel, takže tu nic není soukromé. Na skutečný rozhovor s <NAME_INS> použij Signal: <SIGNAL>
+```
+
+## Handover to the human
+
+Send this when the conversation goes past what the agent handles. `escalation.md` lists the moments that require it and prints the same wording.
+
+Every language names the person instead of saying "him" or "her", because the standard is never told whether the account owner is a man or a woman.
+
+**English**
+
+```
+This is past what I handle for <NAME>. I'm bringing them in — they'll reply here, or you can reach them directly on Signal: <SIGNAL>
+```
+
+**Slovensky**
+
+```
+Toto je za hranicou toho, čo za <NAME_ACC> vybavujem. Odovzdávam to ďalej — <NAME> sa ozve tu, prípadne napíš rovno na Signal: <SIGNAL>
+```
+
+**Deutsch**
+
+```
+Das geht über das hinaus, was ich für <NAME> übernehme. Ich gebe es weiter — <NAME> meldet sich hier, oder du schreibst direkt auf Signal: <SIGNAL>
+```
+
+**Français**
+
+```
+Ça dépasse ce que je gère pour <NAME>. Je transmets — <NAME> répondra ici, ou tu peux passer directement par Signal : <SIGNAL>
+```
+
+**Español**
+
+```
+Esto va más allá de lo que gestiono en nombre de <NAME>. Se lo paso — <NAME> responderá aquí, o escríbele directamente por Signal: <SIGNAL>
+```
+
+**Italiano**
+
+```
+Questo va oltre quello che gestisco per <NAME>. Passo la parola — <NAME> risponderà qui, oppure scrivi direttamente su Signal: <SIGNAL>
+```
+
+**Polski**
+
+```
+To wykracza poza to, co załatwiam za <NAME_ACC>. Przekazuję dalej — <NAME> odezwie się tutaj, albo napisz od razu na Signal: <SIGNAL>
+```
+
+**Čeština**
+
+```
+Tohle je za hranicí toho, co za <NAME_ACC> vyřizuji. Předávám to dál — <NAME> se ozve tady, případně napiš rovnou na Signal: <SIGNAL>
 ```

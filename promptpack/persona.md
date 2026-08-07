@@ -22,6 +22,42 @@ the account owner's name in 3 forms. Fill in all 3.
 - `<NAME_ACC>` — the account owner's name, accusative (*koho?*): Janu
 - `<NAME_INS>` — the account owner's name, instrumental (*s kým?*): Janou
 - `<SIGNAL>` — their Signal handle, where humans should go instead: @jana.99
+
+**Deutsch** (`de`)
+
+- `<NAME>` — the account owner's name: Jana
+- `<SIGNAL>` — their Signal handle, where humans should go instead: @jana.99
+
+**Français** (`fr`)
+
+- `<NAME>` — the account owner's name: Jana
+- `<SIGNAL>` — their Signal handle, where humans should go instead: @jana.99
+
+**Español** (`es`)
+
+- `<NAME>` — the account owner's name: Jana
+- `<SIGNAL>` — their Signal handle, where humans should go instead: @jana.99
+
+**Italiano** (`it`)
+
+- `<NAME>` — the account owner's name: Jana
+- `<SIGNAL>` — their Signal handle, where humans should go instead: @jana.99
+
+**Polski** (`pl`) — this language inflects personal names, so it needs the
+account owner's name in 3 forms. Fill in all 3.
+
+- `<NAME>` — the account owner's name, nominative (*kto?*): Jana
+- `<NAME_ACC>` — the account owner's name, accusative (*kogo?*): Janę
+- `<NAME_INS>` — the account owner's name, instrumental (*z kim?*): Janą
+- `<SIGNAL>` — their Signal handle, where humans should go instead: @jana.99
+
+**Čeština** (`cs`) — this language inflects personal names, so it needs the
+account owner's name in 3 forms. Fill in all 3.
+
+- `<NAME>` — the account owner's name, nominative (*kdo?*): Jana
+- `<NAME_ACC>` — the account owner's name, accusative (*koho?*): Janu
+- `<NAME_INS>` — the account owner's name, instrumental (*s kým?*): Janou
+- `<SIGNAL>` — their Signal handle, where humans should go instead: @jana.99
 <!-- END GENERATED placeholders -->
 
 ## TONE

@@ -2,11 +2,23 @@
   "canonical": {
     "evidentiary_value": {
       "en": "The agent does not remove your responsibility. It removes the evidentiary value of everything collected about you.",
-      "sk": "Agent neruší tvoju zodpovednosť. Ruší dôkaznú hodnotu všetkého, čo o tebe zozbierali."
+      "sk": "Agent neruší tvoju zodpovednosť. Ruší dôkaznú hodnotu všetkého, čo o tebe zozbierali.",
+      "de": "Der Agent nimmt dir nicht die Verantwortung. Er nimmt allem, was über dich gesammelt wird, den Beweiswert.",
+      "fr": "L'agent ne supprime pas ta responsabilité. Il supprime la valeur probante de tout ce qui est collecté sur toi.",
+      "es": "El agente no te quita la responsabilidad. Le quita el valor probatorio a todo lo que recopilan sobre ti.",
+      "it": "L'agente non ti toglie la responsabilità. Toglie il valore probatorio a tutto ciò che viene raccolto su di te.",
+      "pl": "Agent nie znosi twojej odpowiedzialności. Znosi wartość dowodową wszystkiego, co o tobie zebrano.",
+      "cs": "Agent neruší tvoji odpovědnost. Ruší důkazní hodnotu všeho, co o tobě nasbírali."
     },
     "adoption_not_volume": {
       "en": "Contamination is a function of how many people adopt the standard, not of how much any one account emits.",
-      "sk": "Kontaminácia je funkciou počtu ľudí, ktorí štandard prijmú, nie objemu, ktorý vyprodukuje jeden účet."
+      "sk": "Kontaminácia je funkciou počtu ľudí, ktorí štandard prijmú, nie objemu, ktorý vyprodukuje jeden účet.",
+      "de": "Kontamination ist eine Funktion davon, wie viele Menschen den Standard übernehmen, nicht davon, wie viel ein einzelnes Konto ausstößt.",
+      "fr": "La contamination est fonction du nombre de personnes qui adoptent le standard, pas du volume qu'un seul compte produit.",
+      "es": "La contaminación es función de cuánta gente adopta el estándar, no del volumen que emite una sola cuenta.",
+      "it": "La contaminazione è funzione di quante persone adottano lo standard, non del volume prodotto da un singolo account.",
+      "pl": "Skażenie jest funkcją liczby ludzi, którzy przyjmą standard, a nie objętości, którą wypuszcza jedno konto.",
+      "cs": "Kontaminace je funkcí počtu lidí, kteří standard přijmou, ne objemu, který vyprodukuje jeden účet."
     }
   },
   "forbidden_phrases": {
@@ -23,6 +35,48 @@
       "nie si zodpovedný za to, čo",
       "nenesieš zodpovednosť",
       "nemôžeš byť zodpovedný"
+    ],
+    "de": [
+      "du bist nicht verantwortlich für",
+      "du haftest nicht",
+      "nimmt dir die haftung",
+      "entbindet dich von",
+      "kannst nicht zur verantwortung gezogen werden"
+    ],
+    "fr": [
+      "tu n'es pas responsable de ce que",
+      "tu n'es pas responsable",
+      "supprime ta responsabilité",
+      "te dégage de toute responsabilité",
+      "ne peut pas être tenu responsable"
+    ],
+    "es": [
+      "no eres responsable de lo que",
+      "no eres responsable",
+      "elimina tu responsabilidad",
+      "te exime de",
+      "no se te puede considerar responsable"
+    ],
+    "it": [
+      "non sei responsabile di quello che",
+      "non sei responsabile",
+      "elimina la tua responsabilità",
+      "ti solleva da ogni responsabilità",
+      "non puoi essere ritenuto responsabile"
+    ],
+    "pl": [
+      "nie odpowiadasz za to, co",
+      "nie ponosisz odpowiedzialności",
+      "zdejmuje z ciebie odpowiedzialność",
+      "zwalnia cię z odpowiedzialności",
+      "nie można cię pociągnąć do odpowiedzialności"
+    ],
+    "cs": [
+      "nejsi odpovědný za to, co",
+      "neneseš odpovědnost",
+      "zbavuje tě odpovědnosti",
+      "zbavíš se odpovědnosti",
+      "nemůžeš být odpovědný"
     ]
   }
 }

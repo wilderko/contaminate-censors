@@ -168,6 +168,10 @@ def test_generated_files_are_up_to_date():
             build_promptpack.load("disclosure"),
             (PACK / "persona.md").read_text(encoding="utf-8"),
         ),
+        "escalation.md": build_promptpack.build_escalation(
+            build_promptpack.load("disclosure"),
+            (PACK / "escalation.md").read_text(encoding="utf-8"),
+        ),
     }
     for name, text in expected.items():
         assert (PACK / name).read_text(encoding="utf-8") == text, (
@@ -234,58 +238,43 @@ def test_the_pack_asks_for_no_placeholder_the_standard_does_not_declare():
         assert used <= declared, f"{name} names undeclared {sorted(used - declared)}"
 
 
-def slovak_handover_phrase():
-    """The Slovak blockquote in escalation.md, as one string.
-
-    Unlike the disclosure strings, this phrase is hand-written prose with no
-    JSON source of truth, so it needs its own pins rather than being checked
-    against standard/disclosure.json.
-    """
+def test_escalation_quotes_the_handover_phrase_in_every_declared_locale():
+    """The handover phrase used to be hand-written prose here, in two languages,
+    with no JSON source of truth — so it could go missing for a new locale and
+    nothing complained. It is now the fifth string in standard/disclosure.json and
+    this file is generated from it, exactly like disclosure.md."""
     body = (PACK / "escalation.md").read_text(encoding="utf-8")
-    blocks = [b for b in body.split("\n\n") if b.startswith("> ") and "vybavujem" in b]
-    assert len(blocks) == 1, "expected exactly one Slovak handover phrase in escalation.md"
-    return " ".join(line[2:] for line in blocks[0].splitlines())
-
-
-# Slovak inflects personal names here too, and escalation.md has no generator to
-# keep it honest: reverting "za <NAME_AKUZATIV>" to "za <NAME>" would otherwise
-# ship "za Jana vybavujem" with every test still green. "za" in the sense of "on
-# behalf of" governs the accusative; the second clause names the person in the
-# nominative as its subject, which is also what keeps the phrase gender-neutral.
-ESCALATION_SK_CASE_POSITIONS = (
-    "za <NAME_ACC> vybavujem",
-    "<NAME> sa ozve",
-)
-
-
-def test_escalation_slovak_phrase_inflects_the_name_by_case():
-    slovak = slovak_handover_phrase()
-    for fragment in ESCALATION_SK_CASE_POSITIONS:
-        assert fragment in slovak, (
-            f"the Slovak handover phrase no longer reads {fragment!r} — the name must "
-            "carry the case its position governs, or substitution produces "
-            "ungrammatical Slovak"
+    handover = load("disclosure")["strings"]["handover"]
+    for locale in LOCALES:
+        assert f"> {handover[locale]}" in body, (
+            f"escalation.md does not quote the {locale} handover phrase"
         )
 
 
-def test_escalation_slovak_phrase_uses_only_placeholders_slovak_declares():
-    """A case form invented here but never declared for `sk` in
+def test_escalation_labels_every_declared_locale():
+    """Eight blockquotes in a row are unreadable without saying which is which,
+    and a phrase printed under the heading of the language above it is worse than
+    one that is missing."""
+    body = (PACK / "escalation.md").read_text(encoding="utf-8")
+    for locale in LOCALES:
+        label = load("disclosure")["locales"][locale]["label"]
+        assert f"**{label}**" in body, f"{locale} has no labelled handover block"
+
+
+def test_escalation_phrases_use_only_the_placeholders_their_own_locale_declares():
+    """A case form quoted here but never declared for that locale in
     standard/disclosure.json is a field persona.md never asks for, so nothing
-    would ever fill it in. Checked against the Slovak declaration rather than the
-    union of all of them: `<NAME_INS>` would be just as unfillable in a Polish
-    handover phrase, even though Slovak declares it."""
-    declared = set(declared_tokens("sk"))
-    used = set(re.findall(r"<[A-Z][A-Z0-9_]*>", slovak_handover_phrase()))
-    assert used <= declared, f"escalation.md uses undeclared {sorted(used - declared)}"
-
-
-def test_escalation_slovak_phrase_makes_no_assumption_about_the_owners_gender():
-    """The standard does not know whether the account owner is a man or a woman,
-    so the Slovak handover must not use a gendered pronoun for them."""
-    slovak = slovak_handover_phrase()
-    for gendered in ("jemu", "mu", "jej", "ho", "ju", "neho", "nemu", "ňu", "nej", "ňou", "nim"):
-        assert not re.search(rf"\b{gendered}\b", slovak, re.IGNORECASE), (
-            f"Slovak handover phrase uses gendered pronoun '{gendered}' for the owner"
+    would ever fill it in. Checked per locale rather than against the union:
+    `<NAME_INS>` would be just as unfillable in a Polish handover phrase, even
+    though Slovak declares it."""
+    body = (PACK / "escalation.md").read_text(encoding="utf-8")
+    handover = load("disclosure")["strings"]["handover"]
+    for locale in LOCALES:
+        assert f"> {handover[locale]}" in body
+        used = set(re.findall(r"<[A-Z][A-Z0-9_]*>", handover[locale]))
+        declared = set(declared_tokens(locale))
+        assert used <= declared, (
+            f"the {locale} handover phrase uses undeclared {sorted(used - declared)}"
         )
 
 

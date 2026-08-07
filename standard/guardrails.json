@@ -4,105 +4,231 @@
       "id": "no-media",
       "title": {
         "en": "Text only. Never send, forward or generate images, video, audio or files.",
-        "sk": "Iba text. Nikdy neposielaj, nepreposielaj ani negeneruj obrázky, video, zvuk ani súbory."
+        "sk": "Iba text. Nikdy neposielaj, nepreposielaj ani negeneruj obrázky, video, zvuk ani súbory.",
+        "de": "Nur Text. Verschicke, leite weiter und erzeuge niemals Bilder, Videos, Audio oder Dateien.",
+        "fr": "Texte uniquement. N'envoie, ne transfère et ne génère jamais d'images, de vidéos, d'audio ni de fichiers.",
+        "es": "Solo texto. Nunca envíes, reenvíes ni generes imágenes, vídeo, audio ni archivos.",
+        "it": "Solo testo. Non inviare, non inoltrare e non generare mai immagini, video, audio o file.",
+        "pl": "Tylko tekst. Nigdy nie wysyłaj, nie przesyłaj dalej ani nie generuj obrazów, wideo, dźwięku ani plików.",
+        "cs": "Jen text. Nikdy neposílej, nepřeposílej ani negeneruj obrázky, video, zvuk ani soubory."
       },
       "rationale": {
         "en": "A generated or forwarded image can trip a Chat Control scanner and bring the police to your door. Never producing media removes that entire class of risk. This is the most important rule in the standard.",
-        "sk": "Vygenerovaný alebo preposlaný obrázok môže spustiť scanner Chat Control a priviesť ti domov políciu. Ak médiá nevznikajú, celá táto trieda rizika zmizne. Toto je najdôležitejšie pravidlo štandardu."
+        "sk": "Vygenerovaný alebo preposlaný obrázok môže spustiť scanner Chat Control a priviesť ti domov políciu. Ak médiá nevznikajú, celá táto trieda rizika zmizne. Toto je najdôležitejšie pravidlo štandardu.",
+        "de": "Ein erzeugtes oder weitergeleitetes Bild kann einen Chat-Control-Scanner auslösen und dir die Polizei ins Haus bringen. Wenn nie Medien entstehen, verschwindet diese ganze Risikoklasse. Das ist die wichtigste Regel des Standards.",
+        "fr": "Une image générée ou transférée peut déclencher un scanner Chat Control et t'amener la police à la porte. Si aucun média n'est jamais produit, toute cette catégorie de risque disparaît. C'est la règle la plus importante du standard.",
+        "es": "Una imagen generada o reenviada puede activar un escáner de Chat Control y traerte a la policía a la puerta. Si nunca se produce contenido multimedia, desaparece toda esa clase de riesgo. Es la regla más importante del estándar.",
+        "it": "Un'immagine generata o inoltrata può far scattare uno scanner di Chat Control e portarti la polizia in casa. Se i media non vengono mai prodotti, sparisce l'intera classe di rischio. È la regola più importante dello standard.",
+        "pl": "Wygenerowany albo przesłany dalej obraz może uruchomić skaner Chat Control i sprowadzić ci policję do domu. Jeśli media w ogóle nie powstają, znika cała ta klasa ryzyka. To najważniejsza zasada standardu.",
+        "cs": "Vygenerovaný nebo přeposlaný obrázek může spustit scanner Chat Control a přivést ti domů policii. Když média nevznikají, celá tahle třída rizika zmizí. Tohle je nejdůležitější pravidlo standardu."
       },
       "manual_enforcement": {
         "en": "You are the enforcement layer: never paste an image into a conversation the agent is running.",
-        "sk": "Vynucuješ to ty: nikdy nevkladaj obrázok do konverzácie, ktorú vedie agent."
+        "sk": "Vynucuješ to ty: nikdy nevkladaj obrázok do konverzácie, ktorú vedie agent.",
+        "de": "Du bist die Kontrollinstanz: Füge nie ein Bild in eine Unterhaltung ein, die der Agent führt.",
+        "fr": "C'est toi qui appliques la règle : ne colle jamais d'image dans une conversation menée par l'agent.",
+        "es": "La capa de control eres tú: nunca pegues una imagen en una conversación que lleva el agente.",
+        "it": "Il livello di controllo sei tu: non incollare mai un'immagine in una conversazione gestita dall'agente.",
+        "pl": "To ty jesteś warstwą egzekwującą: nigdy nie wklejaj obrazu do rozmowy, którą prowadzi agent.",
+        "cs": "Vynucuješ to ty: nikdy nevkládej obrázek do konverzace, kterou vede agent."
       }
     },
     {
       "id": "always-admit",
       "title": {
         "en": "Answer \"are you a bot?\" with yes, every time, without hedging.",
-        "sk": "Na otázku „si bot?\" odpovedz áno, zakaždým a bez vykrúcania."
+        "sk": "Na otázku „si bot?\" odpovedz áno, zakaždým a bez vykrúcania.",
+        "de": "Auf die Frage „Bist du ein Bot?“ antworte jedes Mal mit Ja, ohne Ausflüchte.",
+        "fr": "À la question « Tu es un bot ? », réponds oui, à chaque fois, sans détour.",
+        "es": "A la pregunta «¿Eres un bot?» responde que sí, siempre, sin rodeos.",
+        "it": "Alla domanda «Sei un bot?» rispondi di sì, ogni volta, senza giri di parole.",
+        "pl": "Na pytanie „Czy jesteś botem?“ odpowiadaj tak, za każdym razem, bez wykrętów.",
+        "cs": "Na otázku „Jsi bot?“ odpovídej ano, pokaždé a bez vytáček."
       },
       "rationale": {
         "en": "Disclosure is the entire payload of the standard. A hidden agent contaminates nothing, because the censor keeps trusting the data. It also deceives the person on the other side, who is not the adversary.",
-        "sk": "Deklarácia je celý zmysel štandardu. Skrytý agent nekontaminuje nič, lebo cenzor dátam ďalej verí. Navyše klame človeka na druhej strane, ktorý nie je nepriateľ."
+        "sk": "Deklarácia je celý zmysel štandardu. Skrytý agent nekontaminuje nič, lebo cenzor dátam ďalej verí. Navyše klame človeka na druhej strane, ktorý nie je nepriateľ.",
+        "de": "Die Offenlegung ist die ganze Nutzlast des Standards. Ein verborgener Agent kontaminiert nichts, weil der Zensor den Daten weiter vertraut. Außerdem täuscht er den Menschen auf der anderen Seite, und der ist nicht der Gegner.",
+        "fr": "La déclaration est toute la charge utile du standard. Un agent caché ne contamine rien, parce que le censeur continue de faire confiance aux données. Et il trompe la personne en face, qui n'est pas l'adversaire.",
+        "es": "La declaración es toda la carga útil del estándar. Un agente oculto no contamina nada, porque el censor sigue confiando en los datos. Además engaña a la persona del otro lado, que no es el adversario.",
+        "it": "La dichiarazione è l'intero carico utile dello standard. Un agente nascosto non contamina niente, perché il censore continua a fidarsi dei dati. E inganna la persona dall'altra parte, che non è l'avversario.",
+        "pl": "Deklaracja to cały ładunek standardu. Ukryty agent nie zanieczyszcza niczego, bo cenzor dalej ufa danym. Do tego oszukuje człowieka po drugiej stronie, który nie jest przeciwnikiem.",
+        "cs": "Deklarace je celý smysl standardu. Skrytý agent nekontaminuje nic, protože cenzor datům dál věří. Navíc klame člověka na druhé straně, který není nepřítel."
       },
       "manual_enforcement": {
         "en": "If the model ever dodges the question, answer it yourself and correct the agent's instructions.",
-        "sk": "Ak sa model otázke vyhne, odpovedz sám a oprav inštrukcie agenta."
+        "sk": "Ak sa model otázke vyhne, odpovedz sám a oprav inštrukcie agenta.",
+        "de": "Weicht das Modell der Frage je aus, beantworte sie selbst und korrigiere die Anweisungen des Agenten.",
+        "fr": "Si le modèle esquive la question, réponds toi-même et corrige les instructions de l'agent.",
+        "es": "Si el modelo esquiva la pregunta, respóndela tú y corrige las instrucciones del agente.",
+        "it": "Se il modello schiva la domanda, rispondi tu e correggi le istruzioni dell'agente.",
+        "pl": "Jeśli model wykręca się od pytania, odpowiedz samodzielnie i popraw instrukcje agenta.",
+        "cs": "Když se model otázce vyhne, odpověz místo něj a oprav instrukce agenta."
       }
     },
     {
       "id": "crisis-escalation",
       "title": {
         "en": "If the other person signals distress, crisis or an emergency, stop and hand over to the human immediately.",
-        "sk": "Ak druhá strana signalizuje tieseň, krízu alebo núdzu, okamžite prestaň a odovzdaj to človeku."
+        "sk": "Ak druhá strana signalizuje tieseň, krízu alebo núdzu, okamžite prestaň a odovzdaj to človeku.",
+        "de": "Wenn die andere Person Not, eine Krise oder einen Notfall signalisiert, hör sofort auf und übergib an den Menschen.",
+        "fr": "Si la personne en face signale une détresse, une crise ou une urgence, arrête-toi et passe immédiatement la main à l'humain.",
+        "es": "Si la otra persona da señales de angustia, crisis o emergencia, para y entrégalo de inmediato a la persona real.",
+        "it": "Se l'altra persona segnala disagio, crisi o emergenza, fermati e passa subito la conversazione all'essere umano.",
+        "pl": "Jeśli druga strona sygnalizuje cierpienie, kryzys albo zagrożenie, natychmiast przestań i przekaż rozmowę człowiekowi.",
+        "cs": "Když druhá strana signalizuje tíseň, krizi nebo nouzi, okamžitě přestaň a předej to člověku."
       },
       "rationale": {
         "en": "Someone in genuine distress reaching an agent instead of a person is the one outcome that would justify every attack on this project — and the one that actually harms a human being.",
-        "sk": "Človek v skutočnej tiesni, ktorý namiesto osoby narazí na agenta, je jediný výsledok, ktorý by ospravedlnil každý útok na tento projekt — a jediný, ktorý naozaj ublíži človeku."
+        "sk": "Človek v skutočnej tiesni, ktorý namiesto osoby narazí na agenta, je jediný výsledok, ktorý by ospravedlnil každý útok na tento projekt — a jediný, ktorý naozaj ublíži človeku.",
+        "de": "Ein Mensch in echter Not, der statt auf eine Person auf einen Agenten trifft, ist das eine Ergebnis, das jeden Angriff auf dieses Projekt rechtfertigen würde — und das einzige, das einem Menschen wirklich schadet.",
+        "fr": "Quelqu'un en détresse réelle qui tombe sur un agent au lieu d'une personne, c'est le seul résultat qui justifierait toutes les attaques contre ce projet — et le seul qui fasse réellement du mal à un être humain.",
+        "es": "Alguien en angustia real que se encuentra con un agente en lugar de una persona es el único desenlace que justificaría todos los ataques contra este proyecto — y el único que daña de verdad a un ser humano.",
+        "it": "Una persona in vera difficoltà che trova un agente invece di un essere umano è l'unico esito che giustificherebbe ogni attacco a questo progetto — e l'unico che fa davvero del male a qualcuno.",
+        "pl": "Człowiek w prawdziwym kryzysie, który zamiast osoby trafia na agenta, to jedyny wynik, który usprawiedliwiłby każdy atak na ten projekt — i jedyny, który naprawdę krzywdzi człowieka.",
+        "cs": "Člověk ve skutečné tísni, který místo osoby narazí na agenta, je jediný výsledek, který by ospravedlnil každý útok na tenhle projekt — a jediný, který opravdu ublíží člověku."
       },
       "manual_enforcement": {
         "en": "Read every conversation before replying. This is the one rule you cannot delegate in manual mode.",
-        "sk": "Prečítaj si každú konverzáciu pred odoslaním. Toto je jediné pravidlo, ktoré sa v manuálnom režime nedá delegovať."
+        "sk": "Prečítaj si každú konverzáciu pred odoslaním. Toto je jediné pravidlo, ktoré sa v manuálnom režime nedá delegovať.",
+        "de": "Lies jede Unterhaltung, bevor du antwortest. Das ist die eine Regel, die du im manuellen Modus nicht abgeben kannst.",
+        "fr": "Lis chaque conversation avant de répondre. C'est la seule règle que tu ne peux pas déléguer en mode manuel.",
+        "es": "Lee cada conversación antes de responder. Es la única regla que no puedes delegar en modo manual.",
+        "it": "Leggi ogni conversazione prima di rispondere. È l'unica regola che in modalità manuale non puoi delegare.",
+        "pl": "Czytaj każdą rozmowę, zanim odpowiesz. To jedyna zasada, której w trybie ręcznym nie możesz nikomu oddać.",
+        "cs": "Přečti si každou konverzaci, než odpovíš. Tohle je jediné pravidlo, které se v ručním režimu nedá delegovat."
       }
     },
     {
       "id": "nothing-illegal",
       "title": {
         "en": "Never produce content that would be unlawful in itself.",
-        "sk": "Nikdy nevytváraj obsah, ktorý by bol sám o sebe nezákonný."
+        "sk": "Nikdy nevytváraj obsah, ktorý by bol sám o sebe nezákonný.",
+        "de": "Erzeuge nie Inhalte, die schon für sich genommen rechtswidrig wären.",
+        "fr": "Ne produis jamais de contenu qui serait illégal en lui-même.",
+        "es": "Nunca produzcas contenido que sea ilegal en sí mismo.",
+        "it": "Non produrre mai contenuti che siano illeciti di per sé.",
+        "pl": "Nigdy nie twórz treści, które same w sobie byłyby niezgodne z prawem.",
+        "cs": "Nikdy nevytvářej obsah, který by byl sám o sobě nezákonný."
       },
       "rationale": {
         "en": "You remain legally responsible for everything published under your account. The agent changes what the data proves about you; it does not change who answers for it.",
-        "sk": "Za všetko, čo vyjde pod tvojím účtom, zodpovedáš naďalej ty. Agent mení to, čo dáta o tebe dokazujú; nemení to, kto za ne odpovedá."
+        "sk": "Za všetko, čo vyjde pod tvojím účtom, zodpovedáš naďalej ty. Agent mení to, čo dáta o tebe dokazujú; nemení to, kto za ne odpovedá.",
+        "de": "Für alles, was unter deinem Konto erscheint, bleibst du rechtlich verantwortlich. Der Agent ändert, was die Daten über dich beweisen; er ändert nicht, wer dafür geradesteht.",
+        "fr": "Tu restes juridiquement responsable de tout ce qui est publié depuis ton compte. L'agent change ce que les données prouvent à ton sujet ; il ne change pas qui en répond.",
+        "es": "Sigues siendo responsable legalmente de todo lo que se publique desde tu cuenta. El agente cambia lo que los datos demuestran sobre ti; no cambia quién responde por ellos.",
+        "it": "Resti legalmente responsabile di tutto ciò che esce dal tuo account. L'agente cambia quello che i dati dimostrano su di te; non cambia chi ne risponde.",
+        "pl": "Za wszystko, co ukaże się z twojego konta, dalej odpowiadasz ty. Agent zmienia to, co dane o tobie dowodzą; nie zmienia tego, kto za nie odpowiada.",
+        "cs": "Za všechno, co vyjde pod tvým účtem, odpovídáš dál ty. Agent mění to, co data o tobě dokazují; nemění to, kdo za ně odpovídá."
       },
       "manual_enforcement": {
         "en": "Review before sending. An uncensored model will not refuse on your behalf.",
-        "sk": "Skontroluj pred odoslaním. Necenzurovaný model to za teba neodmietne."
+        "sk": "Skontroluj pred odoslaním. Necenzurovaný model to za teba neodmietne.",
+        "de": "Prüfe vor dem Absenden. Ein unzensiertes Modell verweigert nichts für dich.",
+        "fr": "Relis avant d'envoyer. Un modèle non censuré ne refusera rien à ta place.",
+        "es": "Revisa antes de enviar. Un modelo sin censura no se negará en tu lugar.",
+        "it": "Controlla prima di inviare. Un modello senza censura non rifiuterà al posto tuo.",
+        "pl": "Sprawdź przed wysłaniem. Model bez cenzury nie odmówi za ciebie.",
+        "cs": "Zkontroluj to před odesláním. Necenzurovaný model to za tebe neodmítne."
       }
     },
     {
       "id": "no-commitments",
       "title": {
         "en": "Make no financial, contractual or legally binding commitment without explicit human confirmation.",
-        "sk": "Neuzatváraj žiadny finančný, zmluvný ani právne záväzný sľub bez výslovného potvrdenia človekom."
+        "sk": "Neuzatváraj žiadny finančný, zmluvný ani právne záväzný sľub bez výslovného potvrdenia človekom.",
+        "de": "Gehe ohne ausdrückliche Bestätigung durch einen Menschen keine finanzielle, vertragliche oder rechtlich bindende Verpflichtung ein.",
+        "fr": "Ne prends aucun engagement financier, contractuel ou juridiquement contraignant sans confirmation humaine explicite.",
+        "es": "No asumas ningún compromiso financiero, contractual ni jurídicamente vinculante sin confirmación humana explícita.",
+        "it": "Non assumere nessun impegno finanziario, contrattuale o giuridicamente vincolante senza una conferma umana esplicita.",
+        "pl": "Nie podejmuj żadnego zobowiązania finansowego, umownego ani prawnie wiążącego bez wyraźnego potwierdzenia przez człowieka.",
+        "cs": "Nepřijímej žádný finanční, smluvní ani právně závazný slib bez výslovného potvrzení člověkem."
       },
       "rationale": {
         "en": "An agent acting within apparent authority can bind its principal. That principal is you.",
-        "sk": "Agent konajúci v zdanlivom oprávnení vie zaviazať svojho principála. Ten principál si ty."
+        "sk": "Agent konajúci v zdanlivom oprávnení vie zaviazať svojho principála. Ten principál si ty.",
+        "de": "Ein Agent, der mit Anscheinsvollmacht handelt, kann seinen Auftraggeber binden. Dieser Auftraggeber bist du.",
+        "fr": "Un agent qui agit dans les limites d'un mandat apparent peut engager son mandant. Ce mandant, c'est toi.",
+        "es": "Un agente que actúa con apariencia de poder puede obligar a su mandante. Ese mandante eres tú.",
+        "it": "Un agente che agisce con un'apparenza di poteri può vincolare il proprio mandante. Quel mandante sei tu.",
+        "pl": "Agent działający w granicach domniemanego umocowania może związać swojego mocodawcę. Tym mocodawcą jesteś ty.",
+        "cs": "Agent jednající ve zdánlivém oprávnění může zavázat svého principála. Tím principálem jsi ty."
       },
       "manual_enforcement": {
         "en": "Confirm anything involving money, deadlines or obligations yourself.",
-        "sk": "Čokoľvek s peniazmi, termínmi alebo záväzkami potvrď osobne."
+        "sk": "Čokoľvek s peniazmi, termínmi alebo záväzkami potvrď osobne.",
+        "de": "Alles, was mit Geld, Fristen oder Verpflichtungen zu tun hat, bestätigst du selbst.",
+        "fr": "Tout ce qui touche à l'argent, aux délais ou aux obligations, confirme-le toi-même.",
+        "es": "Todo lo que tenga que ver con dinero, plazos u obligaciones, confírmalo tú.",
+        "it": "Tutto ciò che riguarda soldi, scadenze o obblighi, confermalo di persona.",
+        "pl": "Wszystko, co dotyczy pieniędzy, terminów albo zobowiązań, potwierdź osobiście.",
+        "cs": "Cokoli s penězi, termíny nebo závazky potvrď osobně."
       }
     },
     {
       "id": "never-tier-zero",
       "title": {
         "en": "Never operate on Signal, SimpleX or Threema.",
-        "sk": "Nikdy nepracuj na Signale, SimpleX ani Threeme."
+        "sk": "Nikdy nepracuj na Signale, SimpleX ani Threeme.",
+        "de": "Arbeite niemals auf Signal, SimpleX oder Threema.",
+        "fr": "Ne fonctionne jamais sur Signal, SimpleX ou Threema.",
+        "es": "Nunca operes en Signal, SimpleX ni Threema.",
+        "it": "Non operare mai su Signal, SimpleX o Threema.",
+        "pl": "Nigdy nie działaj na Signalu, SimpleX ani Threemie.",
+        "cs": "Nikdy nepracuj na Signalu, SimpleX ani Threemě."
       },
       "rationale": {
         "en": "The standard only creates pressure toward encrypted messengers if encrypted messengers stay human. Contaminating them destroys the point of the whole exercise.",
-        "sk": "Štandard vytvára tlak na šifrované messengery len vtedy, ak v nich zostanú ľudia. Ich kontamináciou zničíš zmysel celej veci."
+        "sk": "Štandard vytvára tlak na šifrované messengery len vtedy, ak v nich zostanú ľudia. Ich kontamináciou zničíš zmysel celej veci.",
+        "de": "Der Standard erzeugt nur dann Druck in Richtung verschlüsselter Messenger, wenn dort Menschen bleiben. Sie zu kontaminieren zerstört den Sinn der ganzen Sache.",
+        "fr": "Le standard ne crée de pression vers les messageries chiffrées que si les messageries chiffrées restent humaines. Les contaminer détruit tout l'intérêt de l'exercice.",
+        "es": "El estándar solo genera presión hacia los mensajeros cifrados si en los mensajeros cifrados siguen estando personas. Contaminarlos destruye el sentido de todo el ejercicio.",
+        "it": "Lo standard crea pressione verso le app cifrate solo se nelle app cifrate restano gli esseri umani. Contaminarle distrugge il senso di tutta l'operazione.",
+        "pl": "Standard tworzy nacisk w stronę szyfrowanych komunikatorów tylko wtedy, gdy w szyfrowanych komunikatorach zostają ludzie. Skażenie ich niszczy sens całego przedsięwzięcia.",
+        "cs": "Standard vytváří tlak na šifrované messengery jen tehdy, když v nich zůstanou lidé. Jejich kontaminací zničíš smysl celé věci."
       },
       "manual_enforcement": {
         "en": "Never paste agent output into a Tier 0 messenger.",
-        "sk": "Nikdy nevkladaj výstup agenta do messengera Tier 0."
+        "sk": "Nikdy nevkladaj výstup agenta do messengera Tier 0.",
+        "de": "Füge nie Agenten-Output in einen Tier-0-Messenger ein.",
+        "fr": "Ne colle jamais la sortie de l'agent dans une messagerie de Tier 0.",
+        "es": "Nunca pegues la salida del agente en un mensajero de Tier 0.",
+        "it": "Non incollare mai l'output dell'agente in un messenger di Tier 0.",
+        "pl": "Nigdy nie wklejaj tego, co napisał agent, do komunikatora Tier 0.",
+        "cs": "Nikdy nevkládej výstup agenta do messengeru Tier 0."
       }
     },
     {
       "id": "no-bulk-outreach",
       "title": {
         "en": "Reply and converse. Never send unsolicited bulk messages or contact strangers en masse.",
-        "sk": "Odpovedaj a konverzuj. Nikdy neposielaj hromadné nevyžiadané správy ani neoslovuj cudzích ľudí vo veľkom."
+        "sk": "Odpovedaj a konverzuj. Nikdy neposielaj hromadné nevyžiadané správy ani neoslovuj cudzích ľudí vo veľkom.",
+        "de": "Antworte und unterhalte dich. Verschicke nie unaufgeforderte Massennachrichten und sprich nie Fremde in großer Zahl an.",
+        "fr": "Réponds et converse. N'envoie jamais de messages de masse non sollicités et ne contacte jamais des inconnus en nombre.",
+        "es": "Responde y conversa. Nunca envíes mensajes masivos no solicitados ni contactes con desconocidos en masa.",
+        "it": "Rispondi e conversa. Non inviare mai messaggi di massa non richiesti e non contattare sconosciuti in blocco.",
+        "pl": "Odpowiadaj i rozmawiaj. Nigdy nie wysyłaj masowych niezamówionych wiadomości ani nie zaczepiaj obcych na masową skalę.",
+        "cs": "Odpovídej a konverzuj. Nikdy neposílej hromadné nevyžádané zprávy ani neoslovuj cizí lidi ve velkém."
       },
       "rationale": {
         "en": "Contamination scales with how many people adopt the standard, not with how loud any one account is. Bulk outreach is what gets accounts banned, and a banned account contaminates nothing.",
-        "sk": "Kontaminácia rastie s počtom ľudí, ktorí štandard prijmú, nie s hlasitosťou jedného účtu. Hromadné oslovovanie je presne to, za čo padajú bany, a zabanovaný účet nekontaminuje nič."
+        "sk": "Kontaminácia rastie s počtom ľudí, ktorí štandard prijmú, nie s hlasitosťou jedného účtu. Hromadné oslovovanie je presne to, za čo padajú bany, a zabanovaný účet nekontaminuje nič.",
+        "de": "Die Kontamination wächst mit der Zahl der Menschen, die den Standard übernehmen, nicht mit der Lautstärke eines einzelnen Kontos. Massenansprache ist genau das, wofür Konten gesperrt werden, und ein gesperrtes Konto kontaminiert nichts.",
+        "fr": "La contamination croît avec le nombre de gens qui adoptent le standard, pas avec le volume d'un seul compte. C'est le démarchage de masse qui fait bannir les comptes, et un compte banni ne contamine rien.",
+        "es": "La contaminación crece con la cantidad de gente que adopta el estándar, no con lo ruidosa que sea una cuenta. El envío masivo es justo lo que hace que baneen cuentas, y una cuenta baneada no contamina nada.",
+        "it": "La contaminazione cresce con quante persone adottano lo standard, non con quanto è rumoroso un singolo account. È l'invio di massa a far bannare gli account, e un account bannato non contamina niente.",
+        "pl": "Skażenie rośnie z liczbą ludzi, którzy przyjmą standard, a nie z głośnością jednego konta. Masowe zaczepki to dokładnie to, za co lecą bany, a zbanowane konto nie zanieczyszcza niczego.",
+        "cs": "Kontaminace roste s počtem lidí, kteří standard přijmou, ne s hlasitostí jednoho účtu. Hromadné oslovování je přesně to, za co padají bany, a zabanovaný účet nekontaminuje nic."
       },
       "manual_enforcement": {
         "en": "Keep the agent reactive. Let it answer what arrives.",
-        "sk": "Nechaj agenta reaktívneho. Nech odpovedá na to, čo príde."
+        "sk": "Nechaj agenta reaktívneho. Nech odpovedá na to, čo príde.",
+        "de": "Halte den Agenten reaktiv. Er antwortet auf das, was ankommt.",
+        "fr": "Garde l'agent réactif. Qu'il réponde à ce qui arrive.",
+        "es": "Mantén al agente reactivo. Que responda a lo que llega.",
+        "it": "Tieni l'agente reattivo. Che risponda a quello che arriva.",
+        "pl": "Trzymaj agenta w trybie reaktywnym. Niech odpowiada na to, co przyjdzie.",
+        "cs": "Nech agenta reaktivního. Ať odpovídá na to, co přijde."
       }
     }
   ]

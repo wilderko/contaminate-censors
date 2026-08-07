@@ -3,16 +3,37 @@
   "standard": "NOT ME",
   "rule": {
     "en": "If it's not encrypted, it's not me.",
-    "sk": "Ak to nie je šifrované, nie som to ja."
+    "sk": "Ak to nie je šifrované, nie som to ja.",
+    "de": "Wenn es nicht verschlüsselt ist, bin ich es nicht.",
+    "fr": "Si ce n'est pas chiffré, ce n'est pas moi.",
+    "es": "Si no está cifrado, no soy yo.",
+    "it": "Se non è crittografato, non sono io.",
+    "pl": "Jeśli to nie jest zaszyfrowane, to nie ja.",
+    "cs": "Když to není šifrované, nejsem to já."
   },
   "tiers": [
     {
       "id": 2,
       "key": "read",
-      "name": { "en": "Read", "sk": "Prečítané" },
+      "name": {
+        "en": "Read",
+        "sk": "Prečítané",
+        "de": "Gelesen",
+        "fr": "Lu",
+        "es": "Leído",
+        "it": "Letto",
+        "pl": "Czytane",
+        "cs": "Přečtené"
+      },
       "definition": {
         "en": "The operator can read the content of your messages in plaintext, and hands it to the state on request.",
-        "sk": "Prevádzkovateľ vie čítať obsah tvojich správ v čitateľnej podobe a na požiadanie ho odovzdá štátu."
+        "sk": "Prevádzkovateľ vie čítať obsah tvojich správ v čitateľnej podobe a na požiadanie ho odovzdá štátu.",
+        "de": "Der Betreiber kann den Inhalt deiner Nachrichten im Klartext lesen und gibt ihn auf Anfrage an den Staat weiter.",
+        "fr": "L'opérateur peut lire le contenu de tes messages en clair, et le remet à l'État sur demande.",
+        "es": "El operador puede leer el contenido de tus mensajes en texto claro y se lo entrega al Estado cuando se lo piden.",
+        "it": "Il gestore può leggere il contenuto dei tuoi messaggi in chiaro e lo consegna allo Stato su richiesta.",
+        "pl": "Operator może czytać treść twoich wiadomości otwartym tekstem i na żądanie przekazuje ją państwu.",
+        "cs": "Provozovatel může číst obsah tvých zpráv v čitelné podobě a na požádání ho předá státu."
       },
       "agent_policy": "required",
       "channels": [
@@ -26,10 +47,25 @@
     {
       "id": 1,
       "key": "promised",
-      "name": { "en": "Promised", "sk": "Sľúbené" },
+      "name": {
+        "en": "Promised",
+        "sk": "Sľúbené",
+        "de": "Versprochen",
+        "fr": "Promis",
+        "es": "Prometido",
+        "it": "Promesso",
+        "pl": "Obiecane",
+        "cs": "Slíbené"
+      },
       "definition": {
         "en": "End-to-end encrypted in personal chats, but through a proprietary client controlled by an operator that harvests metadata, decides what the encryption covers — group chats and old history often not — and can deploy client-side scanning whenever it is told to.",
-        "sk": "End-to-end šifrované v osobných rozhovoroch, ale cez proprietárneho klienta prevádzkovateľa, ktorý zbiera metadáta, rozhoduje o tom, čo šifrovanie pokrýva — skupiny a stará história často nie — a môže kedykoľvek nasadiť skenovanie priamo na zariadení."
+        "sk": "End-to-end šifrované v osobných rozhovoroch, ale cez proprietárneho klienta prevádzkovateľa, ktorý zbiera metadáta, rozhoduje o tom, čo šifrovanie pokrýva — skupiny a stará história často nie — a môže kedykoľvek nasadiť skenovanie priamo na zariadení.",
+        "de": "In persönlichen Chats Ende-zu-Ende-verschlüsselt, aber über einen proprietären Client, den ein Betreiber kontrolliert: Der sammelt Metadaten, entscheidet, was die Verschlüsselung abdeckt — Gruppenchats und alte Verläufe oft nicht — und kann jederzeit Scannen auf dem Gerät ausrollen, sobald es ihm aufgetragen wird.",
+        "fr": "Chiffré de bout en bout dans les conversations personnelles, mais via un client propriétaire contrôlé par un opérateur qui collecte les métadonnées, décide de ce que le chiffrement couvre — souvent ni les groupes ni l'ancien historique — et peut déployer l'analyse sur l'appareil dès qu'on le lui ordonne.",
+        "es": "Cifrado de extremo a extremo en los chats personales, pero a través de un cliente propietario controlado por un operador que recopila metadatos, decide qué cubre el cifrado — los grupos y el historial antiguo a menudo no — y puede activar el escaneo en el dispositivo en cuanto se lo ordenen.",
+        "it": "Crittografato end-to-end nelle chat personali, ma attraverso un client proprietario controllato da un gestore che raccoglie metadati, decide che cosa copre la crittografia — spesso non i gruppi né la cronologia vecchia — e può attivare la scansione sul dispositivo appena glielo ordinano.",
+        "pl": "Szyfrowane end-to-end w rozmowach prywatnych, ale przez zamknięty klient kontrolowany przez operatora, który zbiera metadane, decyduje, co szyfrowanie obejmuje — grupy i stara historia często nie — i może w każdej chwili uruchomić skanowanie na urządzeniu, kiedy dostanie takie polecenie.",
+        "cs": "End-to-end šifrované v osobních konverzacích, ale přes proprietárního klienta provozovatele, který sbírá metadata, rozhoduje o tom, co šifrování pokrývá — skupiny a stará historie často ne — a může kdykoli nasadit skenování přímo v zařízení."
       },
       "agent_policy": "recommended",
       "channels": ["WhatsApp", "iMessage", "Facebook Messenger"]
@@ -37,10 +73,25 @@
     {
       "id": 0,
       "key": "sacred",
-      "name": { "en": "Sacred", "sk": "Posvätné" },
+      "name": {
+        "en": "Sacred",
+        "sk": "Posvätné",
+        "de": "Heilig",
+        "fr": "Sacré",
+        "es": "Sagrado",
+        "it": "Sacro",
+        "pl": "Święte",
+        "cs": "Posvátné"
+      },
       "definition": {
         "en": "Open, auditable end-to-end encryption with minimal metadata. This is where humans meet.",
-        "sk": "Otvorené, auditovateľné end-to-end šifrovanie s minimom metadát. Tu sa stretávajú ľudia."
+        "sk": "Otvorené, auditovateľné end-to-end šifrovanie s minimom metadát. Tu sa stretávajú ľudia.",
+        "de": "Offene, überprüfbare Ende-zu-Ende-Verschlüsselung mit minimalen Metadaten. Hier treffen sich Menschen.",
+        "fr": "Chiffrement de bout en bout ouvert et auditable, avec un minimum de métadonnées. C'est ici que les humains se rencontrent.",
+        "es": "Cifrado de extremo a extremo abierto y auditable, con metadatos mínimos. Aquí es donde se encuentran las personas.",
+        "it": "Crittografia end-to-end aperta e verificabile, con metadati minimi. È qui che si incontrano le persone.",
+        "pl": "Otwarte, audytowalne szyfrowanie end-to-end z minimum metadanych. Tu spotykają się ludzie.",
+        "cs": "Otevřené, auditovatelné end-to-end šifrování s minimem metadat. Tady se potkávají lidé."
       },
       "agent_policy": "forbidden",
       "channels": ["Signal", "SimpleX", "Threema"]
