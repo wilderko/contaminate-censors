@@ -1,7 +1,7 @@
+import importlib.util
 import json
 import pathlib
-import subprocess
-import sys
+import re
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PACK = ROOT / "promptpack"
@@ -9,6 +9,25 @@ PACK = ROOT / "promptpack"
 
 def load(name):
     return json.loads((ROOT / "standard" / f"{name}.json").read_text(encoding="utf-8"))
+
+
+def _load_build_promptpack():
+    """Load tools/build_promptpack.py by path.
+
+    `tools/` is not a package, so it cannot be imported normally. Loading the
+    module by path lets the test call `build_disclosure`/`build_operating_rules`
+    in-process instead of shelling out to the script (see
+    test_generated_files_are_up_to_date), which would otherwise write into the
+    tracked promptpack/ files as a side effect of running the test suite.
+    """
+    path = ROOT / "tools" / "build_promptpack.py"
+    spec = importlib.util.spec_from_file_location("build_promptpack", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+build_promptpack = _load_build_promptpack()
 
 
 def test_every_prompt_pack_file_exists():
@@ -39,8 +58,24 @@ def test_operating_rules_contain_every_guardrail():
 def test_operating_rules_list_tier_zero_as_forbidden():
     body = (PACK / "operating-rules.md").read_text(encoding="utf-8")
     sacred = next(t for t in load("tiers")["tiers"] if t["id"] == 0)
+
+    # Isolate the Tier 0 section rather than searching the whole document, so
+    # a generator that prints the channel names but attaches the wrong policy
+    # (e.g. mislabels Tier 0 as "required") is caught: the forbidden policy
+    # line must appear alongside these specific channels, not merely anywhere
+    # in the file.
+    heading = f"### Tier {sacred['id']} — {sacred['name']['en']}"
+    start = body.index(heading)
+    next_heading = re.search(r"\n#{2,3} ", body[start + len(heading):])
+    end = start + len(heading) + next_heading.start() if next_heading else len(body)
+    section = body[start:end]
+
     for channel in sacred["channels"]:
-        assert channel in body
+        assert channel in section
+    assert "No agent, ever." in section, (
+        "Tier 0 section is missing the forbidden policy line "
+        '"No agent, ever." — Signal/SimpleX/Threema must never be agent-handled'
+    )
 
 
 def test_operating_rules_warn_that_prompt_rules_are_weaker_than_code():
@@ -50,18 +85,24 @@ def test_operating_rules_warn_that_prompt_rules_are_weaker_than_code():
 
 
 def test_generated_files_are_up_to_date():
-    before = {
-        name: (PACK / name).read_text(encoding="utf-8")
-        for name in ("disclosure.md", "operating-rules.md")
+    # Compare in-process instead of shelling out to tools/build_promptpack.py.
+    # Running the script as a subprocess would write into the tracked
+    # promptpack/ files: on failure it destroys the very staleness it was
+    # meant to report (a second run then passes), any uncommitted edit to a
+    # generated file is silently overwritten, and a read-only checkout fails
+    # with an I/O error instead of a clean assertion. Calling the builder
+    # functions directly reads standard/*.json and writes nothing.
+    expected = {
+        "disclosure.md": build_promptpack.build_disclosure(build_promptpack.load("disclosure")),
+        "operating-rules.md": build_promptpack.build_operating_rules(
+            build_promptpack.load("tiers"),
+            build_promptpack.load("guardrails"),
+            build_promptpack.load("claims"),
+        ),
     }
-    subprocess.run(
-        [sys.executable, str(ROOT / "tools" / "build_promptpack.py")],
-        cwd=ROOT,
-        check=True,
-    )
-    for name, text in before.items():
+    for name, text in expected.items():
         assert (PACK / name).read_text(encoding="utf-8") == text, (
-            f"{name} is stale — re-run tools/build_promptpack.py and commit"
+            f"{name} is stale — re-run tools/build_promptpack.py and commit the result"
         )
 
 
