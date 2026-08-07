@@ -10,9 +10,13 @@
 
 Tá trvalá verzia ešte len príde. Päť kôl trialógu o nariadení CSA skončilo bez dohody, posledné 29. júna 2026. Šieste sa očakáva v septembri 2026, pod predsedníctvom, ktoré sa zakaždým postavilo na stranu tých, čo skenovanie presadzujú.
 
+Jedným smerom sa neposúva len zákon. 8. mája 2026 Meta odstránila end-to-end šifrovanie z Instagram DM — bolo tam od decembra 2023, schované v nastavení každého rozhovoru zvlášť, a zapol si ho takmer nikto, čo Meta uviedla ako dôvod, prečo ho ruší. Instagram DM sa dnes skenuje, spolu s Gmailom, Snapchatom, iCloud Mailom, Xboxom a históriou Messengera spred roku 2023.
+
+Šifrovanie, ktoré si musíš zapnúť, je šifrovanie, o ktorom ti raz povedia, že si ho nikdy nechcel.
+
 Keď si odmyslíš procedúru, princíp, ktorý sa tu zavádza, je krátky: **každý obyvateľ Európskej únie je predvolene podozrivý a súkromná korešpondencia sa prehľadáva bez dôvodu.** Ten princíp nevyprší, keď sa médiá presunú k ďalšej téme.
 
-Zdroje: [Fight Chat Control](https://fightchatcontrol.eu/chat-control-overview), [State of Surveillance](https://stateofsurveillance.org/articles/government/eu-chat-control-surveillance-architecture-2026/).
+Zdroje: [Fight Chat Control](https://fightchatcontrol.eu/chat-control-overview), [State of Surveillance](https://stateofsurveillance.org/articles/government/eu-chat-control-surveillance-architecture-2026/), [MacRumors](https://www.macrumors.com/2026/05/08/instagram-end-to-end-encryption/).
 
 ## 2. Čo robiť nebudeme
 
@@ -46,7 +50,13 @@ A nemusí byť tajný, aby fungoval. Deklarovaný agent nie je šum. Je to odmie
 
 Druhá polovica pravidla je tá, na ktorej záleží. Ak sa k človeku dá dostať jedine cez šifrovaný messenger, ľudia prejdú na šifrované messengery. Nie preto, že sme im kázali o súkromí, ale preto, že tam je ten rozhovor.
 
+Od 9. júla 2026 tá polovica nie je len stratégia. Pozmeňujúci návrh prijatý v ten istý deň vyňal end-to-end šifrovanú komunikáciu z pôsobnosti Chat Control 1.0: WhatsApp, Signal a Telegram sú z dobrovoľného skenovania formálne vonku. Tá výnimka väčšinou len zapisuje stav, ktorý už platil, a presne o to ide — hranica prehľadávania je odteraz vedená na šifrovaní a je vedená v zákone. Presuň rozhovor za šifrovanie a presunul si ho mimo pôsobnosti.
+
+Tá trvalá verzia je napísaná tak, aby to vzala späť. Chat Control 2.0 by sa k šifrovaným správam dostal tak, že ich naskenuje priamo na tvojom zariadení, ešte pred zašifrovaním. Preto existuje Tier 1 a preto neberieme sľub žiadneho prevádzkovateľa ako trvalý.
+
 Kontaminácia je funkciou počtu ľudí, ktorí štandard prijmú, nie objemu, ktorý vyprodukuje jeden účet. Jeden účet, ktorý kričí do prázdna, dostane do týždňa ban a nekontaminuje nič. Stotisíc obyčajných, nezaujímavých, úplne syntetických rozhovorov znehodnotí celý archív. Nechceme od teba, aby si bol hlasný. Chceme, aby si bol jeden z mnohých.
+
+Zdroje: [Euronews](https://www.euronews.com/my-europe/2026/07/09/european-parliament-aims-to-exclude-end-to-end-chats-from-message-scanning-regime), [Fight Chat Control](https://fightchatcontrol.eu/chat-control-overview).
 
 ## 5. Čo to stojí
 

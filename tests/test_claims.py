@@ -61,6 +61,35 @@ def test_manifesto_cites_its_chat_control_facts():
     assert "fightchatcontrol.eu" in body or "stateofsurveillance.org" in body
 
 
+def test_manifesto_records_the_instagram_encryption_removal():
+    """A platform that had end-to-end encryption and whose owner removed it on
+    8 May 2026 because too few people had switched it on is the strongest single
+    argument the document has for why Tier 1 is not a resting place. Pinned so an
+    edit cannot quietly drop it."""
+    body = (ROOT / "MANIFESTO.md").read_text(encoding="utf-8")
+    assert "8 May 2026" in body
+    assert "Instagram DM" in body
+
+
+def test_manifesto_records_the_encryption_carve_out_and_its_limit():
+    """Since the 9 July 2026 amendment, moving a conversation behind end-to-end
+    encryption takes it out of Chat Control 1.0's scope as a matter of law. The
+    manifesto must say that, and must say in the same breath that Chat Control
+    2.0 is written to take it back — otherwise the second half of the rule reads
+    as a settled victory rather than the reason Tier 1 exists."""
+    body = (ROOT / "MANIFESTO.md").read_text(encoding="utf-8")
+    assert "Chat Control 1.0" in body
+    assert "Chat Control 2.0" in body
+
+
+def test_slovak_manifesto_records_the_same_two_facts():
+    body = (ROOT / "MANIFESTO.sk.md").read_text(encoding="utf-8")
+    assert "8. mája 2026" in body
+    assert "Instagram DM" in body
+    assert "Chat Control 1.0" in body
+    assert "Chat Control 2.0" in body
+
+
 def test_manifesto_names_tier_zero_messengers_as_off_limits():
     body = (ROOT / "MANIFESTO.md").read_text(encoding="utf-8")
     for messenger in ("Signal", "SimpleX", "Threema"):

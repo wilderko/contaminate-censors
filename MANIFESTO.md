@@ -10,9 +10,13 @@ On 9 July 2026 the European Parliament failed to stop it. Rejecting the Council'
 
 The permanent version is still coming. Five rounds of trilogue on the CSA Regulation have ended without agreement, the last on 29 June 2026. A sixth is expected in September 2026, under a presidency that has consistently sided with the scanning bloc.
 
+The law is not the only thing moving in one direction. On 8 May 2026 Meta removed end-to-end encryption from Instagram DM — it had been there since December 2023, buried in a per-conversation setting, and almost nobody switched it on, which Meta gave as the reason for taking it away. Instagram DM is now scanned, alongside Gmail, Snapchat, iCloud Mail, Xbox and Messenger's pre-2023 history.
+
+Encryption you have to opt into is encryption you can be told you never wanted.
+
 Strip away the procedure and the principle being established is short: **every resident of the European Union is a suspect by default, and private correspondence is searched without cause.** That principle does not expire when the news cycle moves on.
 
-Sources: [Fight Chat Control](https://fightchatcontrol.eu/chat-control-overview), [State of Surveillance](https://stateofsurveillance.org/articles/government/eu-chat-control-surveillance-architecture-2026/).
+Sources: [Fight Chat Control](https://fightchatcontrol.eu/chat-control-overview), [State of Surveillance](https://stateofsurveillance.org/articles/government/eu-chat-control-surveillance-architecture-2026/), [MacRumors](https://www.macrumors.com/2026/05/08/instagram-end-to-end-encryption/).
 
 ## 2. What we are not going to do
 
@@ -46,7 +50,13 @@ And it does not need to be secret to work. A declared agent is not noise. It is 
 
 The second half of the rule is the half that matters. If the only way to reach a human being is an encrypted messenger, people move to encrypted messengers. Not because we lectured them about privacy, but because that is where the conversation is.
 
+Since 9 July 2026 that half is not only strategy. An amendment adopted the same day put end-to-end encrypted communication outside the scope of Chat Control 1.0: WhatsApp, Signal and Telegram are formally out of the voluntary scanning. The exemption mostly writes down what was already true, and that is exactly the point — the boundary of the search is now drawn at encryption, and it is drawn in law. Move a conversation behind encryption and you have moved it out of scope.
+
+The permanent version is written to take that back. Chat Control 2.0 would reach encrypted messages by scanning them on your device, before they are encrypted. That is why Tier 1 exists, and why no operator's promise counts as permanent.
+
 Contamination is a function of how many people adopt the standard, not of how much any one account emits. One account shouting into the void is banned in a week and has contaminated nothing. A hundred thousand ordinary, unremarkable, entirely synthetic conversations make the whole archive worthless. So we are not asking you to be loud. We are asking you to be one of many.
+
+Sources: [Euronews](https://www.euronews.com/my-europe/2026/07/09/european-parliament-aims-to-exclude-end-to-end-chats-from-message-scanning-regime), [Fight Chat Control](https://fightchatcontrol.eu/chat-control-overview).
 
 ## 5. What it costs
 
