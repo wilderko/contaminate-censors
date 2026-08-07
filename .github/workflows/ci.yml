@@ -22,3 +22,8 @@ jobs:
         run: |
           python tools/build_promptpack.py
           git diff --exit-code -- promptpack/
+
+      - name: Site manifesto is not stale
+        run: |
+          python tools/build_site.py
+          git diff --exit-code -- site/
