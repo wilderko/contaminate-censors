@@ -25,7 +25,33 @@ def test_open_e2ee_messengers_are_sacred():
 def test_read_tier_requires_an_agent():
     read = next(t for t in load("tiers")["tiers"] if t["id"] == 2)
     assert read["agent_policy"] == "required"
-    assert "Facebook Messenger" in read["channels"]
+    assert "Instagram DM" in read["channels"]
+
+
+def channels_by_tier():
+    return {t["id"]: t["channels"] for t in load("tiers")["tiers"]}
+
+
+def test_facebook_messenger_is_tier_one():
+    """Messenger's personal chats have been end-to-end encrypted by default since
+    December 2023. Calling it a channel the operator reads in plaintext is simply
+    false, and one false line is all an operator's press office needs to dismiss
+    the whole standard. Group chats stay opt-in and pre-2023 history is still
+    scanned — which is precisely what Tier 1 describes."""
+    tiers = channels_by_tier()
+    assert "Facebook Messenger" in tiers[1]
+    assert "Facebook Messenger" not in tiers[2]
+
+
+def test_instagram_dm_is_tier_two():
+    """Meta removed end-to-end encryption from Instagram DM on 8 May 2026 — it had
+    been opt-in since December 2023 and almost nobody enabled it, which was the
+    stated reason. Instagram DM is now among the services actually scanned under
+    Chat Control 1.0, and it is the standard's strongest single example: a
+    platform that had encryption and lost it."""
+    tiers = channels_by_tier()
+    assert "Instagram DM" in tiers[2]
+    assert "Instagram DM" not in tiers[1]
 
 
 def test_no_channel_appears_in_two_tiers():

@@ -28,9 +28,9 @@ We are going to make the search worthless.
 
 Every channel falls into one of three tiers, and the tier decides who does the talking.
 
-**Tier 2 — Read.** The operator can read your messages in plaintext and hands them over on request. Messenger, Instagram DM, X DM, LinkedIn, Slack, Discord. **A declared AI agent handles these. Always.**
+**Tier 2 — Read.** The operator can read your messages in plaintext and hands them over on request. Instagram DM, Snapchat, X DM, LinkedIn, Slack, Discord. **A declared AI agent handles these. Always.**
 
-**Tier 1 — Promised.** Encrypted, but through a proprietary client belonging to a company that harvests metadata and can switch on scanning whenever it is told to. WhatsApp, iMessage. **Your call. We recommend an agent.**
+**Tier 1 — Promised.** Encrypted in personal chats, but through a proprietary client belonging to a company that harvests metadata, decides what the encryption covers — group chats and old history often not — and can switch on scanning whenever it is told to. WhatsApp, iMessage, Messenger. **Your call. We recommend an agent.**
 
 **Tier 0 — Sacred.** Open, auditable end-to-end encryption with minimal metadata. Signal, SimpleX, Threema. **No agent ever goes here. This is where humans meet.**
 

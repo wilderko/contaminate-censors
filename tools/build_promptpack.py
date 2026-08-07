@@ -65,6 +65,9 @@ def build_operating_rules(tiers, guardrails, claims):
         "",
         "## Channel tiers",
         "",
+        "The channels named under each tier are examples, not a complete register.",
+        "Sort a channel you do not see here by the definition, not by the list.",
+        "",
     ]
     for tier in sorted(tiers["tiers"], key=lambda t: -t["id"]):
         policy = {
@@ -77,7 +80,7 @@ def build_operating_rules(tiers, guardrails, claims):
             "",
             tier["definition"]["en"],
             "",
-            f"Channels: {', '.join(tier['channels'])}",
+            f"Example channels: {', '.join(tier['channels'])}",
             "",
             f"**{policy}**",
             "",

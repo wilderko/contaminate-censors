@@ -40,9 +40,15 @@ Then put this in your bio on every Tier 2 network:
 
 | Tier | | Examples | Rule |
 |---|---|---|---|
-| **2** | Read | Messenger, Instagram DM, X DM, LinkedIn, Slack, Discord | Declared agent. Always |
-| **1** | Promised | WhatsApp, iMessage | Your call. Agent recommended |
+| **2** | Read | Instagram DM, Snapchat, X DM, LinkedIn, Slack, Discord | Declared agent. Always |
+| **1** | Promised | WhatsApp, iMessage, Messenger | Your call. Agent recommended |
 | **0** | Sacred | Signal, SimpleX, Threema | No agent, ever |
+
+The examples are examples. Sort a channel by the tier definition in
+[`standard/tiers.json`](standard/tiers.json), not by whether it appears above.
+Messenger is Tier 1 because personal chats have been end-to-end encrypted by
+default since December 2023; Instagram DM is Tier 2 because Meta removed that
+encryption on 8 May 2026.
 
 ## What this is not
 

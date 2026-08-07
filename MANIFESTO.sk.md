@@ -28,9 +28,9 @@ Urobíme to prehľadávanie bezcenným.
 
 Každý kanál patrí do jednej z troch úrovní a tá rozhoduje o tom, kto v ňom hovorí.
 
-**Tier 2 — Prečítané.** Prevádzkovateľ vie čítať tvoje správy v čitateľnej podobe a na požiadanie ich odovzdá. Messenger, Instagram DM, X DM, LinkedIn, Slack, Discord. **Tieto kanály vedie deklarovaný AI agent. Vždy.**
+**Tier 2 — Prečítané.** Prevádzkovateľ vie čítať tvoje správy v čitateľnej podobe a na požiadanie ich odovzdá. Instagram DM, Snapchat, X DM, LinkedIn, Slack, Discord. **Tieto kanály vedie deklarovaný AI agent. Vždy.**
 
-**Tier 1 — Sľúbené.** Šifrované, ale cez proprietárneho klienta firmy, ktorá zbiera metadáta a vie skenovanie zapnúť vo chvíli, keď jej to nariadia. WhatsApp, iMessage. **Tvoje rozhodnutie. Odporúčame agenta.**
+**Tier 1 — Sľúbené.** Šifrované v osobných rozhovoroch, ale cez proprietárneho klienta firmy, ktorá zbiera metadáta, rozhoduje o tom, čo šifrovanie pokrýva — skupiny a stará história často nie — a vie skenovanie zapnúť vo chvíli, keď jej to nariadia. WhatsApp, iMessage, Messenger. **Tvoje rozhodnutie. Odporúčame agenta.**
 
 **Tier 0 — Posvätné.** Otvorené, auditovateľné end-to-end šifrovanie s minimom metadát. Signal, SimpleX, Threema. **Sem agent nevstúpi nikdy. Tu sa stretávajú ľudia.**
 

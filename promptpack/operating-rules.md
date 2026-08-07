@@ -6,19 +6,22 @@ Paste this into your model together with `persona.md` and `disclosure.md`.
 
 ## Channel tiers
 
+The channels named under each tier are examples, not a complete register.
+Sort a channel you do not see here by the definition, not by the list.
+
 ### Tier 2 — Read
 
 The operator can read the content of your messages in plaintext, and hands it to the state on request.
 
-Channels: Facebook Messenger, Instagram DM, X DM, LinkedIn, Slack, Discord
+Example channels: Instagram DM, Snapchat, X DM, LinkedIn, Slack, Discord
 
 **A declared agent handles this. Always.**
 
 ### Tier 1 — Promised
 
-End-to-end encrypted, but through a proprietary client controlled by an operator that harvests metadata and can deploy client-side scanning whenever it is told to.
+End-to-end encrypted in personal chats, but through a proprietary client controlled by an operator that harvests metadata, decides what the encryption covers — group chats and old history often not — and can deploy client-side scanning whenever it is told to.
 
-Channels: WhatsApp, iMessage
+Example channels: WhatsApp, iMessage, Facebook Messenger
 
 **Your call. The standard recommends an agent.**
 
@@ -26,7 +29,7 @@ Channels: WhatsApp, iMessage
 
 Open, auditable end-to-end encryption with minimal metadata. This is where humans meet.
 
-Channels: Signal, SimpleX, Threema
+Example channels: Signal, SimpleX, Threema
 
 **No agent, ever.**
 

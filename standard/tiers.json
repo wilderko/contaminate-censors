@@ -16,8 +16,8 @@
       },
       "agent_policy": "required",
       "channels": [
-        "Facebook Messenger",
         "Instagram DM",
+        "Snapchat",
         "X DM",
         "LinkedIn",
         "Slack",
@@ -29,11 +29,11 @@
       "key": "promised",
       "name": { "en": "Promised", "sk": "Sľúbené" },
       "definition": {
-        "en": "End-to-end encrypted, but through a proprietary client controlled by an operator that harvests metadata and can deploy client-side scanning whenever it is told to.",
-        "sk": "End-to-end šifrované, ale cez proprietárneho klienta prevádzkovateľa, ktorý zbiera metadáta a môže kedykoľvek nasadiť skenovanie priamo na zariadení."
+        "en": "End-to-end encrypted in personal chats, but through a proprietary client controlled by an operator that harvests metadata, decides what the encryption covers — group chats and old history often not — and can deploy client-side scanning whenever it is told to.",
+        "sk": "End-to-end šifrované v osobných rozhovoroch, ale cez proprietárneho klienta prevádzkovateľa, ktorý zbiera metadáta, rozhoduje o tom, čo šifrovanie pokrýva — skupiny a stará história často nie — a môže kedykoľvek nasadiť skenovanie priamo na zariadení."
       },
       "agent_policy": "recommended",
-      "channels": ["WhatsApp", "iMessage"]
+      "channels": ["WhatsApp", "iMessage", "Facebook Messenger"]
     },
     {
       "id": 0,
