@@ -13,23 +13,26 @@ def standard(name):
     return json.loads((ROOT / "standard" / name).read_text(encoding="utf-8"))
 
 
-# The demo owner is Jana, so Slovak needs her name in three cases: nominative
-# (kto? Jana), accusative (koho? Janu) and instrumental (s kým? Janou).
-DEMO_VALUES = {
-    "<NAME>": "Jana",
-    "<NAME_AKUZATIV>": "Janu",
-    "<NAME_INSTRUMENTAL>": "Janou",
-    "<SIGNAL>": "@jana.99",
-}
+# The demo owner is Jana, and the values her name takes are the examples the
+# standard itself declares for each locale — nominative (kto? Jana), accusative
+# (koho? Janu) and instrumental (s kým? Janou) for Slovak, one form for English.
+# Reading them from standard/disclosure.json rather than restating them here
+# means a locale added later needs no edit to this file, and the demo page can
+# never illustrate the standard with a form the standard does not declare.
+def demo_values(locale):
+    return {
+        p["token"]: p["example"]
+        for p in standard("disclosure.json")["locales"][locale]["placeholders"]
+    }
 
 
-def filled(template):
+def filled(template, locale):
     """A disclosure template as the demo conversation renders it."""
     text = template
-    for placeholder, value in DEMO_VALUES.items():
+    for placeholder, value in demo_values(locale).items():
         text = text.replace(placeholder, value)
-    left = re.findall(r"<[A-Z_]+>", text)
-    assert not left, f"no demo value for {left} — add it to DEMO_VALUES"
+    left = re.findall(r"<[A-Z][A-Z0-9_]*>", text)
+    assert not left, f"{locale} declares no example for {left}"
     return text
 
 
@@ -105,13 +108,13 @@ def test_slovak_page_makes_no_forbidden_liability_claim():
 def test_slovak_hero_chat_quotes_the_slovak_disclosure_verbatim():
     disclosure = standard("disclosure.json")
     body = (SITE / "assets" / "hero-chat.sk.js").read_text(encoding="utf-8")
-    assert filled(disclosure["strings"]["opening"]["sk"]) in body
+    assert filled(disclosure["strings"]["opening"]["sk"], "sk") in body
 
 
 def test_slovak_hero_chat_quotes_the_slovak_bot_question_verbatim():
     disclosure = standard("disclosure.json")
     body = (SITE / "assets" / "hero-chat.sk.js").read_text(encoding="utf-8")
-    assert filled(disclosure["strings"]["bot_question"]["sk"]) in body
+    assert filled(disclosure["strings"]["bot_question"]["sk"], "sk") in body
 
 
 # The two demo scripts were forked from one another, and the incoming messages

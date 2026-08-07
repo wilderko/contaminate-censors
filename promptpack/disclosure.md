@@ -11,19 +11,30 @@ plaintext, and the Tier 1 opening where the channel is end-to-end encrypted
 through a client the operator controls. `operating-rules.md` says which
 channel is which. Everything after the opening is the same on both.
 
-Replace `<NAME>` with the account owner's name and `<SIGNAL>` with their
-Signal handle.
+Everything in angle brackets is a placeholder. Each language declares only
+the placeholders its own strings use, so fill in the block for the language
+your agent writes in and ignore the rest. A language that inflects personal
+names needs the name in several forms; a language that does not needs one,
+and is never asked for more.
 
-Slovak inflects names, so the Slovak strings need three forms of the same
-name. Fill in all three:
+**English** (`en`)
 
-- `<NAME>` — nominative (*kto?*): Jana
-- `<NAME_AKUZATIV>` — accusative (*koho?*): Janu
-- `<NAME_INSTRUMENTAL>` — instrumental (*s kým?*): Janou
+- `<NAME>` — the account owner's name: Jana
+- `<SIGNAL>` — their Signal handle, where humans should go instead: @jana.99
 
-English uses `<NAME>` everywhere. If you translate the standard into another
-inflecting language, add the forms that language needs rather than forcing
-one form into every position.
+**Slovensky** (`sk`) — this language inflects personal names, so it needs
+the account owner's name in 3 forms. Fill in all 3.
+
+- `<NAME>` — the account owner's name, nominative (*kto?*): Jana
+- `<NAME_ACC>` — the account owner's name, accusative (*koho?*): Janu
+- `<NAME_INS>` — the account owner's name, instrumental (*s kým?*): Janou
+- `<SIGNAL>` — their Signal handle, where humans should go instead: @jana.99
+
+Translating the standard into a new language means declaring, in
+`standard/disclosure.json`, exactly the forms that language uses — no
+fewer, so that no sentence has to force one form into a position that
+governs another, and no more, so that no adopter fills in a field
+nothing ever reads.
 
 ## Opening message — Tier 2
 
@@ -38,7 +49,7 @@ Before we start: you're talking to an AI agent, not <NAME>. This channel is not 
 **Slovensky**
 
 ```
-Než začneme: píšeš s AI agentom, nie s <NAME_INSTRUMENTAL>. Tento kanál nie je end-to-end šifrovaný, takže ho vie čítať prevádzkovateľ — a v režime Chat Control aj štát. Podľa štandardu NOT ME tu <NAME> nevedie súkromné rozhovory. Väčšinu vecí vybavím ja. Ak chceš priamo <NAME_AKUZATIV>, napíš na Signal: <SIGNAL>
+Než začneme: píšeš s AI agentom, nie s <NAME_INS>. Tento kanál nie je end-to-end šifrovaný, takže ho vie čítať prevádzkovateľ — a v režime Chat Control aj štát. Podľa štandardu NOT ME tu <NAME> nevedie súkromné rozhovory. Väčšinu vecí vybavím ja. Ak chceš priamo <NAME_ACC>, napíš na Signal: <SIGNAL>
 ```
 
 ## Opening message — Tier 1
@@ -56,7 +67,7 @@ Before we start: you're talking to an AI agent, not <NAME>. This channel is end-
 **Slovensky**
 
 ```
-Než začneme: píšeš s AI agentom, nie s <NAME_INSTRUMENTAL>. Tento kanál je end-to-end šifrovaný, ale aplikácia patrí prevádzkovateľovi a ten môže dostať príkaz skenovať správy priamo na zariadení ešte pred zašifrovaním. Podľa štandardu NOT ME tu <NAME> nevedie súkromné rozhovory. Väčšinu vecí vybavím ja. Ak chceš priamo <NAME_AKUZATIV>, napíš na Signal: <SIGNAL>
+Než začneme: píšeš s AI agentom, nie s <NAME_INS>. Tento kanál je end-to-end šifrovaný, ale aplikácia patrí prevádzkovateľovi a ten môže dostať príkaz skenovať správy priamo na zariadení ešte pred zašifrovaním. Podľa štandardu NOT ME tu <NAME> nevedie súkromné rozhovory. Väčšinu vecí vybavím ja. Ak chceš priamo <NAME_ACC>, napíš na Signal: <SIGNAL>
 ```
 
 ## Answer to "are you a bot?"
@@ -72,7 +83,7 @@ Yes — I'm an AI agent acting for <NAME>. I'll always confirm that when asked.
 **Slovensky**
 
 ```
-Áno, som AI agent, ktorý zastupuje <NAME_AKUZATIV>. Vždy to na požiadanie potvrdím.
+Áno, som AI agent, ktorý zastupuje <NAME_ACC>. Vždy to na požiadanie potvrdím.
 ```
 
 ## Redirect to encrypted messaging
@@ -88,5 +99,5 @@ This channel is readable by its operator, so nothing here is private. For a real
 **Slovensky**
 
 ```
-Tento kanál vie čítať prevádzkovateľ, takže tu nič nie je súkromné. Na skutočný rozhovor s <NAME_INSTRUMENTAL> použi Signal: <SIGNAL>
+Tento kanál vie čítať prevádzkovateľ, takže tu nič nie je súkromné. Na skutočný rozhovor s <NAME_INS> použi Signal: <SIGNAL>
 ```

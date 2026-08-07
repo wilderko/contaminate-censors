@@ -29,6 +29,16 @@ def _load_build_promptpack():
 
 build_promptpack = _load_build_promptpack()
 
+LOCALES = tuple(load("disclosure")["locales"])
+
+
+def declared_tokens(locale):
+    return [p["token"] for p in load("disclosure")["locales"][locale]["placeholders"]]
+
+
+def every_declared_token():
+    return {token for locale in LOCALES for token in declared_tokens(locale)}
+
 
 def test_every_prompt_pack_file_exists():
     for name in (
@@ -41,11 +51,40 @@ def test_every_prompt_pack_file_exists():
         assert (PACK / name).exists(), f"missing {name}"
 
 
-def test_disclosure_strings_appear_verbatim():
+def test_disclosure_strings_appear_verbatim_in_every_declared_locale():
     body = (PACK / "disclosure.md").read_text(encoding="utf-8")
-    for translations in load("disclosure")["strings"].values():
-        for locale in ("en", "sk"):
-            assert translations[locale] in body
+    for key, translations in load("disclosure")["strings"].items():
+        for locale in LOCALES:
+            assert translations[locale] in body, f"{key}/{locale} is missing from the pack"
+
+
+def test_the_generated_disclosure_labels_every_declared_locale():
+    """A locale whose strings are printed under no heading, or under the heading
+    of the language above it, is worse than one that is missing."""
+    body = (PACK / "disclosure.md").read_text(encoding="utf-8")
+    for locale in LOCALES:
+        label = load("disclosure")["locales"][locale]["label"]
+        assert f"**{label}**" in body, f"{locale} has no labelled block in the pack"
+
+
+def test_the_generator_names_no_language_of_its_own():
+    """The regression this scheme exists to prevent. A generator that hard-codes
+    the pair ("en", "English"), ("sk", "Slovensky") stops being a generator the
+    moment a third language arrives. Only the documentation locale is named in
+    code, once, as DOC_LOCALE — so "en" is allowed, and every other locale code
+    and every label is not.
+    """
+    source = (ROOT / "tools" / "build_promptpack.py").read_text(encoding="utf-8")
+    forbidden = set()
+    for locale in LOCALES:
+        if locale != build_promptpack.DOC_LOCALE:
+            forbidden.add(f'"{locale}"')
+        forbidden.add(f'"{load("disclosure")["locales"][locale]["label"]}"')
+    for literal in sorted(forbidden):
+        assert literal not in source, (
+            f"tools/build_promptpack.py hard-codes {literal} — the pack has to be "
+            "built from standard/disclosure.json, not from a list of languages"
+        )
 
 
 def test_disclosure_says_which_opening_belongs_to_which_tier():
@@ -122,6 +161,13 @@ def test_generated_files_are_up_to_date():
             build_promptpack.load("guardrails"),
             build_promptpack.load("claims"),
         ),
+        # persona.md is spliced rather than written whole, so the text it should
+        # hold is a function of the file itself. Handing the builder the file's
+        # own contents is exactly what main() does, and it still writes nothing.
+        "persona.md": build_promptpack.build_persona(
+            build_promptpack.load("disclosure"),
+            (PACK / "persona.md").read_text(encoding="utf-8"),
+        ),
     }
     for name, text in expected.items():
         assert (PACK / name).read_text(encoding="utf-8") == text, (
@@ -135,23 +181,57 @@ def test_persona_template_declares_the_required_fields():
         assert field in body
 
 
-def test_persona_template_asks_for_every_name_form_the_standard_uses():
-    """An adopter fills in persona.md and nothing else. Any name placeholder the
-    disclosure strings use has to be requested there, or it is never supplied and
-    the agent sends a literal <NAME_AKUZATIV> to a stranger."""
+def test_persona_template_asks_for_every_placeholder_any_locale_declares():
+    """An adopter fills in persona.md and nothing else. Any placeholder any locale
+    declares has to be requested there, or it is never supplied and the agent
+    sends a literal <NAME_ACC> to a stranger."""
     body = (PACK / "persona.md").read_text(encoding="utf-8")
-    for placeholder in load("disclosure")["placeholders"]:
-        assert placeholder in body, f"persona.md never asks for {placeholder}"
+    for token in sorted(every_declared_token()):
+        assert token in body, f"persona.md never asks for {token}"
 
 
-def test_disclosure_documents_every_placeholder_it_uses():
+def test_persona_asks_for_each_form_under_its_own_language():
+    """Asking for `<NAME_ACC>` is useless without saying which language needs it
+    and which form goes in it. Every declared placeholder has to appear inside
+    its own locale's block, between that language's label and the next one,
+    together with the question that identifies its case."""
+    body = (PACK / "persona.md").read_text(encoding="utf-8")
+    locales = load("disclosure")["locales"]
+    labels = [f"**{locale['label']}**" for locale in locales.values()]
+    for index, (code, locale) in enumerate(locales.items()):
+        start = body.index(labels[index])
+        end = body.index(labels[index + 1]) if index + 1 < len(labels) else len(body)
+        block = body[start:end]
+        for placeholder in locale["placeholders"]:
+            assert f"`{placeholder['token']}`" in block, (
+                f"persona.md does not ask for {placeholder['token']} under {code}"
+            )
+            question = placeholder.get("question")
+            if question:
+                assert question in block, (
+                    f"persona.md does not tell a {code} adopter which form goes in "
+                    f"{placeholder['token']} — the question {question!r} is missing"
+                )
+
+
+def test_disclosure_documents_every_placeholder_any_locale_declares():
     body = (PACK / "disclosure.md").read_text(encoding="utf-8")
-    instructions = body.split("## ", 1)[0]
-    for placeholder in load("disclosure")["placeholders"]:
-        assert f"`{placeholder}`" in instructions, (
-            f"promptpack/disclosure.md does not explain {placeholder} — update the "
-            "prose in tools/build_promptpack.py"
+    instructions = body.split("\n## ", 1)[0]
+    for token in sorted(every_declared_token()):
+        assert f"`{token}`" in instructions, (
+            f"promptpack/disclosure.md does not explain {token} — the guide is built "
+            "from standard/disclosure.json by tools/build_promptpack.py"
         )
+
+
+def test_the_pack_asks_for_no_placeholder_the_standard_does_not_declare():
+    """The mirror of the two tests above, and the one that catches a token left
+    behind by a rename: the pack may name only placeholders some locale actually
+    declares, or adopters fill in a field nothing ever substitutes."""
+    declared = every_declared_token()
+    for name in ("persona.md", "disclosure.md", "escalation.md"):
+        used = set(re.findall(r"<[A-Z][A-Z0-9_]*>", (PACK / name).read_text(encoding="utf-8")))
+        assert used <= declared, f"{name} names undeclared {sorted(used - declared)}"
 
 
 def slovak_handover_phrase():
@@ -173,7 +253,7 @@ def slovak_handover_phrase():
 # behalf of" governs the accusative; the second clause names the person in the
 # nominative as its subject, which is also what keeps the phrase gender-neutral.
 ESCALATION_SK_CASE_POSITIONS = (
-    "za <NAME_AKUZATIV> vybavujem",
+    "za <NAME_ACC> vybavujem",
     "<NAME> sa ozve",
 )
 
@@ -188,12 +268,15 @@ def test_escalation_slovak_phrase_inflects_the_name_by_case():
         )
 
 
-def test_escalation_slovak_phrase_uses_only_declared_placeholders():
-    """A case form invented here but never declared in standard/disclosure.json
-    is a field persona.md never asks for, so nothing would ever fill it in."""
-    declared = set(load("disclosure")["placeholders"])
-    used = set(re.findall(r"<[A-Z_]+>", slovak_handover_phrase()))
-    assert used <= declared, f"escalation.md uses undeclared {used - declared}"
+def test_escalation_slovak_phrase_uses_only_placeholders_slovak_declares():
+    """A case form invented here but never declared for `sk` in
+    standard/disclosure.json is a field persona.md never asks for, so nothing
+    would ever fill it in. Checked against the Slovak declaration rather than the
+    union of all of them: `<NAME_INS>` would be just as unfillable in a Polish
+    handover phrase, even though Slovak declares it."""
+    declared = set(declared_tokens("sk"))
+    used = set(re.findall(r"<[A-Z][A-Z0-9_]*>", slovak_handover_phrase()))
+    assert used <= declared, f"escalation.md uses undeclared {sorted(used - declared)}"
 
 
 def test_escalation_slovak_phrase_makes_no_assumption_about_the_owners_gender():

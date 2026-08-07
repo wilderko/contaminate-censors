@@ -17,8 +17,9 @@ encrypted messenger.
 
 Nothing to install. See [`promptpack/QUICKSTART.md`](promptpack/QUICKSTART.md).
 
-Slovak inflects personal names. If your agent writes Slovak, `persona.md` asks
-for three forms of your name, not one — English needs only `<NAME>`.
+Some languages inflect personal names. `persona.md` asks for exactly the forms
+the language your agent writes in actually uses — three for Slovak, one for
+English — and never for a form your language has no use for.
 
 Then put this in your bio on every Tier 2 network:
 
@@ -69,6 +70,16 @@ contaminates nothing, because the censor keeps trusting the data.
 
 Translations are the most useful contribution. Add `MANIFESTO.<lang>.md`, a
 `site/<lang>/` page, and your locale to every string in `standard/*.json`.
+
+Start in `standard/disclosure.json`, which is the register of what languages
+this standard speaks. Add your locale under `locales`, and declare there the
+placeholders your translation actually uses — no more, so no adopter fills in
+a field nothing reads, and no fewer, so no sentence has to force one form of a
+name into a position that governs another. If your language inflects personal
+names, each form takes the shared abbreviation for its case (`<NAME_ACC>`,
+`<NAME_GEN>`, `<NAME_INS>`, listed under `name_cases`) plus the question that
+identifies that case in your own language. The prompt pack is generated from
+what you declare; nothing has to be hand-edited to add a language.
 
 Run the tests:
 

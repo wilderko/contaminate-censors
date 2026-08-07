@@ -220,21 +220,33 @@ def test_no_script_assigns_innerhtml():
         assert "outerHTML" not in body, f"{path} uses outerHTML; use textContent"
 
 
-def test_hero_chat_uses_the_normative_opening_verbatim():
+def filled_english(key):
+    """An English disclosure string as the demo conversation renders it.
+
+    The demo values are the examples standard/disclosure.json declares for `en`,
+    not a copy of them kept here: the English page may only illustrate the
+    standard with the forms the standard actually asks English adopters for.
+    """
     disclosure = json.loads(
         (ROOT / "standard" / "disclosure.json").read_text(encoding="utf-8")
     )
-    opening = disclosure["strings"]["opening"]["en"]
+    text = disclosure["strings"][key]["en"]
+    for placeholder in disclosure["locales"]["en"]["placeholders"]:
+        text = text.replace(placeholder["token"], placeholder["example"])
+    left = re.findall(r"<[A-Z][A-Z0-9_]*>", text)
+    assert not left, f"en declares no example for {left}"
+    return text
+
+
+def test_hero_chat_uses_the_normative_opening_verbatim():
     body = (SITE / "assets" / "hero-chat.js").read_text(encoding="utf-8")
-    filled = opening.replace("<NAME>", "Jana").replace("<SIGNAL>", "@jana.99")
-    assert filled in body, "hero chat must quote standard/disclosure.json verbatim"
+    assert filled_english("opening") in body, (
+        "hero chat must quote standard/disclosure.json verbatim"
+    )
 
 
 def test_hero_chat_uses_the_normative_bot_question_verbatim():
-    disclosure = json.loads(
-        (ROOT / "standard" / "disclosure.json").read_text(encoding="utf-8")
-    )
-    bot_question = disclosure["strings"]["bot_question"]["en"]
     body = (SITE / "assets" / "hero-chat.js").read_text(encoding="utf-8")
-    filled = bot_question.replace("<NAME>", "Jana").replace("<SIGNAL>", "@jana.99")
-    assert filled in body, "hero chat must quote standard/disclosure.json verbatim"
+    assert filled_english("bot_question") in body, (
+        "hero chat must quote standard/disclosure.json verbatim"
+    )

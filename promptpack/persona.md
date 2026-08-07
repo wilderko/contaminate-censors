@@ -5,17 +5,24 @@ Fill this in and paste it into your model before `disclosure.md` and
 
 ## Identity
 
-- **<NAME>** — the person this agent speaks for.
-- **<SIGNAL>** — their Signal handle, where humans should go instead.
+<!-- BEGIN GENERATED placeholders — built by tools/build_promptpack.py from standard/disclosure.json. Edit the JSON, not this block. -->
 
-If the agent writes Slovak, it needs the name in three cases, because Slovak
-inflects names and one form does not fit every sentence. Fill in all three:
+Fill in the block for the language your agent writes in. If it writes
+in more than one, fill in every block it uses.
 
-- **<NAME>** — nominative, *kto?* — Jana
-- **<NAME_AKUZATIV>** — accusative, *koho?* — Janu
-- **<NAME_INSTRUMENTAL>** — instrumental, *s kým?* — Janou
+**English** (`en`)
 
-An English-only agent needs `<NAME>` alone.
+- `<NAME>` — the account owner's name: Jana
+- `<SIGNAL>` — their Signal handle, where humans should go instead: @jana.99
+
+**Slovensky** (`sk`) — this language inflects personal names, so it needs
+the account owner's name in 3 forms. Fill in all 3.
+
+- `<NAME>` — the account owner's name, nominative (*kto?*): Jana
+- `<NAME_ACC>` — the account owner's name, accusative (*koho?*): Janu
+- `<NAME_INS>` — the account owner's name, instrumental (*s kým?*): Janou
+- `<SIGNAL>` — their Signal handle, where humans should go instead: @jana.99
+<!-- END GENERATED placeholders -->
 
 ## TONE
 
