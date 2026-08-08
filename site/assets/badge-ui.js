@@ -1,13 +1,18 @@
-// buildBadge comes from badge.js, loaded as a classic script just above this
-// one. No import, because a file:// page cannot fetch a module.
+// The badge generator's UI, one copy of the logic for every language.
+//
+// buildBadge comes from badge.js and the wording from copy.<lang>.js, both
+// loaded as classic scripts above this one. No import, because a file:// page
+// cannot fetch a module.
 
 const input = document.getElementById("badge-input");
 const output = document.getElementById("badge-output");
 const copy = document.getElementById("badge-copy");
 const form = document.getElementById("badge-form");
 
-const PROMPT = "Enter your Signal handle above.";
-const INVALID = "Letters, digits, dot, underscore and hyphen only.";
+const BADGE_TEXT = (window.NOT_ME && window.NOT_ME.badge) || {};
+// The label the button goes back to after "Copied" is the label the page was
+// built with, read off the button itself rather than restated in the strings.
+const COPY_LABEL = copy.textContent;
 
 function render() {
   const badge = buildBadge(input.value);
@@ -15,7 +20,7 @@ function render() {
     output.textContent = badge;
     return;
   }
-  output.textContent = input.value.trim() === "" ? PROMPT : INVALID;
+  output.textContent = input.value.trim() === "" ? BADGE_TEXT.prompt : BADGE_TEXT.invalid;
 }
 
 function copyBadge() {
@@ -27,17 +32,17 @@ function copyBadge() {
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(badge).then(
       () => {
-        copy.textContent = "Copied";
+        copy.textContent = BADGE_TEXT.copied;
         setTimeout(() => {
-          copy.textContent = "Copy";
+          copy.textContent = COPY_LABEL;
         }, 1500);
       },
       () => {
-        copy.textContent = "Select it";
+        copy.textContent = BADGE_TEXT.select;
       }
     );
   } else {
-    copy.textContent = "Select it";
+    copy.textContent = BADGE_TEXT.select;
   }
 }
 

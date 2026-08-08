@@ -39,7 +39,7 @@
   --shell: 52rem;
   --gutter: 14rem;
   --gutter-gap: 2.5rem;
-  --scan-key: 4rem;        /* fits the longest key either language uses: VERDICT / VERDIKT */
+  --scan-key: 4rem;        /* fits the longest key any locale uses: EINGANG measures 59px in 64px */
 }
 
 @media (prefers-color-scheme: dark) {
@@ -113,7 +113,17 @@ button,
 }
 
 .docline .doc-id { color: var(--eu); font-weight: 700; }
-.docline .doc-lang { margin-left: auto; }
+
+/* The switcher names every other locale the site has, so it grows with the
+ * standard: at eight languages it is seven links. It wraps rather than
+ * scrolling, and gives up its right alignment on a phone, where a wrapped
+ * right-aligned run reads as ragged rather than as a row of languages. */
+.docline .doc-lang {
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+}
 
 /* ---- cover --------------------------------------------------------------- */
 
@@ -320,6 +330,20 @@ h2 .h2-n {
 
 /* ---- manifesto ----------------------------------------------------------- */
 
+/* A locale whose manifesto has not been translated yet says so, in its own
+ * language, at the point where the manifesto starts — machine type and the
+ * flag colour, like the agent's own messages, because it is a note about the
+ * document rather than a part of it. */
+.pending {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--flag-ink);
+  border-left: 2px solid var(--flag);
+  padding-left: 0.75rem;
+  margin: 1rem 0 0;
+}
+
 .manifesto-body p { margin: 0 0 1.1rem; }
 .manifesto-body p:last-child { margin-bottom: 0; }
 .manifesto-body ol { padding-left: 1.4rem; margin: 0 0 1.1rem; }
@@ -430,6 +454,7 @@ a { color: var(--eu); text-underline-offset: 0.2em; text-decoration-thickness: 1
 
 @media (max-width: 34rem) {
   body { font-size: 1rem; padding: 0 1rem 3.5rem; }
+  .docline .doc-lang { margin-left: 0; }
   .tier { grid-template-columns: 2.5rem minmax(0, 1fr); column-gap: 0.85rem; }
   .tier .tier-n { font-size: 2rem; }
   .msg { max-width: none; }

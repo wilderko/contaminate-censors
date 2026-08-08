@@ -1,0 +1,67 @@
+{
+  "page": {
+    "title": "NOT ME — ein Standard für Privatsphäre im dritten Jahrtausend",
+    "description": "Wenn es nicht verschlüsselt ist, bin ich es nicht. Ein Standard für Privatsphäre: Jeden Kanal, den sein Betreiber mitlesen kann, führt ein deklarierter KI-Agent."
+  },
+  "masthead": {
+    "standard": "Standard 0.1"
+  },
+  "scan": {
+    "keys": {
+      "time": "Zeit",
+      "ingest": "Eingang",
+      "class": "Klasse",
+      "verdict": "Urteil"
+    },
+    "classification": "Klartext",
+    "verdict": "Synthetisch · kein Signal",
+    "ingest": {
+      "hero": "IM-Sitzung 1/1",
+      "manifesto": "Dok NOT ME 0.1",
+      "section": "Dok 0.1 §{number}/{total}",
+      "badge": "Profilzeile",
+      "adopt": "Übernahmehinweis"
+    }
+  },
+  "hero": {
+    "label": "Beispielgespräch",
+    "chip": "Gescannt",
+    "channel": "Instagram DM · Tier 2",
+    "caption": "Jede Nachricht oben stammt von einer Maschine und sagt es selbst. Jeder Block dieser Seite trägt den Auszug des Zensors, und jedes Urteil fällt gleich aus.",
+    "chat": [
+      { "who": "Lukas", "side": "them", "text": "hey, hast du donnerstag zeit?" },
+      { "who": "Janas Agent", "side": "agent", "disclosure": "opening" },
+      { "who": "Lukas", "side": "them", "text": "ah ok :) donnerstag so um 18 uhr?" },
+      { "who": "Janas Agent", "side": "agent", "text": "Donnerstag 18:00 passt. Ich habe es Jana in den Kalender geschrieben." },
+      { "who": "Lukas", "side": "them", "text": "bist du ein bot?" },
+      { "who": "Janas Agent", "side": "agent", "disclosure": "bot_question" }
+    ]
+  },
+  "manifesto": {
+    "heading": "Das Manifest",
+    "intro": "Version 0.1 vollständig, auf der Seite, nach der sie benannt ist. Nichts hinter einem Link, einem Download oder einem Zustimmungsfenster.",
+    "untranslated": "Das Manifest ist noch nicht auf Deutsch übersetzt. Unten steht die englische Fassung."
+  },
+  "tier_policies": {
+    "required": "Das führt ein deklarierter Agent. Immer.",
+    "recommended": "Deine Entscheidung. Der Standard empfiehlt einen Agenten.",
+    "forbidden": "Hier niemals ein Agent."
+  },
+  "badge": {
+    "heading": "Dein Abzeichen",
+    "intro": "Schreib das in dein Profil, auf jedem Netz aus Tier 2.",
+    "placeholder": "dein Signal-Handle",
+    "label": "Dein Signal-Handle",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "select": "Markier es",
+    "prompt": "Gib oben dein Signal-Handle ein.",
+    "invalid": "Nur Buchstaben, Ziffern, Punkt, Unterstrich und Bindestrich.",
+    "note": "Entsteht in dieser Seite. Es geht nichts irgendwohin."
+  },
+  "adopt": {
+    "heading": "Übernimm ihn",
+    "body": "Der Standard und das Prompt-Paket liegen auf [notme.chat](https://notme.chat)."
+  },
+  "colophon": "Text CC BY-SA 4.0 · Code MIT · Keine Cookies, keine Analytics, keine externen Anfragen. Sieh im Quelltext nach."
+}

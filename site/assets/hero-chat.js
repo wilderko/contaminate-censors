@@ -1,19 +1,15 @@
-// English demo conversation. Both sides are in English: the human types the way
-// people actually type on a phone, the agent quotes standard/disclosure.json
-// word for word. hero-chat.sk.js is the Slovak counterpart and the two must not
-// share message text.
-const SCRIPT = [
-  { who: "Marek", side: "them", text: "hey, u free thursday?" },
-  {
-    who: "Jana's agent",
-    side: "agent",
-    text: "Before we start: you're talking to an AI agent, not Jana. This channel is not end-to-end encrypted, so its operator can read it — and under EU Chat Control, so can the state. Under the NOT ME standard, Jana holds no private conversations here. I can handle most things. If you want Jana personally, use Signal: @jana.99"
-  },
-  { who: "Marek", side: "them", text: "ah ok :) thursday 6ish?" },
-  { who: "Jana's agent", side: "agent", text: "Thursday 18:00 works. I've put it in her calendar." },
-  { who: "Marek", side: "them", text: "r u a bot?" },
-  { who: "Jana's agent", side: "agent", text: "Yes — I'm an AI agent acting for Jana. I'll always confirm that when asked." }
-];
+// The hero conversation, one copy of the logic for every language.
+//
+// The messages are not here: copy.<lang>.js sets window.NOT_ME.chat and is
+// loaded first, so a new language is a new strings file rather than a new fork
+// of this one. The human's lines come from site/copy/<lang>.json, the agent's
+// from standard/disclosure.json, and tools/build_site.py joins them.
+//
+// A classic script, deliberately: a module script is fetched with CORS
+// semantics and a file:// document has an opaque origin, so the browser would
+// block it and the box would render empty.
+
+const HERO_SCRIPT = (window.NOT_ME && window.NOT_ME.chat) || [];
 
 const host = document.getElementById("hero-chat");
 // The scan gutter beside the hero holds its verdict back until the conversation
@@ -41,20 +37,20 @@ function settle() {
 
 if (reduced) {
   // End state, immediately: every message present, verdict already filed.
-  SCRIPT.forEach(addMessage);
+  HERO_SCRIPT.forEach(addMessage);
 } else {
   // The verdict is written into the HTML so it survives with scripting off;
   // withholding it is the enhancement, not the default.
   if (verdict) verdict.classList.add("is-pending");
   let index = 0;
   const tick = () => {
-    if (index >= SCRIPT.length) {
+    if (index >= HERO_SCRIPT.length) {
       setTimeout(settle, 900);
       return;
     }
-    addMessage(SCRIPT[index]);
+    addMessage(HERO_SCRIPT[index]);
     index += 1;
-    setTimeout(tick, Math.min(2600, 700 + SCRIPT[index - 1].text.length * 12));
+    setTimeout(tick, Math.min(2600, 700 + HERO_SCRIPT[index - 1].text.length * 12));
   };
   setTimeout(tick, 400);
 }

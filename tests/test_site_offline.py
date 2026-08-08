@@ -238,15 +238,24 @@ def filled_english(key):
     return text
 
 
+def english_strings():
+    """What the English page hands its scripts.
+
+    The conversation moved out of hero-chat.js when the logic stopped being
+    copied per language: hero-chat.js is now one file for every locale and
+    copy.en.js is the English demo. tests/test_site_parity.py holds every locale
+    to this; these two keep the check on the page this file is about.
+    """
+    return (SITE / "assets" / "copy.en.js").read_text(encoding="utf-8")
+
+
 def test_hero_chat_uses_the_normative_opening_verbatim():
-    body = (SITE / "assets" / "hero-chat.js").read_text(encoding="utf-8")
-    assert filled_english("opening") in body, (
+    assert filled_english("opening") in english_strings(), (
         "hero chat must quote standard/disclosure.json verbatim"
     )
 
 
 def test_hero_chat_uses_the_normative_bot_question_verbatim():
-    body = (SITE / "assets" / "hero-chat.js").read_text(encoding="utf-8")
-    assert filled_english("bot_question") in body, (
+    assert filled_english("bot_question") in english_strings(), (
         "hero chat must quote standard/disclosure.json verbatim"
     )

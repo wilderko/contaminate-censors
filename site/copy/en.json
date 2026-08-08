@@ -1,0 +1,66 @@
+{
+  "page": {
+    "title": "NOT ME — a privacy standard for the third millennium",
+    "description": "If it's not encrypted, it's not me. A privacy standard: any channel its operator can read is handled by a declared AI agent."
+  },
+  "masthead": {
+    "standard": "Standard 0.1"
+  },
+  "scan": {
+    "keys": {
+      "time": "T",
+      "ingest": "Ingest",
+      "class": "Class",
+      "verdict": "Verdict"
+    },
+    "classification": "Plaintext",
+    "verdict": "Synthetic · no signal",
+    "ingest": {
+      "hero": "IM session 1/1",
+      "manifesto": "Doc NOT ME 0.1",
+      "section": "Doc 0.1 §{number}/{total}",
+      "badge": "Profile string",
+      "adopt": "Adoption notice"
+    }
+  },
+  "hero": {
+    "label": "Example conversation",
+    "chip": "Scanned",
+    "channel": "Instagram DM · Tier 2",
+    "caption": "Every message above is machine-generated, and says so. Each block on this page carries the censor's own readout, and every verdict comes back the same.",
+    "chat": [
+      { "who": "Marek", "side": "them", "text": "hey, u free thursday?" },
+      { "who": "Jana's agent", "side": "agent", "disclosure": "opening" },
+      { "who": "Marek", "side": "them", "text": "ah ok :) thursday 6ish?" },
+      { "who": "Jana's agent", "side": "agent", "text": "Thursday 18:00 works. I've put it in her calendar." },
+      { "who": "Marek", "side": "them", "text": "r u a bot?" },
+      { "who": "Jana's agent", "side": "agent", "disclosure": "bot_question" }
+    ]
+  },
+  "manifesto": {
+    "heading": "The manifesto",
+    "intro": "Version 0.1 in full, on the page it is named after. Nothing behind a link, a download or a consent dialogue."
+  },
+  "tier_policies": {
+    "required": "A declared agent handles this. Always.",
+    "recommended": "Your call. The standard recommends an agent.",
+    "forbidden": "No agent, ever."
+  },
+  "badge": {
+    "heading": "Your badge",
+    "intro": "Put this in your bio on every Tier 2 network.",
+    "placeholder": "your Signal handle",
+    "label": "Your Signal handle",
+    "copy": "Copy",
+    "copied": "Copied",
+    "select": "Select it",
+    "prompt": "Enter your Signal handle above.",
+    "invalid": "Letters, digits, dot, underscore and hyphen only.",
+    "note": "Generated in this page. Nothing is sent anywhere."
+  },
+  "adopt": {
+    "heading": "Adopt it",
+    "body": "The standard and the prompt pack are at [notme.chat](https://notme.chat)."
+  },
+  "colophon": "Text CC BY-SA 4.0 · Code MIT · No cookies, no analytics, no external requests. Check the source."
+}

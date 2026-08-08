@@ -1,0 +1,67 @@
+{
+  "page": {
+    "title": "NOT ME — un standard de vie privée pour le troisième millénaire",
+    "description": "Si ce n'est pas chiffré, ce n'est pas moi. Un standard de vie privée : tout canal que son opérateur peut lire est tenu par un agent IA déclaré."
+  },
+  "masthead": {
+    "standard": "Standard 0.1"
+  },
+  "scan": {
+    "keys": {
+      "time": "Heure",
+      "ingest": "Entrée",
+      "class": "Classe",
+      "verdict": "Verdict"
+    },
+    "classification": "En clair",
+    "verdict": "Synthétique · aucun signal",
+    "ingest": {
+      "hero": "Session IM 1/1",
+      "manifesto": "Doc NOT ME 0.1",
+      "section": "Doc 0.1 §{number}/{total}",
+      "badge": "Chaîne de profil",
+      "adopt": "Avis d'adoption"
+    }
+  },
+  "hero": {
+    "label": "Conversation d'exemple",
+    "chip": "Analysé",
+    "channel": "Instagram DM · Tier 2",
+    "caption": "Chaque message ci-dessus est écrit par une machine, et le dit lui-même. Chaque bloc de cette page porte le relevé du censeur, et chaque verdict revient identique.",
+    "chat": [
+      { "who": "Camille", "side": "them", "text": "coucou, t'es libre jeudi ?" },
+      { "who": "L'agent de Jana", "side": "agent", "disclosure": "opening" },
+      { "who": "Camille", "side": "them", "text": "ah ok :) jeudi vers 18h ?" },
+      { "who": "L'agent de Jana", "side": "agent", "text": "Jeudi 18:00, c'est noté. Je l'ai mis dans l'agenda de Jana." },
+      { "who": "Camille", "side": "them", "text": "t'es un bot ?" },
+      { "who": "L'agent de Jana", "side": "agent", "disclosure": "bot_question" }
+    ]
+  },
+  "manifesto": {
+    "heading": "Le manifeste",
+    "intro": "La version 0.1 en entier, sur la page qui porte son nom. Rien derrière un lien, un téléchargement ou une fenêtre de consentement.",
+    "untranslated": "Le manifeste n'est pas encore traduit en français. La version anglaise est ci-dessous."
+  },
+  "tier_policies": {
+    "required": "Un agent déclaré s'en charge. Toujours.",
+    "recommended": "À toi de voir. Le standard recommande un agent.",
+    "forbidden": "Jamais d'agent ici."
+  },
+  "badge": {
+    "heading": "Ton badge",
+    "intro": "Mets ça dans ta bio, sur chaque réseau du Tier 2.",
+    "placeholder": "ton identifiant Signal",
+    "label": "Ton identifiant Signal",
+    "copy": "Copier",
+    "copied": "Copié",
+    "select": "Sélectionne-le",
+    "prompt": "Saisis ton identifiant Signal ci-dessus.",
+    "invalid": "Lettres, chiffres, point, tiret bas et trait d'union uniquement.",
+    "note": "Généré dans cette page. Rien n'est envoyé nulle part."
+  },
+  "adopt": {
+    "heading": "Adopte-le",
+    "body": "Le standard et le pack de prompts sont sur [notme.chat](https://notme.chat)."
+  },
+  "colophon": "Texte CC BY-SA 4.0 · Code MIT · Pas de cookies, pas d'analytics, aucune requête externe. Vérifie dans le code source."
+}

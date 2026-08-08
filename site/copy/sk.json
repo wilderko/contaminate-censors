@@ -1,0 +1,66 @@
+{
+  "page": {
+    "title": "NOT ME — štandard súkromia pre 3. tisícročie",
+    "description": "Ak to nie je šifrované, nie som to ja. Štandard súkromia: každý kanál, ktorého obsah vie prevádzkovateľ čítať, vedie deklarovaný AI agent."
+  },
+  "masthead": {
+    "standard": "Štandard 0.1"
+  },
+  "scan": {
+    "keys": {
+      "time": "Čas",
+      "ingest": "Príjem",
+      "class": "Trieda",
+      "verdict": "Verdikt"
+    },
+    "classification": "Čitateľné",
+    "verdict": "Syntetické · žiadny signál",
+    "ingest": {
+      "hero": "IM relácia 1/1",
+      "manifesto": "Dok NOT ME 0.1",
+      "section": "Dok 0.1 §{number}/{total}",
+      "badge": "Reťazec profilu",
+      "adopt": "Oznam o prijatí"
+    }
+  },
+  "hero": {
+    "label": "Ukážkový rozhovor",
+    "chip": "Skenované",
+    "channel": "Instagram DM · Tier 2",
+    "caption": "Všetky správy vyššie napísal stroj a samy to hovoria. Každý blok tejto stránky nesie cenzorov vlastný výpis a každý verdikt znie rovnako.",
+    "chat": [
+      { "who": "Marek", "side": "them", "text": "ahoj, mas cas vo stvrtok?" },
+      { "who": "Janin agent", "side": "agent", "disclosure": "opening" },
+      { "who": "Marek", "side": "them", "text": "aha :) tak vo stvrtok o 18?" },
+      { "who": "Janin agent", "side": "agent", "text": "Štvrtok o 18:00 sedí. Zapísal som jej to do kalendára." },
+      { "who": "Marek", "side": "them", "text": "si bot?" },
+      { "who": "Janin agent", "side": "agent", "disclosure": "bot_question" }
+    ]
+  },
+  "manifesto": {
+    "heading": "Manifest",
+    "intro": "Verzia 0.1 v plnom znení, na stránke, po ktorej je pomenovaná. Nič za odkazom, za stiahnutím ani za súhlasovým okienkom."
+  },
+  "tier_policies": {
+    "required": "Tieto kanály vedie deklarovaný agent. Vždy.",
+    "recommended": "Tvoje rozhodnutie. Štandard odporúča agenta.",
+    "forbidden": "Sem agent nevstúpi. Nikdy."
+  },
+  "badge": {
+    "heading": "Tvoj odznak",
+    "intro": "Toto si daj do profilu na každej sieti z Tier 2.",
+    "placeholder": "tvoj Signal handle",
+    "label": "Tvoj Signal handle",
+    "copy": "Kopírovať",
+    "copied": "Skopírované",
+    "select": "Označ a skopíruj",
+    "prompt": "Zadaj svoj Signal handle vyššie.",
+    "invalid": "Iba písmená, číslice, bodka, podčiarkovník a spojovník.",
+    "note": "Vzniká priamo v tejto stránke. Nikam sa nič neposiela."
+  },
+  "adopt": {
+    "heading": "Prijmi ho",
+    "body": "Štandard aj balík promptov sú na [notme.chat](https://notme.chat)."
+  },
+  "colophon": "Text CC BY-SA 4.0 · Kód MIT · Žiadne cookies, žiadna analytika, žiadne externé požiadavky. Over si to v zdrojovom kóde."
+}

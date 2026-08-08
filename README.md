@@ -34,8 +34,9 @@ Then put this in your bio on every Tier 2 network:
 | `MANIFESTO.md`, `MANIFESTO.sk.md` | The manifesto |
 | `standard/` | The standard as machine-readable JSON — the single source of truth |
 | `promptpack/` | Copy-paste rules for any chat model, generated from `standard/`. No self-hosting |
-| `site/` | The bilingual website — English at `site/index.html`, Slovak at `site/sk/index.html`. Static, no build step, no external requests, opens straight from `file://` |
-| `tools/` | Generates the normative prompt pack files from `standard/` |
+| `site/` | The website, one page per language — English at `site/index.html`, every other locale at `site/<lang>/index.html`. Generated and committed: static, no build step, no external requests, opens straight from `file://` |
+| `site/copy/` | The pages' own words, one JSON file per language. Adding a language to the site is adding one of these |
+| `tools/` | Generates the prompt pack and the site pages from `standard/`, `MANIFESTO*.md` and `site/copy/` |
 
 ## The three tiers
 
@@ -68,8 +69,18 @@ contaminates nothing, because the censor keeps trusting the data.
 
 ## Contributing
 
-Translations are the most useful contribution. Add `MANIFESTO.<lang>.md`, a
-`site/<lang>/` page, and your locale to every string in `standard/*.json`.
+Translations are the most useful contribution, and nothing about adding one
+involves copying a page or a script. In order:
+
+1. Add your locale to every string in `standard/*.json`.
+2. Write `site/copy/<lang>.json` — the page's own words. Copy the shape of
+   [`site/copy/en.json`](site/copy/en.json); the builder lists anything you
+   missed and refuses to render a page with a hole in it.
+3. Write `MANIFESTO.<lang>.md` if you can. If you cannot yet, say so in
+   `manifesto.untranslated` and the page carries the English text under a notice
+   in your language until someone does.
+4. Run `python tools/build_site.py` and commit what it writes: your page, your
+   strings file, and the language switcher on every other page.
 
 Start in `standard/disclosure.json`, which is the register of what languages
 this standard speaks. Add your locale under `locales`, and declare there the
