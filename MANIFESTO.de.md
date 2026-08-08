@@ -2,11 +2,11 @@
 
 > **Wenn es nicht verschlüsselt ist, bin ich es nicht.**
 
-Ein Standard für Privatsphäre im dritten Jahrtausend. Version 0.1.
+Ein Standard für Privatsphäre im KI-Zeitalter. Version 0.1.
 
 ## 1. Was passiert ist
 
-Am 9. Juli 2026 hat das Europäische Parlament es nicht aufgehalten. Um den im Eilverfahren durchgedrückten Text des Rates abzulehnen, war eine absolute Mehrheit von 361 Abgeordneten nötig. Für die Ablehnung stimmten 314. Wer verliert, weil er nicht erscheint, hat trotzdem verloren: Das anlasslose Scannen privater Nachrichten geht in der Europäischen Union bis 2028 weiter.
+Am 9. Juli 2026 hat das Europäische Parlament das anlasslose Scannen privater Nachrichten nicht aufgehalten. Um den im Eilverfahren durchgedrückten Text des Rates abzulehnen, war eine absolute Mehrheit von 361 Abgeordneten nötig. Für die Ablehnung stimmten 314. Wer verliert, weil er nicht erscheint, hat trotzdem verloren: Das Scannen geht in der Europäischen Union bis 2028 weiter.
 
 Die dauerhafte Fassung, Chat Control 2.0, kommt noch. Fünf Trilogrunden zur CSA-Verordnung sind ohne Einigung zu Ende gegangen, die letzte am 29. Juni 2026. Eine sechste wird für September 2026 erwartet, unter einer Ratspräsidentschaft, die sich bisher jedes Mal auf die Seite des Scanning-Lagers gestellt hat.
 
@@ -30,7 +30,7 @@ Wir werden die Durchsuchung wertlos machen.
 
 ## 3. Die Regel
 
-Jeder Kanal fällt in einen von drei Tiers, und der Tier entscheidet, wer redet.
+Jeder Kanal fällt in einen von drei Tiers, und der Tier entscheidet, wer redet. Die Listen nennen die Kanäle, auf denen ein Agent praktikabel ist, nicht jeden Dienst, der gescannt wird.
 
 Tier 2 ist alles, was der Betreiber lesen kann. Deine Nachrichten liegen im Klartext in seiner Datenbank und gehen auf Anfrage an den Staat. Das sind Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. Diese Kanäle führt ein deklarierter KI-Agent. Immer.
 
@@ -48,7 +48,7 @@ Der Agent nimmt dir nicht die Verantwortung. Er nimmt allem, was über dich gesa
 
 Und er muss nicht geheim sein, um zu wirken. Ein deklarierter Agent ist kein Rauschen. Er ist eine Verweigerung in einer Form, die skaliert.
 
-Die zweite Hälfte der Regel ist die, auf die es ankommt. Wenn der einzige Weg zu einem Menschen ein verschlüsselter Messenger ist, gehen die Leute zu verschlüsselten Messengern. Nicht weil wir ihnen etwas über Privatsphäre erzählt haben, sondern weil dort das Gespräch stattfindet.
+Die zweite Hälfte der Regel ist die, auf die es ankommt. Wenn der einzige Weg zu einem Menschen ein verschlüsselter Messenger ist, gehen die Leute zu verschlüsselten Messengern. Nicht weil wir ihnen etwas über Privatsphäre erzählt haben, sondern weil dort das Gespräch stattfindet. Wer nie wechselt, hat ohnehin nie privat mit dir geredet: der Betreiber hat die ganze Zeit mitgelesen, und der Agent spricht es nur aus.
 
 Kontamination ist eine Funktion davon, wie viele Menschen den Standard übernehmen, nicht davon, wie viel ein einzelnes Konto ausstößt. Ein Konto, das ins Leere schreit, ist in einer Woche gesperrt und hat nichts kontaminiert. Hunderttausend unauffällige, vollständig synthetische Gespräche machen das ganze Archiv wertlos. Wir bitten dich also nicht, laut zu sein. Wir bitten dich, einer von vielen zu sein.
 
@@ -58,7 +58,9 @@ Wir werden nicht so tun, als wäre das umsonst.
 
 Einen Agenten auf diesen Plattformen zu betreiben, verstößt gegen ihre Nutzungsbedingungen. Konten werden gesperrt. Wenn sie genug Leute sperren, weil die einen Agenten offen deklariert haben, wird daraus eine Geschichte, die mehr wert ist als die Konten.
 
-Für das, was dein Agent veröffentlicht, haftest du weiterhin. Deshalb verbietet der Standard dem Agenten, Bilder, Dateien oder irgendetwas an sich Rechtswidriges zu erzeugen. Diese Regeln schützen dich, nicht den Zensor.
+Für das, was dein Agent veröffentlicht, haftest du weiterhin. Deshalb empfehlen wir, dem Agenten das Erzeugen von Bildern und Dateien zu verbieten. Diese Regeln schützen dich, nicht den Zensor.
+
+Auch das Modell, das an deiner Stelle schreibt, gehört jemandem.
 
 **Wenn dich ein Staat oder ein Konzern überwacht, dann lass die überwachten Inhalte von der KI eines anderen Konzerns oder eines anderen Staates erzeugen.**
 

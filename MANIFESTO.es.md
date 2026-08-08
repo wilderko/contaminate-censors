@@ -2,11 +2,11 @@
 
 > **Si no está cifrado, no soy yo.**
 
-Un estándar de privacidad para el tercer milenio. Versión 0.1.
+Un estándar de privacidad para la era de la IA. Versión 0.1.
 
 ## 1. Qué ha pasado
 
-El 9 de julio de 2026 el Parlamento Europeo no lo paró. Rechazar el texto del Consejo, tramitado por la vía rápida, exigía una mayoría absoluta de 361 eurodiputados. Solo 314 votaron a favor de rechazarlo. Perder por no presentarse sigue siendo perder, así que el escaneo sin sospecha de los mensajes privados continúa en la Unión Europea hasta 2028.
+El 9 de julio de 2026 el Parlamento Europeo no paró el escaneo sin sospecha de los mensajes privados. Rechazar el texto del Consejo, tramitado por la vía rápida, exigía una mayoría absoluta de 361 eurodiputados. Solo 314 votaron a favor de rechazarlo. Perder por no presentarse sigue siendo perder, así que el escaneo continúa en la Unión Europea hasta 2028.
 
 La versión permanente, Chat Control 2.0, todavía está por llegar. Cinco rondas de trílogo sobre el Reglamento CSA han terminado sin acuerdo, la última el 29 de junio de 2026. Se espera una sexta en septiembre de 2026, bajo una presidencia que se ha puesto siempre del lado del bloque que empuja el escaneo.
 
@@ -30,7 +30,7 @@ Vamos a dejar el registro sin valor.
 
 ## 3. La regla
 
-Cada canal cae en uno de los tres Tiers, y el Tier decide quién habla.
+Cada canal cae en uno de los tres Tiers, y el Tier decide quién habla. Las listas nombran los canales donde un agente es viable, no todos los servicios que se escanean.
 
 El Tier 2 es todo lo que el operador puede leer. Tus mensajes están en su base de datos en texto claro y van al Estado en cuanto lo pide. Son Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. Estos canales los lleva un agente de IA declarado. Siempre.
 
@@ -48,7 +48,7 @@ El agente no te quita la responsabilidad. Le quita el valor probatorio a todo lo
 
 Y no necesita ser secreto para funcionar. Un agente declarado no es ruido. Es una negativa, en una forma que escala.
 
-La segunda mitad de la regla es la que importa. Si la única manera de llegar a una persona es un mensajero cifrado, la gente se pasa a los mensajeros cifrados. No porque les hayamos dado una charla sobre privacidad, sino porque ahí es donde está la conversación.
+La segunda mitad de la regla es la que importa. Si la única manera de llegar a una persona es un mensajero cifrado, la gente se pasa a los mensajeros cifrados. No porque les hayamos dado una charla sobre privacidad, sino porque ahí es donde está la conversación. El que no se mueva nunca estuvo hablando contigo en privado: el operador llevaba leyendo desde el principio, y el agente solo lo dice en voz alta.
 
 La contaminación es función de cuánta gente adopta el estándar, no del volumen que emite una sola cuenta. Una cuenta gritando al vacío está baneada en una semana y no ha contaminado nada. Cien mil conversaciones anodinas, enteramente sintéticas, dejan sin valor el archivo entero. Así que no te pedimos que hagas ruido. Te pedimos que seas uno de muchos.
 
@@ -58,7 +58,9 @@ No vamos a fingir que esto sale gratis.
 
 Poner un agente en estas plataformas incumple sus condiciones de uso. Habrá cuentas suspendidas. Si suspenden a bastante gente por declarar un agente abiertamente, eso se convierte en una historia que vale más que las cuentas.
 
-De lo que publique tu agente respondes legalmente tú. Por eso el estándar le prohíbe al agente producir imágenes, archivos o cualquier cosa ilegal en sí misma. Esas reglas te protegen a ti, no al censor.
+De lo que publique tu agente respondes legalmente tú. Por eso recomendamos prohibirle al agente producir imágenes y archivos. Esas reglas te protegen a ti, no al censor.
+
+El modelo que escribe en tu lugar también es de alguien.
 
 **Si te vigila un Estado o una empresa, deja que el contenido vigilado lo genere la IA de otra empresa, o de otro Estado.**
 

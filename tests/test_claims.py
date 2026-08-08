@@ -9,7 +9,8 @@ language whose entry is wrong fails by name rather than somewhere inside a loop.
 The tables are the point. Writing a manifesto in a ninth language means adding a
 row, and the row is the list of things a translation is not allowed to lose: the
 seven headings in order, the two canonical claims verbatim, the vote that was
-lost, and the date Meta began removing Instagram DM encryption.
+lost, the date Meta began removing Instagram DM encryption, and the three
+one-sentence answers the argument would otherwise be missing.
 
 What Telegram is is checked against standard/tiers.json rather than from a table
 here, because the standard is where a channel's tier is decided.
@@ -144,6 +145,118 @@ FACTS = {
     },
 }
 
+# Three sentences, each carrying an answer the manifesto used to leave to the
+# reader. They are one sentence long in every language, which is exactly what a
+# translator revising a paragraph drops without noticing:
+#
+#   model_has_an_owner   section 5, the run-up the bold line needs. Without it
+#                        the line arrives with nothing to conclude from.
+#   never_moved_privately section 4, the answer to "what about the people who
+#                        will never install Signal?" — the softest place in the
+#                        argument, and the only sentence that addresses it.
+#   lists_are_not_every_scanned_service
+#                        section 3, why Gmail, iCloud Mail and Xbox are named in
+#                        section 1 and appear in no tier. Drop it and the tier
+#                        lists read as an oversight rather than a choice.
+ADDED_SENTENCES = {
+    "en": {
+        "model_has_an_owner": "The model writing in your place belongs to somebody too.",
+        "never_moved_privately": (
+            "The ones who never move were never talking to you privately in the "
+            "first place: the operator was reading all along, and the agent only "
+            "says so out loud."
+        ),
+        "lists_are_not_every_scanned_service": (
+            "The lists name the channels where an agent is practical, not every "
+            "service that is scanned."
+        ),
+    },
+    "sk": {
+        "model_has_an_owner": "Aj model, ktorý píše namiesto teba, niekomu patrí.",
+        "never_moved_privately": (
+            "Kto nikdy neprejde, ten sa s tebou aj tak nikdy nerozprával súkromne: "
+            "prevádzkovateľ čítal celý čas a agent to len hovorí nahlas."
+        ),
+        "lists_are_not_every_scanned_service": (
+            "Zoznamy uvádzajú kanály, kde má agent zmysel, nie každú službu, "
+            "ktorá sa skenuje."
+        ),
+    },
+    "de": {
+        "model_has_an_owner": (
+            "Auch das Modell, das an deiner Stelle schreibt, gehört jemandem."
+        ),
+        "never_moved_privately": (
+            "Wer nie wechselt, hat ohnehin nie privat mit dir geredet: der "
+            "Betreiber hat die ganze Zeit mitgelesen, und der Agent spricht es "
+            "nur aus."
+        ),
+        "lists_are_not_every_scanned_service": (
+            "Die Listen nennen die Kanäle, auf denen ein Agent praktikabel ist, "
+            "nicht jeden Dienst, der gescannt wird."
+        ),
+    },
+    "fr": {
+        "model_has_an_owner": (
+            "Le modèle qui écrit à ta place appartient lui aussi à quelqu'un."
+        ),
+        "never_moved_privately": (
+            "Ceux qui ne bougeront jamais ne t'ont de toute façon jamais parlé en "
+            "privé : l'opérateur lisait depuis le début, et l'agent ne fait que "
+            "le dire tout haut."
+        ),
+        "lists_are_not_every_scanned_service": (
+            "Les listes nomment les canaux où faire tourner un agent a du sens, "
+            "pas tous les services qui sont analysés."
+        ),
+    },
+    "es": {
+        "model_has_an_owner": "El modelo que escribe en tu lugar también es de alguien.",
+        "never_moved_privately": (
+            "El que no se mueva nunca estuvo hablando contigo en privado: el "
+            "operador llevaba leyendo desde el principio, y el agente solo lo "
+            "dice en voz alta."
+        ),
+        "lists_are_not_every_scanned_service": (
+            "Las listas nombran los canales donde un agente es viable, no todos "
+            "los servicios que se escanean."
+        ),
+    },
+    "it": {
+        "model_has_an_owner": "Anche il modello che scrive al posto tuo è di qualcuno.",
+        "never_moved_privately": (
+            "Chi non si sposta non ha mai parlato con te in privato: il gestore "
+            "leggeva da sempre, e l'agente lo dice soltanto ad alta voce."
+        ),
+        "lists_are_not_every_scanned_service": (
+            "Gli elenchi nominano i canali dove un agente ha senso, non tutti i "
+            "servizi che vengono scansionati."
+        ),
+    },
+    "pl": {
+        "model_has_an_owner": "Model, który pisze za ciebie, też do kogoś należy.",
+        "never_moved_privately": (
+            "Kto nigdy się nie przeniesie, ten i tak nigdy nie rozmawiał z tobą "
+            "prywatnie: operator czytał od początku, a agent tylko mówi to na głos."
+        ),
+        "lists_are_not_every_scanned_service": (
+            "Listy wymieniają kanały, na których agent ma sens, a nie wszystkie "
+            "skanowane usługi."
+        ),
+    },
+    "cs": {
+        "model_has_an_owner": "I model, který píše místo tebe, někomu patří.",
+        "never_moved_privately": (
+            "Kdo nikdy nepřejde, ten s tebou stejně nikdy nemluvil soukromě: "
+            "provozovatel četl celou dobu a agent to jen říká nahlas."
+        ),
+        "lists_are_not_every_scanned_service": (
+            "Seznamy uvádějí kanály, kde má agent smysl, ne každou službu, "
+            "která se skenuje."
+        ),
+    },
+}
+
 SOURCES = (
     "https://fightchatcontrol.eu/chat-control-overview",
     "https://stateofsurveillance.org/articles/government/eu-chat-control-surveillance-architecture-2026/",
@@ -170,6 +283,9 @@ def test_the_tables_name_every_locale_the_standard_declares():
     with no row here would otherwise be checked by nothing at all."""
     assert set(HEADINGS) == set(LOCALES)
     assert set(FACTS) == set(LOCALES)
+    assert set(ADDED_SENTENCES) == set(LOCALES)
+    keys = {frozenset(row) for row in ADDED_SENTENCES.values()}
+    assert len(keys) == 1, f"the rows do not carry the same sentences: {keys}"
     assert len(LOCALES) >= 8
 
 
@@ -220,6 +336,42 @@ def test_every_manifesto_records_the_instagram_encryption_removal(code):
     assert FACTS[code]["instagram"] in text
     assert "Instagram DM" in text
     assert "2023" in text
+
+
+@pytest.mark.parametrize("code", LOCALES)
+def test_every_manifesto_carries_the_three_answers_it_used_to_leave_out(code):
+    """Each of these is one sentence doing a job no other sentence does: the
+    premise the bold line of section 5 concludes from, the answer to the contact
+    who will never move, and the reason the tier lists are shorter than the list
+    of scanned services. A translation that tightens the paragraph around one of
+    them loses the argument without losing anything that looks load-bearing."""
+    text = body(code)
+    for key, sentence in ADDED_SENTENCES[code].items():
+        assert sentence in text, f"{code}: {key} is missing or re-worded"
+
+
+@pytest.mark.parametrize("code", LOCALES)
+def test_the_three_answers_stand_in_the_section_that_needs_them(code):
+    """A sentence pinned only by its presence can drift into the wrong section
+    and stop answering anything. The run-up belongs in front of section 5's bold
+    line; the migration answer belongs in section 4, where the migration
+    argument is made; the note about the lists belongs in section 3, where the
+    lists are introduced."""
+    text = body(code)
+    added = ADDED_SENTENCES[code]
+    heads = [text.index(f"\n## {n}.") for n in range(1, 8)]
+
+    def section_of(sentence):
+        at = text.index(sentence)
+        return sum(1 for head in heads if head < at)
+
+    assert section_of(added["lists_are_not_every_scanned_service"]) == 3
+    assert section_of(added["never_moved_privately"]) == 4
+    assert section_of(added["model_has_an_owner"]) == 5
+    bold = text.index("**", text.index("\n## 5."))
+    assert text.index(added["model_has_an_owner"]) < bold, (
+        f"{code}: the run-up no longer comes before the line it sets up"
+    )
 
 
 @pytest.mark.parametrize("code", LOCALES)

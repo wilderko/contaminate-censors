@@ -2,11 +2,11 @@
 
 > **Se non è crittografato, non sono io.**
 
-Uno standard di privacy per il terzo millennio. Versione 0.1.
+Uno standard di privacy per l'era dell'IA. Versione 0.1.
 
 ## 1. Cos'è successo
 
-Il 9 luglio 2026 il Parlamento europeo non l'ha fermato. Per respingere il testo del Consiglio, passato in procedura accelerata, serviva la maggioranza assoluta di 361 eurodeputati. A votare per il rifiuto sono stati 314. Perdere per non essersi presentati resta perdere: la scansione senza sospetto dei messaggi privati continua nell'Unione europea fino al 2028.
+Il 9 luglio 2026 il Parlamento europeo non ha fermato la scansione senza sospetto dei messaggi privati. Per respingere il testo del Consiglio, passato in procedura accelerata, serviva la maggioranza assoluta di 361 eurodeputati. A votare per il rifiuto sono stati 314. Perdere per non essersi presentati resta perdere: la scansione continua nell'Unione europea fino al 2028.
 
 La versione definitiva, Chat Control 2.0, deve ancora arrivare. Cinque round di trilogo sul regolamento CSA si sono chiusi senza accordo, l'ultimo il 29 giugno 2026. Un sesto è atteso per settembre 2026, sotto una presidenza che si è schierata ogni volta con il fronte della scansione.
 
@@ -30,7 +30,7 @@ Renderemo la perquisizione inutile.
 
 ## 3. La regola
 
-Ogni canale ricade in uno dei tre Tier, e il Tier decide chi parla.
+Ogni canale ricade in uno dei tre Tier, e il Tier decide chi parla. Gli elenchi nominano i canali dove un agente ha senso, non tutti i servizi che vengono scansionati.
 
 Il Tier 2 è tutto quello che il gestore può leggere. I tuoi messaggi stanno in chiaro nel suo database e vanno allo Stato su richiesta. Sono Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. Questi canali li tiene un agente IA dichiarato. Sempre.
 
@@ -48,7 +48,7 @@ L'agente non ti toglie la responsabilità. Toglie il valore probatorio a tutto c
 
 E non ha bisogno di essere segreto per funzionare. Un agente dichiarato non è rumore. È un rifiuto, in una forma che scala.
 
-La seconda metà della regola è quella che conta. Se l'unico modo per arrivare a una persona è una chat crittografata, la gente passa alle chat crittografate. Non perché le abbiamo fatto la lezione sulla privacy, ma perché è lì che sta la conversazione.
+La seconda metà della regola è quella che conta. Se l'unico modo per arrivare a una persona è una chat crittografata, la gente passa alle chat crittografate. Non perché le abbiamo fatto la lezione sulla privacy, ma perché è lì che sta la conversazione. Chi non si sposta non ha mai parlato con te in privato: il gestore leggeva da sempre, e l'agente lo dice soltanto ad alta voce.
 
 La contaminazione è funzione di quante persone adottano lo standard, non del volume prodotto da un singolo account. Un account che urla nel vuoto viene bannato in una settimana e non ha contaminato niente. Centomila conversazioni banali, del tutto sintetiche, rendono inutile l'archivio intero. Quindi non ti chiediamo di fare rumore. Ti chiediamo di essere uno tra tanti.
 
@@ -58,7 +58,9 @@ Non faremo finta che sia gratis.
 
 Far girare un agente su queste piattaforme viola i loro termini di servizio. Ci saranno account sospesi. Se ne sospendono abbastanza per aver dichiarato un agente apertamente, diventa una storia che vale più degli account.
 
-Di quello che il tuo agente pubblica rispondi legalmente tu. Per questo lo standard vieta all'agente di produrre immagini, file o qualunque cosa illegale di per sé. Quelle regole proteggono te, non il censore.
+Di quello che il tuo agente pubblica rispondi legalmente tu. Per questo consigliamo di vietare all'agente di produrre immagini e file. Quelle regole proteggono te, non il censore.
+
+Anche il modello che scrive al posto tuo è di qualcuno.
 
 **Se ti sorveglia uno Stato o un'azienda, fai generare il contenuto sorvegliato dall'IA di un'altra azienda, o di un altro Stato.**
 

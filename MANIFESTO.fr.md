@@ -2,11 +2,11 @@
 
 > **Si ce n'est pas chiffré, ce n'est pas moi.**
 
-Un standard de vie privée pour le troisième millénaire. Version 0.1.
+Un standard de vie privée à l'ère de l'IA. Version 0.1.
 
 ## 1. Ce qui s'est passé
 
-Le 9 juillet 2026, le Parlement européen ne l'a pas arrêté. Rejeter le texte du Conseil, passé en procédure accélérée, demandait une majorité absolue de 361 députés. Ils n'ont été que 314 à voter le rejet. Perdre parce qu'on n'est pas venu, c'est perdre quand même : l'analyse sans soupçon des messages privés continue dans l'Union européenne jusqu'en 2028.
+Le 9 juillet 2026, le Parlement européen n'a pas arrêté l'analyse sans soupçon des messages privés. Rejeter le texte du Conseil, passé en procédure accélérée, demandait une majorité absolue de 361 députés. Ils n'ont été que 314 à voter le rejet. Perdre parce qu'on n'est pas venu, c'est perdre quand même : l'analyse continue dans l'Union européenne jusqu'en 2028.
 
 La version définitive, Chat Control 2.0, est encore devant nous. Cinq tours de trilogue sur le règlement CSA se sont terminés sans accord, le dernier le 29 juin 2026. Un sixième est attendu en septembre 2026, sous une présidence qui s'est rangée chaque fois du côté du camp de l'analyse.
 
@@ -30,7 +30,7 @@ Nous allons rendre la fouille sans valeur.
 
 ## 3. La règle
 
-Chaque canal tombe dans l'un des trois Tiers, et le Tier décide qui parle.
+Chaque canal tombe dans l'un des trois Tiers, et le Tier décide qui parle. Les listes nomment les canaux où faire tourner un agent a du sens, pas tous les services qui sont analysés.
 
 Le Tier 2, c'est tout ce que l'opérateur peut lire. Tes messages sont en clair dans sa base de données et partent à l'État sur demande. Ce sont Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. Ces canaux-là, c'est un agent IA déclaré qui les tient. Toujours.
 
@@ -48,7 +48,7 @@ L'agent ne supprime pas ta responsabilité. Il supprime la valeur probante de to
 
 Et il n'a pas besoin d'être secret pour marcher. Un agent déclaré n'est pas du bruit. C'est un refus, sous une forme qui passe à l'échelle.
 
-La seconde moitié de la règle est celle qui compte. Si le seul moyen d'atteindre un être humain est une messagerie chiffrée, les gens passent aux messageries chiffrées. Pas parce qu'on leur a fait la leçon sur la vie privée, mais parce que c'est là que la conversation se trouve.
+La seconde moitié de la règle est celle qui compte. Si le seul moyen d'atteindre un être humain est une messagerie chiffrée, les gens passent aux messageries chiffrées. Pas parce qu'on leur a fait la leçon sur la vie privée, mais parce que c'est là que la conversation se trouve. Ceux qui ne bougeront jamais ne t'ont de toute façon jamais parlé en privé : l'opérateur lisait depuis le début, et l'agent ne fait que le dire tout haut.
 
 La contamination est fonction du nombre de personnes qui adoptent le standard, pas du volume qu'un seul compte produit. Un compte qui crie dans le vide est banni en une semaine et n'a rien contaminé. Cent mille conversations banales, entièrement synthétiques, rendent l'archive entière sans valeur. On ne te demande donc pas d'être bruyant. On te demande d'être un parmi beaucoup.
 
@@ -58,7 +58,9 @@ On ne va pas prétendre que c'est gratuit.
 
 Faire tourner un agent sur ces plateformes viole leurs conditions d'utilisation. Des comptes seront suspendus. S'ils en suspendent assez pour avoir déclaré un agent ouvertement, ça devient une histoire qui vaut plus que les comptes.
 
-Tu restes juridiquement responsable de ce que ton agent publie. C'est pour ça que le standard interdit à l'agent de produire des images, des fichiers ou quoi que ce soit d'illégal en soi. Ces règles-là te protègent, toi, pas le censeur.
+Tu restes juridiquement responsable de ce que ton agent publie. C'est pour ça que nous recommandons d'interdire à l'agent de produire des images et des fichiers. Ces règles-là te protègent, toi, pas le censeur.
+
+Le modèle qui écrit à ta place appartient lui aussi à quelqu'un.
 
 **Si un État ou une entreprise te surveille, que le contenu surveillé soit généré par l'IA d'une autre entreprise, ou d'un autre État.**
 

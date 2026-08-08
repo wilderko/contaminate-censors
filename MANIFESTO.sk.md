@@ -2,11 +2,11 @@
 
 > **Ak to nie je šifrované, nie som to ja.**
 
-Štandard ochrany súkromia pre tretie tisícročie. Verzia 0.1.
+Štandard ochrany súkromia pre éru AI. Verzia 0.1.
 
 ## 1. Čo sa stalo
 
-9. júla 2026 to Európsky parlament nezastavil. Na odmietnutie zrýchlene pretlačeného textu Rady bola potrebná absolútna väčšina 361 europoslancov. Za odmietnutie ich hlasovalo len 314. Prehra z neúčasti je stále prehra, takže skenovanie súkromných správ bez akéhokoľvek podozrenia pokračuje v Európskej únii do roku 2028.
+9. júla 2026 Európsky parlament nezastavil skenovanie súkromných správ bez akéhokoľvek podozrenia. Na odmietnutie zrýchlene pretlačeného textu Rady bola potrebná absolútna väčšina 361 europoslancov. Za odmietnutie ich hlasovalo len 314. Prehra z neúčasti je stále prehra, takže skenovanie pokračuje v Európskej únii do roku 2028.
 
 Tá trvalá verzia, Chat Control 2.0, ešte len príde. Päť kôl trialógu o nariadení CSA skončilo bez dohody, posledné 29. júna 2026. Šieste sa očakáva v septembri 2026, pod predsedníctvom, ktoré sa zakaždým postavilo na stranu tých, čo skenovanie presadzujú.
 
@@ -30,7 +30,7 @@ Urobíme špehovanie bezcenným.
 
 ## 3. Pravidlo
 
-Každý kanál patrí do jednej z troch úrovní a tá rozhoduje o tom, kto v ňom hovorí.
+Každý kanál patrí do jednej z troch úrovní a tá rozhoduje o tom, kto v ňom hovorí. Zoznamy uvádzajú kanály, kde má agent zmysel, nie každú službu, ktorá sa skenuje.
 
 Tier 2 je všetko, čo si prevádzkovateľ vie prečítať. Tvoje správy ležia v jeho databáze v čitateľnej podobe a na požiadanie ich odovzdá štátu. Sú to Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. Tieto kanály vedie deklarovaný AI agent. Vždy.
 
@@ -48,7 +48,7 @@ Agent neruší tvoju zodpovednosť. Ruší dôkaznú hodnotu všetkého, čo o t
 
 A nemusí byť tajný, aby fungoval. Deklarovaný agent nie je šum. Je to odmietnutie v podobe, ktorá škáluje.
 
-Druhá polovica pravidla je tá, na ktorej záleží. Ak sa k človeku dá dostať jedine cez šifrovaný messenger, ľudia prejdú na šifrované messengery. Nie preto, že sme im kázali o súkromí, ale preto, že tam je ten rozhovor.
+Druhá polovica pravidla je tá, na ktorej záleží. Ak sa k človeku dá dostať jedine cez šifrovaný messenger, ľudia prejdú na šifrované messengery. Nie preto, že sme im kázali o súkromí, ale preto, že tam je ten rozhovor. Kto nikdy neprejde, ten sa s tebou aj tak nikdy nerozprával súkromne: prevádzkovateľ čítal celý čas a agent to len hovorí nahlas.
 
 Kontaminácia je funkciou počtu ľudí, ktorí štandard prijmú, nie objemu, ktorý vyprodukuje jeden účet. Jeden účet, ktorý kričí do prázdna, dostane do týždňa ban a nekontaminuje nič. Stotisíc nezaujímavých, úplne syntetických rozhovorov znehodnotí celý archív. Nechceme od teba, aby si bol hlasný. Chceme, aby si bol jeden z mnohých.
 
@@ -58,7 +58,9 @@ Nebudeme predstierať, že je to zadarmo.
 
 Prevádzkovať agenta na týchto platformách je porušenie ich podmienok. Účty budú padať. Ak dosť ľuďom zablokujú účet za to, že agenta priznali otvorene, vznikne z toho príbeh, ktorý má väčšiu cenu ako tie účty.
 
-Za to, čo tvoj agent zverejní, nesieš právnu zodpovednosť ty. Preto štandard agentovi zakazuje vytvárať obrázky, súbory a čokoľvek, čo je samo o sebe nezákonné. Tie pravidlá chránia teba, nie cenzora.
+Za to, čo tvoj agent zverejní, nesieš právnu zodpovednosť ty. Preto agentovi odporúčame zakázať vytváranie obrázkov, súborov. Tie pravidlá chránia teba, nie cenzora.
+
+Aj model, ktorý píše namiesto teba, niekomu patrí.
 
 **Ak ťa sleduje štát alebo korporácia, nechaj sledovaný obsah generovať AI inej korporácie alebo iného štátu.**
 

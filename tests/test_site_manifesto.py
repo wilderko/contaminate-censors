@@ -152,13 +152,17 @@ def test_the_tier_cards_are_built_from_the_standard():
 
 def test_a_slovak_date_is_not_rendered_as_a_list_item():
     """MANIFESTO.sk.md section 1 opens "9. júla 2026 …". A numbered-list rule that
-    only looks for `\\d+\\. ` swallows the "9." and ships "júla 2026 to Európsky
-    parlament nezastavil" — a date with its day removed, in the one paragraph
+    only looks for `\\d+\\. ` swallows the "9." and ships "júla 2026 Európsky
+    parlament nezastavil …" — a date with its day removed, in the one paragraph
     where the date is the whole point."""
-    assert not build_site.is_ordered_list(["9. júla 2026 to Európsky parlament nezastavil."])
+    opening = (
+        "9. júla 2026 Európsky parlament nezastavil skenovanie súkromných správ "
+        "bez akéhokoľvek podozrenia."
+    )
+    assert not build_site.is_ordered_list([opening])
     assert build_site.is_ordered_list(["1. Prvé.", "2. Druhé."])
     assert not build_site.is_ordered_list(["2. Druhé.", "3. Tretie."])
-    assert "9. júla 2026 to Európsky parlament nezastavil." in page("sk")
+    assert opening in page("sk")
 
 
 def test_the_page_is_assembled_in_the_same_order_in_every_locale():

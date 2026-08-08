@@ -2,11 +2,11 @@
 
 > **Jeśli to nie jest zaszyfrowane, to nie ja.**
 
-Standard prywatności na trzecie tysiąclecie. Wersja 0.1.
+Standard prywatności na erę AI. Wersja 0.1.
 
 ## 1. Co się stało
 
-9 lipca 2026 Parlament Europejski tego nie zatrzymał. Odrzucenie przepchniętego w trybie pilnym tekstu Rady wymagało bezwzględnej większości 361 europosłów. Za odrzuceniem zagłosowało 314. Przegrana przez niestawienie się to nadal przegrana, więc skanowanie prywatnych wiadomości bez cienia podejrzenia trwa w Unii Europejskiej do 2028 roku.
+9 lipca 2026 Parlament Europejski nie zatrzymał skanowania prywatnych wiadomości bez cienia podejrzenia. Odrzucenie przepchniętego w trybie pilnym tekstu Rady wymagało bezwzględnej większości 361 europosłów. Za odrzuceniem zagłosowało 314. Przegrana przez niestawienie się to nadal przegrana, więc skanowanie trwa w Unii Europejskiej do 2028 roku.
 
 Wersja docelowa, Chat Control 2.0, dopiero przed nami. Pięć rund trilogu w sprawie rozporządzenia CSA skończyło się bez porozumienia, ostatnia 29 czerwca 2026. Szósta spodziewana jest we wrześniu 2026, pod prezydencją, która za każdym razem stawała po stronie obozu skanowania.
 
@@ -30,7 +30,7 @@ Sprawimy, że to przeszukiwanie będzie bezwartościowe.
 
 ## 3. Zasada
 
-Każdy kanał wpada do jednego z trzech Tierów, a Tier decyduje, kto mówi.
+Każdy kanał wpada do jednego z trzech Tierów, a Tier decyduje, kto mówi. Listy wymieniają kanały, na których agent ma sens, a nie wszystkie skanowane usługi.
 
 Tier 2 to wszystko, co operator może przeczytać. Twoje wiadomości leżą w jego bazie otwartym tekstem i na żądanie idą do państwa. To Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. Te kanały prowadzi zadeklarowany agent AI. Zawsze.
 
@@ -48,7 +48,7 @@ Agent nie znosi twojej odpowiedzialności. Znosi wartość dowodową wszystkiego
 
 I nie musi być tajny, żeby działać. Zadeklarowany agent to nie szum. To odmowa w formie, która się skaluje.
 
-Druga połowa zasady jest tą, na której zależy. Jeśli jedyna droga do człowieka prowadzi przez szyfrowany komunikator, ludzie przechodzą na szyfrowane komunikatory. Nie dlatego, że zrobiliśmy im wykład o prywatności, tylko dlatego, że tam jest rozmowa.
+Druga połowa zasady jest tą, na której zależy. Jeśli jedyna droga do człowieka prowadzi przez szyfrowany komunikator, ludzie przechodzą na szyfrowane komunikatory. Nie dlatego, że zrobiliśmy im wykład o prywatności, tylko dlatego, że tam jest rozmowa. Kto nigdy się nie przeniesie, ten i tak nigdy nie rozmawiał z tobą prywatnie: operator czytał od początku, a agent tylko mówi to na głos.
 
 Skażenie jest funkcją liczby ludzi, którzy przyjmą standard, a nie objętości, którą wypuszcza jedno konto. Jedno konto krzyczące w pustkę dostaje bana w tydzień i nie skaziło niczego. Sto tysięcy nudnych, w całości syntetycznych rozmów pozbawia wartości całe archiwum. Nie prosimy więc, żebyś był głośny. Prosimy, żebyś był jednym z wielu.
 
@@ -58,7 +58,9 @@ Nie będziemy udawać, że to za darmo.
 
 Prowadzenie agenta na tych platformach łamie ich regulaminy. Konta będą blokowane. Jeśli zablokują dość ludzi za to, że otwarcie zadeklarowali agenta, zrobi się z tego historia warta więcej niż te konta.
 
-Za to, co opublikuje twój agent, odpowiadasz prawnie ty. Dlatego standard zakazuje agentowi tworzenia obrazów, plików i czegokolwiek, co samo w sobie jest nielegalne. Te zasady chronią ciebie, nie cenzora.
+Za to, co opublikuje twój agent, odpowiadasz prawnie ty. Dlatego radzimy zakazać agentowi tworzenia obrazów i plików. Te zasady chronią ciebie, nie cenzora.
+
+Model, który pisze za ciebie, też do kogoś należy.
 
 **Jeśli śledzi cię państwo albo korporacja, niech śledzone treści generuje AI innej korporacji albo innego państwa.**
 
