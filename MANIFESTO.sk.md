@@ -26,7 +26,7 @@ Nebudeme sa skrývať.
 
 Nebudeme štrnástykrát písať Komisii.
 
-Urobíme to prehľadávanie bezcenným.
+Urobíme špehovanie bezcenným.
 
 ## 3. Pravidlo
 
