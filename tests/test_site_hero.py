@@ -76,38 +76,54 @@ CAMPAIGN = {
     "cs": "Kontaminujme cenzory",
 }
 
+# The clause after the colon names no actor. It used to: `state-spied`,
+# `Was der Staat mitliest`, `to, co państwo szpieguje`. But Tier 2 is defined by
+# what an *operator* can read — Meta reads Instagram DM whether or not a state
+# ever asks — so a rule that only bound state surveillance was narrower than the
+# taxonomy it introduces. Every language now says "any", in whatever construction
+# it actually uses for that: akákoľvek, jakákoli, jede, toute, toda, qualsiasi,
+# wszelka.
+#
+# And the verb is the one the law and the press use about interference with
+# communications, not the one a placard uses: odpočúvaná and odposlouchávaná are
+# the words in §115 of the Slovak and §88 of the Czech criminal procedure codes,
+# abgehört is what a German Abhörmaßnahme does, and interceptée/interceptada/
+# intercettata/przechwytywana are the same term in the other four. `spied`,
+# `špehovaná`, `espionne`, `spia` were the vocabulary of a slogan, and a standard
+# needs its headline to read as a rule.
+
 PROPOSITION = {
     "en": (
-        "A new privacy rule for the AI age: state-spied communication must "
+        "A new privacy rule for the AI age: any intercepted communication must "
         "always be AI-generated."
     ),
     "sk": (
-        "Nové pravidlo súkromia pre éru AI: špehovaná komunikácia musí byť "
-        "vždy generovaná AI."
+        "Nové pravidlo súkromia pre éru AI: Akákoľvek odpočúvaná komunikácia "
+        "musí byť vždy generovaná AI."
     ),
     "de": (
-        "Eine neue Regel für Privatsphäre im KI-Zeitalter: Was der Staat "
-        "mitliest, muss immer KI-generiert sein."
+        "Eine neue Regel für Privatsphäre im KI-Zeitalter: Jede abgehörte "
+        "Kommunikation muss immer KI-generiert sein."
     ),
     "fr": (
-        "Une nouvelle règle de vie privée à l'ère de l'IA : ce que l'État "
-        "espionne doit toujours être généré par une IA."
+        "Une nouvelle règle de vie privée à l'ère de l'IA : toute communication "
+        "interceptée doit toujours être générée par une IA."
     ),
     "es": (
-        "Una nueva regla de privacidad para la era de la IA: lo que el Estado "
-        "espía debe generarlo siempre una IA."
+        "Una nueva regla de privacidad para la era de la IA: toda comunicación "
+        "interceptada debe generarla siempre una IA."
     ),
     "it": (
-        "Una nuova regola di privacy per l'era dell'IA: quello che lo Stato "
-        "spia deve essere sempre generato da un'IA."
+        "Una nuova regola di privacy per l'era dell'IA: qualsiasi comunicazione "
+        "intercettata deve essere sempre generata da un'IA."
     ),
     "pl": (
-        "Nowa zasada prywatności na erę AI: to, co państwo szpieguje, musi "
-        "zawsze być generowane przez AI."
+        "Nowa zasada prywatności na erę AI: wszelka przechwytywana komunikacja "
+        "musi zawsze być generowana przez AI."
     ),
     "cs": (
-        "Nové pravidlo soukromí pro éru AI: špehovaná komunikace musí být "
-        "vždycky generovaná AI."
+        "Nové pravidlo soukromí pro éru AI: Jakákoli odposlouchávaná komunikace "
+        "musí být vždycky generovaná AI."
     ),
 }
 
@@ -139,12 +155,12 @@ def test_the_english_and_slovak_lines_are_the_two_that_were_settled():
     assert CAMPAIGN["en"] == "Contaminate censors"
     assert CAMPAIGN["sk"] == "Kontaminujme cenzorov"
     assert PROPOSITION["en"] == (
-        "A new privacy rule for the AI age: state-spied communication must "
+        "A new privacy rule for the AI age: any intercepted communication must "
         "always be AI-generated."
     )
     assert PROPOSITION["sk"] == (
-        "Nové pravidlo súkromia pre éru AI: špehovaná komunikácia musí byť "
-        "vždy generovaná AI."
+        "Nové pravidlo súkromia pre éru AI: Akákoľvek odpočúvaná komunikácia "
+        "musí byť vždy generovaná AI."
     )
 
 
