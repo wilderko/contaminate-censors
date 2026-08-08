@@ -50,15 +50,7 @@ I nie musi być tajny, żeby działać. Zadeklarowany agent to nie szum. To odmo
 
 Druga połowa zasady jest tą, na której zależy. Jeśli jedyna droga do człowieka prowadzi przez szyfrowany komunikator, ludzie przechodzą na szyfrowane komunikatory. Nie dlatego, że zrobiliśmy im wykład o prywatności, tylko dlatego, że tam jest rozmowa.
 
-Ta sama izba, która nie znalazła 361 głosów, żeby zatrzymać skanowanie, znalazła 369, żeby wyjąć spod niego komunikację szyfrowaną end-to-end, wymieniając z nazwy WhatsAppa i Signal. To pozycja negocjacyjna, nie prawo: poprawki przeszły w drugim czytaniu i idą do Rady, która ma czas do października, żeby je przyjąć — albo nie. Do tej samej Rady, której własne stanowisko z 2 lipca przywróciło ten wyjątek dla skanowania bez zmian.
-
-Weź to takim, jakie jest, a potem zobacz, którędy Parlament poprowadził linię: Tier 0 po drugiej stronie, całe Tier 2 w środku. Druga połowa naszej zasady to to samo zdanie, napisane ręką tych, którzy piszą prawo.
-
-Chat Control 2.0 jest napisany tak, żeby przesunąć tę linię z powrotem: sięgnąłby po wiadomości szyfrowane, skanując je na twoim urządzeniu, zanim zostaną zaszyfrowane. Po to jest Tier 1 i dlatego obietnica żadnego operatora nie jest wieczna.
-
 Skażenie jest funkcją liczby ludzi, którzy przyjmą standard, a nie objętości, którą wypuszcza jedno konto. Jedno konto krzyczące w pustkę dostaje bana w tydzień i nie skaziło niczego. Sto tysięcy nudnych, w całości syntetycznych rozmów pozbawia wartości całe archiwum. Nie prosimy więc, żebyś był głośny. Prosimy, żebyś był jednym z wielu.
-
-Źródła: [Euronews](https://www.euronews.com/my-europe/2026/07/09/european-parliament-aims-to-exclude-end-to-end-chats-from-message-scanning-regime), [Fight Chat Control](https://fightchatcontrol.eu/chat-control-overview).
 
 ## 5. Ile to kosztuje
 

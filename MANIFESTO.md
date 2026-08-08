@@ -50,15 +50,7 @@ And it does not need to be secret to work. A declared agent is not noise. It is 
 
 The second half of the rule is the half that matters. If the only way to reach a human being is an encrypted messenger, people move to encrypted messengers. Not because we lectured them about privacy, but because that is where the conversation is.
 
-The chamber that could not find 361 votes to stop the scanning found 369 to put end-to-end encrypted communication outside its scope, naming WhatsApp and Signal. That is a negotiating position, not law: the amendments passed at second reading and go to the Council, which has until October to accept them, and whose own position of 2 July reinstated the derogation unchanged.
-
-Take it for what it is, and then look at where Parliament drew the line: Tier 0 on the far side of it, everything in Tier 2 inside. The second half of our rule is the same sentence, written by the people writing the law.
-
-Chat Control 2.0 is drafted to move that line again: it would reach encrypted messages by scanning them on your device, before they are encrypted. That is why Tier 1 exists, and why no operator's promise counts as permanent.
-
 Contamination is a function of how many people adopt the standard, not of how much any one account emits. One account shouting into the void is banned in a week and has contaminated nothing. A hundred thousand unremarkable, entirely synthetic conversations make the whole archive worthless. So we are not asking you to be loud. We are asking you to be one of many.
-
-Sources: [Euronews](https://www.euronews.com/my-europe/2026/07/09/european-parliament-aims-to-exclude-end-to-end-chats-from-message-scanning-regime), [Fight Chat Control](https://fightchatcontrol.eu/chat-control-overview).
 
 ## 5. What it costs
 

@@ -119,74 +119,34 @@ FACTS = {
     "en": {
         "vote": "9 July 2026",
         "instagram": "8 May 2026",
-        "council": "Council",
-        "not_law": "not law",
-        "deadline": "October",
-        "council_position": "2 July",
-        "refusal": "until October to accept them",
     },
     "sk": {
         "vote": "9. júla 2026",
         "instagram": "8. mája 2026",
-        "council": "Rady",
-        "not_law": "nie zákon",
-        "deadline": "októbra",
-        "council_position": "2. júla",
-        "refusal": "buď schváli, alebo nie",
     },
     "de": {
         "vote": "9. Juli 2026",
         "instagram": "8. Mai 2026",
-        "council": "Rat",
-        "not_law": "kein Gesetz",
-        "deadline": "Oktober",
-        "council_position": "2. Juli",
-        "refusal": "oder eben nicht",
     },
     "fr": {
         "vote": "9 juillet 2026",
         "instagram": "8 mai 2026",
-        "council": "Conseil",
-        "not_law": "pas la loi",
-        "deadline": "octobre",
-        "council_position": "2 juillet",
-        "refusal": "ou pas",
     },
     "es": {
         "vote": "9 de julio de 2026",
         "instagram": "8 de mayo de 2026",
-        "council": "Consejo",
-        "not_law": "no es ley",
-        "deadline": "octubre",
-        "council_position": "2 de julio",
-        "refusal": "aceptarlas, o no",
     },
     "it": {
         "vote": "9 luglio 2026",
         "instagram": "8 maggio 2026",
-        "council": "Consiglio",
-        "not_law": "non è legge",
-        "deadline": "ottobre",
-        "council_position": "2 luglio",
-        "refusal": "oppure no",
     },
     "pl": {
         "vote": "9 lipca 2026",
         "instagram": "8 maja 2026",
-        "council": "Rady",
-        "not_law": "nie prawo",
-        "deadline": "października",
-        "council_position": "2 lipca",
-        "refusal": "albo nie",
     },
     "cs": {
         "vote": "9. července 2026",
         "instagram": "8. května 2026",
-        "council": "Rady",
-        "not_law": "ne zákon",
-        "deadline": "října",
-        "council_position": "2. července",
-        "refusal": "nebo ne",
     },
 }
 
@@ -194,7 +154,6 @@ SOURCES = (
     "https://fightchatcontrol.eu/chat-control-overview",
     "https://stateofsurveillance.org/articles/government/eu-chat-control-surveillance-architecture-2026/",
     "https://www.macrumors.com/2026/05/08/instagram-end-to-end-encryption/",
-    "https://www.euronews.com/my-europe/2026/07/09/european-parliament-aims-to-exclude-end-to-end-chats-from-message-scanning-regime",
 )
 
 HEADING = re.compile(r"^##\s+\d*\.?\s*(.+?)\s*$", re.M)
@@ -266,32 +225,7 @@ def test_every_manifesto_records_the_instagram_encryption_removal(code):
 
 
 @pytest.mark.parametrize("code", LOCALES)
-def test_every_manifesto_states_the_encryption_carve_out_as_pending_not_as_law(code):
-    """Parliament adopted the end-to-end encryption exclusion at second reading on
-    9 July 2026, by 369 votes. That is a negotiating position: the amendments go
-    to the Council, whose own position of 2 July reinstated the derogation
-    unchanged, and the very article this manifesto cites is headlined "aims to
-    exclude". Section 1 argues procedure scrupulously on a vote that went against
-    us; arguing it loosely on a vote that went our way is the first thing a
-    hostile reader looks for.
-
-    This is the passage that was overstated once already and corrected, so every
-    translation has to carry all of it: the number, the Council, the refusal of
-    the word law, the October deadline, the Council's own 2 July position, the
-    possibility that it says no, and Chat Control 2.0 in the same breath."""
-    text = body(code)
-    facts = FACTS[code]
-    assert "369" in text
-    assert facts["council"] in text, "the Council step is not named"
-    assert facts["not_law"] in text, "the carve-out is not refused the word law"
-    assert facts["deadline"] in text, "the October deadline is missing"
-    assert facts["council_position"] in text, "the Council's own 2 July position"
-    assert facts["refusal"] in text, "acceptance is not stated as conditional"
-    assert "Chat Control 2.0" in text
-
-
-@pytest.mark.parametrize("code", LOCALES)
-def test_every_manifesto_cites_the_same_four_sources(code):
+def test_every_manifesto_cites_the_same_sources(code):
     for url in SOURCES:
         assert url in body(code), f"{code} does not cite {url}"
 

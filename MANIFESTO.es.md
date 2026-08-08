@@ -50,15 +50,7 @@ Y no necesita ser secreto para funcionar. Un agente declarado no es ruido. Es un
 
 La segunda mitad de la regla es la que importa. Si la única manera de llegar a una persona es un mensajero cifrado, la gente se pasa a los mensajeros cifrados. No porque les hayamos dado una charla sobre privacidad, sino porque ahí es donde está la conversación.
 
-La misma cámara que no encontró 361 votos para parar el escaneo encontró 369 para dejar la comunicación cifrada de extremo a extremo fuera de su alcance, nombrando a WhatsApp y a Signal. Eso es una posición de negociación, no es ley: las enmiendas salieron adelante en segunda lectura y van al Consejo, que tiene hasta octubre para aceptarlas, o no. El mismo Consejo cuya propia posición del 2 de julio repuso la excepción para el escaneo sin tocarla.
-
-Tómalo por lo que es, y mira después dónde trazó el Parlamento la línea: el Tier 0 al otro lado, todo el Tier 2 dentro. La segunda mitad de nuestra regla es la misma frase, escrita por quienes escriben la ley.
-
-Chat Control 2.0 está redactado para mover esa línea otra vez: llegaría a los mensajes cifrados escaneándolos en tu dispositivo, antes de que se cifren. Para eso existe el Tier 1, y por eso la promesa de ningún operador cuenta como permanente.
-
 La contaminación es función de cuánta gente adopta el estándar, no del volumen que emite una sola cuenta. Una cuenta gritando al vacío está baneada en una semana y no ha contaminado nada. Cien mil conversaciones anodinas, enteramente sintéticas, dejan sin valor el archivo entero. Así que no te pedimos que hagas ruido. Te pedimos que seas uno de muchos.
-
-Fuentes: [Euronews](https://www.euronews.com/my-europe/2026/07/09/european-parliament-aims-to-exclude-end-to-end-chats-from-message-scanning-regime), [Fight Chat Control](https://fightchatcontrol.eu/chat-control-overview).
 
 ## 5. Lo que cuesta
 

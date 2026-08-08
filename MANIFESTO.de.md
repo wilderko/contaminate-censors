@@ -50,15 +50,7 @@ Und er muss nicht geheim sein, um zu wirken. Ein deklarierter Agent ist kein Rau
 
 Die zweite Hälfte der Regel ist die, auf die es ankommt. Wenn der einzige Weg zu einem Menschen ein verschlüsselter Messenger ist, gehen die Leute zu verschlüsselten Messengern. Nicht weil wir ihnen etwas über Privatsphäre erzählt haben, sondern weil dort das Gespräch stattfindet.
 
-Dieselbe Kammer, die keine 361 Stimmen gegen das Scannen zusammenbekam, fand 369 dafür, Ende-zu-Ende-verschlüsselte Kommunikation aus dessen Geltungsbereich zu nehmen, und nannte WhatsApp und Signal beim Namen. Das ist eine Verhandlungsposition, kein Gesetz: Die Änderungen sind in zweiter Lesung angenommen und gehen an den Rat, der bis Oktober Zeit hat, sie zu akzeptieren — oder eben nicht. An denselben Rat, dessen eigene Position vom 2. Juli die Ausnahme fürs Scannen unverändert wieder eingesetzt hat.
-
-Nimm es für das, was es ist, und sieh dann, wo das Parlament die Linie gezogen hat: Tier 0 auf der anderen Seite, alles aus Tier 2 mittendrin. Die zweite Hälfte unserer Regel ist derselbe Satz, geschrieben von denen, die das Gesetz schreiben.
-
-Chat Control 2.0 ist so angelegt, dass es diese Linie wieder verschiebt: Es käme an verschlüsselte Nachrichten heran, indem es sie auf deinem Gerät scannt, bevor sie verschlüsselt werden. Dafür gibt es Tier 1, und deshalb zählt das Versprechen keines Betreibers als dauerhaft.
-
 Kontamination ist eine Funktion davon, wie viele Menschen den Standard übernehmen, nicht davon, wie viel ein einzelnes Konto ausstößt. Ein Konto, das ins Leere schreit, ist in einer Woche gesperrt und hat nichts kontaminiert. Hunderttausend unauffällige, vollständig synthetische Gespräche machen das ganze Archiv wertlos. Wir bitten dich also nicht, laut zu sein. Wir bitten dich, einer von vielen zu sein.
-
-Quellen: [Euronews](https://www.euronews.com/my-europe/2026/07/09/european-parliament-aims-to-exclude-end-to-end-chats-from-message-scanning-regime), [Fight Chat Control](https://fightchatcontrol.eu/chat-control-overview).
 
 ## 5. Was es kostet
 

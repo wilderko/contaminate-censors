@@ -50,15 +50,7 @@ E non ha bisogno di essere segreto per funzionare. Un agente dichiarato non è r
 
 La seconda metà della regola è quella che conta. Se l'unico modo per arrivare a una persona è una chat crittografata, la gente passa alle chat crittografate. Non perché le abbiamo fatto la lezione sulla privacy, ma perché è lì che sta la conversazione.
 
-La stessa aula che non ha trovato 361 voti per fermare la scansione ne ha trovati 369 per mettere la comunicazione crittografata end-to-end fuori dal suo campo, nominando WhatsApp e Signal. È una posizione negoziale, non è legge: gli emendamenti sono passati in seconda lettura e vanno al Consiglio, che ha tempo fino a ottobre per accettarli, oppure no. Lo stesso Consiglio la cui posizione del 2 luglio ha rimesso la deroga per la scansione senza toccarla.
-
-Prendilo per quello che è, e poi guarda dove il Parlamento ha tracciato la linea: il Tier 0 dall'altra parte, tutto il Tier 2 dentro. La seconda metà della nostra regola è la stessa frase, scritta da chi scrive la legge.
-
-Chat Control 2.0 è scritto per spostare di nuovo quella linea: arriverebbe ai messaggi crittografati scansionandoli sul tuo dispositivo, prima che vengano crittografati. È per questo che esiste il Tier 1, ed è per questo che la promessa di nessun gestore vale come definitiva.
-
 La contaminazione è funzione di quante persone adottano lo standard, non del volume prodotto da un singolo account. Un account che urla nel vuoto viene bannato in una settimana e non ha contaminato niente. Centomila conversazioni banali, del tutto sintetiche, rendono inutile l'archivio intero. Quindi non ti chiediamo di fare rumore. Ti chiediamo di essere uno tra tanti.
-
-Fonti: [Euronews](https://www.euronews.com/my-europe/2026/07/09/european-parliament-aims-to-exclude-end-to-end-chats-from-message-scanning-regime), [Fight Chat Control](https://fightchatcontrol.eu/chat-control-overview).
 
 ## 5. Quanto costa
 

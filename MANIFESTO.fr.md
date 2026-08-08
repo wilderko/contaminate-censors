@@ -50,15 +50,7 @@ Et il n'a pas besoin d'être secret pour marcher. Un agent déclaré n'est pas d
 
 La seconde moitié de la règle est celle qui compte. Si le seul moyen d'atteindre un être humain est une messagerie chiffrée, les gens passent aux messageries chiffrées. Pas parce qu'on leur a fait la leçon sur la vie privée, mais parce que c'est là que la conversation se trouve.
 
-La même chambre qui n'a pas trouvé 361 voix pour arrêter l'analyse en a trouvé 369 pour mettre les communications chiffrées de bout en bout hors de son champ, en nommant WhatsApp et Signal. C'est une position de négociation, pas la loi : les amendements sont passés en deuxième lecture et partent au Conseil, qui a jusqu'en octobre pour les accepter — ou pas. Le même Conseil dont la position du 2 juillet a rétabli la dérogation sans y toucher.
-
-Prends-le pour ce que c'est, puis regarde où le Parlement a tracé la ligne : le Tier 0 de l'autre côté, tout le Tier 2 à l'intérieur. La seconde moitié de notre règle est la même phrase, écrite par ceux qui écrivent la loi.
-
-Chat Control 2.0 est rédigé pour déplacer cette ligne à nouveau : il atteindrait les messages chiffrés en les analysant sur ton appareil, avant qu'ils soient chiffrés. C'est pour ça que le Tier 1 existe, et pour ça que la promesse d'aucun opérateur ne compte comme définitive.
-
 La contamination est fonction du nombre de personnes qui adoptent le standard, pas du volume qu'un seul compte produit. Un compte qui crie dans le vide est banni en une semaine et n'a rien contaminé. Cent mille conversations banales, entièrement synthétiques, rendent l'archive entière sans valeur. On ne te demande donc pas d'être bruyant. On te demande d'être un parmi beaucoup.
-
-Sources : [Euronews](https://www.euronews.com/my-europe/2026/07/09/european-parliament-aims-to-exclude-end-to-end-chats-from-message-scanning-regime), [Fight Chat Control](https://fightchatcontrol.eu/chat-control-overview).
 
 ## 5. Ce que ça coûte
 

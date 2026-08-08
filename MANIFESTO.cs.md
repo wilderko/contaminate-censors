@@ -50,15 +50,7 @@ A nemusí být tajný, aby fungoval. Deklarovaný agent není šum. Je to odmít
 
 Druhá polovina pravidla je ta, na které záleží. Když se k člověku dá dostat jedině přes šifrovaný messenger, lidé přejdou na šifrované messengery. Ne proto, že jsme jim kázali o soukromí, ale proto, že tam je ten rozhovor.
 
-Táž sněmovna, která nenašla 361 hlasů na zastavení skenování, našla 369 na to, aby end-to-end šifrovanou komunikaci vyňala z jeho působnosti; WhatsApp a Signal jsou v tom návrhu jmenovitě venku. Je to vyjednávací pozice, ne zákon: pozměňovací návrhy prošly ve druhém čtení a jdou do Rady, která je do října buď přijme, nebo ne. Do téže Rady, jejíž vlastní pozice z 2. července obnovila tu výjimku pro skenování beze změny.
-
-Ber to tak, jak to je, a pak se podívej, kudy Parlament tu čáru vedl: Tier 0 na druhé straně, všechno z Tier 2 uvnitř. Druhá polovina našeho pravidla je táž věta, napsaná rukou těch, kdo píšou zákon.
-
-Chat Control 2.0 je napsaný tak, aby tu čáru posunul zpátky: k šifrovaným zprávám by se dostal tak, že je naskenuje přímo na tvém zařízení, ještě před zašifrováním. Proto existuje Tier 1 a proto nebereme slib žádného provozovatele jako trvalý.
-
 Kontaminace je funkcí počtu lidí, kteří standard přijmou, ne objemu, který vyprodukuje jeden účet. Jeden účet, který křičí do prázdna, dostane do týdne ban a nekontaminoval nic. Sto tisíc nezajímavých, úplně syntetických konverzací znehodnotí celý archiv. Nechceme po tobě, abys byl hlasitý. Chceme, abys byl jeden z mnoha.
-
-Zdroje: [Euronews](https://www.euronews.com/my-europe/2026/07/09/european-parliament-aims-to-exclude-end-to-end-chats-from-message-scanning-regime), [Fight Chat Control](https://fightchatcontrol.eu/chat-control-overview).
 
 ## 5. Co to stojí
 
