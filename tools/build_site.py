@@ -143,6 +143,7 @@ REQUIRED = (
     "masthead.standard",
     "cover.campaign",
     "cover.proposition",
+    "cover.payoff",
     "hero.label",
     "hero.chip",
     "hero.channel",
@@ -667,13 +668,16 @@ def render_hero(page):
 def render_cover(code, page):
     """The first thing on the page: the proposition, at the top, in full.
 
-    The order is identity, campaign, proposition, short form. NOT ME is the
-    wordmark and is never translated; it names the document rather than making
-    its case, so it sits above the message instead of being the message. The
-    proposition is the <h1> because it is what the page is claiming, and the
-    standard's own rule line survives under it as the short form — the sentence
-    people repeat, which is not the same job as the sentence that states the
-    rule.
+    The order is identity, campaign, proposition, payoff, short form. NOT ME is
+    the wordmark and is never translated; it names the document rather than
+    making its case, so it sits above the message instead of being the message.
+    The proposition is the <h1> because it is what the page is claiming, and the
+    payoff is the conclusion that rule leads to — a separate sentence in a
+    different mood, so it is its own paragraph rather than a second clause of
+    the headline, but set close enough that the two read as one movement. The
+    standard's own rule line survives under both as the short form — the
+    sentence people repeat, which is not the same job as the sentence that
+    states the rule.
     """
     cover = page["cover"]
     return [
@@ -681,6 +685,7 @@ def render_cover(code, page):
         '  <p class="wordmark"><span class="mark">NOT ME</span>'
         f'<span class="campaign">{escape(cover["campaign"])}</span></p>',
         f'  <h1 class="proposition">{escape(cover["proposition"])}</h1>',
+        f'  <p class="payoff">{escape(cover["payoff"])}</p>',
         f'  <p class="rule-line">{escape(TIERS_DOC["rule"][code])}</p>',
         "</div>",
     ]

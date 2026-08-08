@@ -3,9 +3,9 @@
 The page used to lead with its own name. It leads with a proposition now, and
 that sentence is the whole claim the project makes: eight languages have to
 state it, and a locale that quietly ships the English one is the failure this
-file exists to catch. So both cover lines are written out below, per locale,
-rather than read back out of the copy file they came from — a test that compares
-a file to itself passes for a language nobody has translated.
+file exists to catch. So all three cover lines are written out below, per
+locale, rather than read back out of the copy file they came from — a test that
+compares a file to itself passes for a language nobody has translated.
 
 The figure is held the same way. Its labels are checked against the cells the
 page actually draws, so no panel can claim one level of adoption and draw
@@ -46,12 +46,24 @@ def copy(code):
     return json.loads((COPY / f"{code}.json").read_text(encoding="utf-8"))
 
 
-# ---- the two lines ---------------------------------------------------------
+# ---- the three lines -------------------------------------------------------
 #
 # Settled with the project owner in English and Slovak, and translated from
 # those two. The rule is an obligation in every language — must, musí, muss,
 # doit, debe, deve, musi — because the standard it states makes Tier 2
 # `required`, and a rule that reads as advice is not the rule.
+#
+# The campaign line and the payoff are the same voice: both exhort. Six of the
+# eight take the first person plural in both — Kontaminujme/Urobme,
+# Contaminons/Rendons, Contaminemos/Hagamos, Contaminiamo/Rendiamo,
+# Skażajmy/Uczyńmy, Kontaminujme/Udělejme — and English, which has no hortative,
+# is the plain imperative in both. German is the one cover that changes mood
+# between its two lines: the campaign is the plural imperative `Kontaminiert`
+# and the payoff is the hortative `Machen wir`. Both were settled with the
+# owner, so it stands, but it is the one thing here worth his second look.
+#
+# `Chat Control` is the legislation's own name and is carried untranslated and
+# without an article in all eight.
 
 CAMPAIGN = {
     "en": "Contaminate censors",
@@ -99,11 +111,25 @@ PROPOSITION = {
     ),
 }
 
+# The conclusion the rule leads to, directly under it. Settled with the project
+# owner in all eight — none of these is a translation made here, and none of
+# them is to be re-worded without going back to him.
+PAYOFF = {
+    "en": "Make Chat Control unusable.",
+    "sk": "Urobme Chat Control nepoužiteľným.",
+    "de": "Machen wir Chat Control unbrauchbar.",
+    "fr": "Rendons Chat Control inutilisable.",
+    "es": "Hagamos que Chat Control sea inservible.",
+    "it": "Rendiamo Chat Control inutilizzabile.",
+    "pl": "Uczyńmy Chat Control bezużytecznym.",
+    "cs": "Udělejme Chat Control nepoužitelným.",
+}
 
-def test_both_tables_name_every_locale_the_site_publishes():
+
+def test_every_table_names_every_locale_the_site_publishes():
     """The guard on the guard: a locale missing from a table would be a locale
     every loop below skips, which is exactly the silence being tested for."""
-    assert set(CAMPAIGN) == set(LOCALES) == set(PROPOSITION)
+    assert set(CAMPAIGN) == set(LOCALES) == set(PROPOSITION) == set(PAYOFF)
     assert len(LOCALES) >= 8
 
 
@@ -134,6 +160,12 @@ def test_every_locale_carries_its_own_proposition():
         assert build_site.escape(PROPOSITION[code]) in page(code)
 
 
+def test_every_locale_carries_its_own_payoff():
+    for code in LOCALES:
+        assert copy(code)["cover"]["payoff"] == PAYOFF[code]
+        assert build_site.escape(PAYOFF[code]) in page(code)
+
+
 def test_no_two_locales_ship_the_same_cover():
     """Two languages agreeing word for word on a sentence this long means one of
     them was never translated."""
@@ -142,6 +174,26 @@ def test_no_two_locales_ship_the_same_cover():
         assert PROPOSITION[first] != PROPOSITION[second], (
             f"{first} and {second} share a proposition"
         )
+        assert PAYOFF[first] != PAYOFF[second], f"{first} and {second} share a payoff"
+
+
+def test_every_payoff_names_the_legislation_by_its_own_name():
+    """`Chat Control` is what the thing is called. Translating it, or giving it
+    an article, would name something the reader cannot then look up — and a
+    locale that has quietly localised it is the drift this catches."""
+    for code in LOCALES:
+        assert "Chat Control" in PAYOFF[code], f"{code}: the payoff does not name Chat Control"
+        assert build_site.escape(PAYOFF[code]) in page(code)
+
+
+def test_the_payoff_is_its_own_sentence_and_not_the_campaign_line_again():
+    """Two exhortations in the same voice, a few lines apart, have to be two
+    different sentences or the cover says one thing twice."""
+    for code in LOCALES:
+        assert PAYOFF[code] != CAMPAIGN[code]
+        assert CAMPAIGN[code] not in PAYOFF[code]
+        assert PAYOFF[code].endswith("."), f"{code}: the payoff is not a sentence"
+        assert PAYOFF[code] not in PROPOSITION[code]
 
 
 def test_the_proposition_is_the_headline_and_the_wordmark_is_not():
@@ -172,6 +224,26 @@ def test_the_short_form_survives_under_the_proposition():
         )
 
 
+def test_the_payoff_reads_on_from_the_proposition():
+    """It is the conclusion the rule leads to, so it comes straight off the end
+    of the rule: after the headline, before everything else, with nothing
+    between the two. A payoff under the short form is a footnote."""
+    for code in LOCALES:
+        body = page(code)
+        assert f'<p class="payoff">{build_site.escape(PAYOFF[code])}</p>' in body, (
+            f"{code}: the payoff is not on the cover"
+        )
+        assert (
+            body.index('class="proposition"')
+            < body.index('class="payoff"')
+            < body.index('class="rule-line"')
+        ), f"{code}: the payoff does not sit between the rule and its short form"
+        between = body.split("</h1>", 1)[1].split('<p class="payoff">', 1)[0]
+        assert not between.strip(), (
+            f"{code}: {between.strip()!r} has come between the rule and its payoff"
+        )
+
+
 def rule_body(selector):
     """One stylesheet rule's declarations, by its exact selector."""
     assert selector + " {" in CSS, f"the stylesheet has no {selector} rule"
@@ -188,6 +260,26 @@ def sizes(selector):
     return float(found.group(1)), float(found.group(2))
 
 
+def size(selector):
+    """The one font-size a rule takes, in rem, for the rules that do not clamp."""
+    found = re.search(r"font-size:\s*([\d.]+)rem\s*;", rule_body(selector))
+    assert found, f"{selector} does not set a font-size in rem"
+    return float(found.group(1))
+
+
+def tracking(selector):
+    found = re.search(r"letter-spacing:\s*(-?[\d.]+)em", rule_body(selector))
+    assert found, f"{selector} does not set letter-spacing in em"
+    return float(found.group(1))
+
+
+def leading(selector):
+    """The space a cover rule keeps above itself, in rem."""
+    found = re.search(r"margin:\s*([\d.]+)rem", rule_body(selector))
+    assert found, f"{selector} does not set a top margin in rem"
+    return float(found.group(1))
+
+
 def test_the_proposition_is_set_as_a_sentence_and_not_as_a_wordmark():
     """A whole sentence cannot take the setting two words could. The old cover
     set NOT ME at 5.25rem with -0.05em tracking; a sentence at that size and
@@ -197,10 +289,7 @@ def test_the_proposition_is_set_as_a_sentence_and_not_as_a_wordmark():
     assert ".display" not in CSS, "the wordmark's display setting is still in the stylesheet"
     block = rule_body(".proposition")
     assert "var(--sans)" in block, "the proposition is not set in the human sans"
-    tracking = re.search(r"letter-spacing:\s*(-?[\d.]+)em", block)
-    assert tracking and float(tracking.group(1)) > -0.03, (
-        "the proposition is tracked like a two-word logo"
-    )
+    assert tracking(".proposition") > -0.03, "the proposition is tracked like a two-word logo"
     assert "var(--mono)" in rule_body(".wordmark"), "the wordmark is not machine type"
 
 
@@ -211,6 +300,55 @@ def test_the_wordmark_is_no_longer_the_largest_thing_on_the_page():
     mark_smallest, mark_largest = sizes(".wordmark .mark")
     assert mark_largest < largest, "the wordmark is still the biggest text on a wide screen"
     assert mark_smallest < smallest, "the wordmark is still the biggest text on a phone"
+
+
+def test_the_payoff_is_set_as_the_second_half_of_the_proposition():
+    """One movement, not a headline and a subtitle. Same family, same weight,
+    same tracking as the rule above it, and closer to that rule than the rule is
+    to anything else — the gap is the whole device. The colour is the one thing
+    that differs, and it is the campaign line's own magenta, because the payoff
+    is that line's sentence rather than the headline's. --flag-ink, never --flag:
+    tests/test_site_contrast.py holds the reason."""
+    block = rule_body(".payoff")
+    assert "var(--sans)" in block, "the payoff is not set in the human sans"
+    assert "font-weight: 700" in block, "the payoff is lighter than the rule it concludes"
+    assert tracking(".payoff") == tracking(".proposition"), (
+        "the payoff is tracked differently from the sentence it reads on from"
+    )
+    assert "var(--flag-ink)" in block, "the payoff is not in the campaign's voice"
+    assert leading(".payoff") < leading(".proposition"), (
+        "the payoff is no closer to the rule than the rule is to the wordmark"
+    )
+    assert leading(".payoff") < leading(".rule-line"), (
+        "the short form is as close to the payoff as the payoff is to the rule"
+    )
+
+
+def test_the_payoff_does_not_break_the_legislations_name_in_half():
+    """`balance` minimises the longest line, and Chat Control sits near the
+    middle of all eight of these sentences, so on a phone it breaks the name
+    across two lines — measured in seven of the eight at 390, 360 or 320px.
+    `pretty` optimises the end of the paragraph instead and never does. This is
+    a browser finding, not a preference: the headline above still balances."""
+    assert "text-wrap: pretty" in rule_body(".payoff"), (
+        "the payoff wraps by some other rule; balance splits Chat Control in two"
+    )
+    assert "text-wrap: balance" not in rule_body(".payoff")
+
+
+def test_the_cover_still_reads_in_one_order_of_size():
+    """Five things is more than a cover should carry, so the sizes have to say
+    which two of them matter. Proposition, then payoff, then the wordmark, then
+    the short form, then the campaign line — checked at both ends of every clamp
+    rather than at the width the designer happened to look at."""
+    proposition = sizes(".proposition")
+    payoff = sizes(".payoff")
+    mark = sizes(".wordmark .mark")
+    for end, where in enumerate(("on a phone", "on a wide screen")):
+        assert payoff[end] < proposition[end], f"the payoff is not below the rule {where}"
+        assert mark[end] < payoff[end], f"the wordmark still outranks the payoff {where}"
+    assert size(".rule-line") < mark[0], "the short form was not demoted below the wordmark"
+    assert size(".wordmark .campaign") < size(".rule-line")
 
 
 # ---- the contamination grid ------------------------------------------------

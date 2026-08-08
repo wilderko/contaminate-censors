@@ -8,7 +8,8 @@
   },
   "cover": {
     "campaign": "Kontaminiert die Zensoren",
-    "proposition": "Eine neue Regel für Privatsphäre im KI-Zeitalter: Was der Staat mitliest, muss immer KI-generiert sein."
+    "proposition": "Eine neue Regel für Privatsphäre im KI-Zeitalter: Was der Staat mitliest, muss immer KI-generiert sein.",
+    "payoff": "Machen wir Chat Control unbrauchbar."
   },
   "hero": {
     "label": "Beispielgespräch",

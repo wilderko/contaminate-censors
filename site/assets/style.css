@@ -143,11 +143,31 @@ button,
 }
 
 /* ---- cover --------------------------------------------------------------- */
-/* Four things, in this order of size: the proposition, the wordmark, the short
- * form, the campaign line. The proposition is a whole sentence and is the
- * largest text on the page, which rules out the setting two words could take —
- * 5.25rem at -0.05em is a logo, and a sentence set that way is a wall. It is
- * human text, so it is in the sans, tracked at -0.015em rather than -0.05em.
+/* Five things now, which is more than a cover should carry, so two of them are
+ * asked to recede rather than any of them being cut. In order of size: the
+ * proposition, the payoff, the wordmark, the short form, the campaign line.
+ *
+ * The proposition and the payoff are one movement — the rule, then what the
+ * rule is for. They share a family, a weight and a tracking, and the gap
+ * between them (0.5rem) is smaller than the gap above or below, so the pair
+ * reads as one statement broken over two sizes rather than as a headline and a
+ * subtitle. The payoff is the only other thing on the cover set in the
+ * campaign's magenta, which is what makes it the campaign line's sentence
+ * rather than the headline's: an exhortation, in the voice that says
+ * CONTAMINATE CENSORS, at the size the conclusion deserves.
+ *
+ * What recedes. (1) The wordmark, 1.6rem -> 1.3rem: the masthead already names
+ * the document three lines above, so on the cover NOT ME is a mark and not an
+ * announcement, and at 1.6rem it was the same size as the payoff and read as
+ * its peer. (2) The short form, 1.02rem blue -> 0.84rem in the soft ink: it is
+ * the sentence people repeat, and it is still here, but it is a coda under the
+ * argument now rather than the third voice in it. Neither is cut and neither
+ * moves.
+ *
+ * The proposition is a whole sentence and is the largest text on the page,
+ * which rules out the setting two words could take — 5.25rem at -0.05em is a
+ * logo, and a sentence set that way is a wall. It is human text, so it is in
+ * the sans, tracked at -0.015em rather than -0.05em.
  *
  * It is also the one thing on the page allowed past the prose measure. The
  * cover's right inset is empty and the headline runs into it, ending where the
@@ -158,7 +178,8 @@ button,
  * is still --measure, and it is the only thing that decides that number.
  *
  * Machine type still marks what a machine says: the wordmark, the campaign line
- * and the standard's own rule line are all mono. */
+ * and the standard's own rule line are all mono. The proposition and the payoff
+ * are things people say, and are both sans. */
 
 .cover { padding-top: 2.5rem; padding-bottom: 2.5rem; padding-right: 0; }
 
@@ -175,7 +196,7 @@ button,
 }
 
 .wordmark .mark {
-  font-size: clamp(1.25rem, 3.4vw, 1.6rem);
+  font-size: clamp(1.05rem, 2.8vw, 1.3rem);
   font-weight: 700;
   letter-spacing: -0.045em;
   line-height: 1;
@@ -203,12 +224,45 @@ button,
   margin: 1.1rem 0 0;
 }
 
+/* The conclusion, half a line under the rule it follows. Same family, weight
+ * and tracking as the proposition, so the eye reads on rather than starting
+ * again; the magenta is the campaign line's, because this is the campaign line
+ * finishing its sentence. It runs to the headline's own width — the same left
+ * and right edges — so the pair is one block of text and not two. One line in
+ * every language at 1280; on a phone the Spanish is the one that wraps.
+ *
+ * `pretty` and not `balance`, which is what the headline above it uses. Chat
+ * Control is a two-word proper noun sitting near the middle of all eight of
+ * these sentences, and `balance` — which minimises the longest line — therefore
+ * chooses to break *inside the name*: measured in seven of the eight, at 390px
+ * or 360px or 320px. `pretty` optimises the end of the paragraph instead and
+ * never does; it also gives the Spanish "Hagamos que Chat Control / sea
+ * inservible." rather than leaving "inservible." alone on a line. Where it is
+ * not supported the greedy wrap keeps the name whole too, so the fallback is
+ * the safe one. */
+.payoff {
+  font-family: var(--sans);
+  font-size: clamp(1.12rem, 3.1vw, 1.6rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  text-wrap: pretty;
+  color: var(--flag-ink);
+  max-width: calc(var(--measure) + var(--inset));
+  margin: 0.5rem 0 0;
+}
+
+/* The coda. Demoted from 1.02rem in the EU blue: it is quoted from the
+ * standard, so it stays mono, but it now sits under the argument at the size
+ * of the page's own utility type instead of competing with the payoff. The
+ * gap above it is three times the gap inside the pair, which is what keeps the
+ * pair a pair. */
 .rule-line {
   font-family: var(--mono);
-  font-size: clamp(0.88rem, 2.4vw, 1.02rem);
+  font-size: 0.84rem;
   letter-spacing: -0.01em;
-  color: var(--eu);
-  margin: 1.1rem 0 0;
+  color: var(--ink-soft);
+  margin: 1.6rem 0 0;
   /* Wide enough for the longest of the eight — the German is forty-nine
    * characters — so no locale's short form ends on an orphaned word. */
   max-width: 54ch;

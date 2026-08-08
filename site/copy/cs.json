@@ -8,7 +8,8 @@
   },
   "cover": {
     "campaign": "Kontaminujme cenzory",
-    "proposition": "Nové pravidlo soukromí pro éru AI: špehovaná komunikace musí být vždycky generovaná AI."
+    "proposition": "Nové pravidlo soukromí pro éru AI: špehovaná komunikace musí být vždycky generovaná AI.",
+    "payoff": "Udělejme Chat Control nepoužitelným."
   },
   "hero": {
     "label": "Ukázková konverzace",

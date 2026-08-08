@@ -8,7 +8,8 @@
   },
   "cover": {
     "campaign": "Contaminemos a los censores",
-    "proposition": "Una nueva regla de privacidad para la era de la IA: lo que el Estado espía debe generarlo siempre una IA."
+    "proposition": "Una nueva regla de privacidad para la era de la IA: lo que el Estado espía debe generarlo siempre una IA.",
+    "payoff": "Hagamos que Chat Control sea inservible."
   },
   "hero": {
     "label": "Conversación de ejemplo",

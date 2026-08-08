@@ -238,6 +238,7 @@ ON_THE_PAGE = (
     "masthead.standard",
     "cover.campaign",
     "cover.proposition",
+    "cover.payoff",
     "contamination.adoption_10",
     "contamination.adoption_50",
     "contamination.adoption_100",
