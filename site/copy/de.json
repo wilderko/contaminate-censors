@@ -22,8 +22,7 @@
   },
   "manifesto": {
     "heading": "Das Manifest",
-    "intro": "Version 0.1 vollständig, auf der Seite, nach der sie benannt ist. Nichts hinter einem Link, einem Download oder einem Zustimmungsfenster.",
-    "untranslated": "Das Manifest ist noch nicht auf Deutsch übersetzt. Unten steht die englische Fassung."
+    "intro": "Version 0.1 vollständig, auf der Seite, nach der sie benannt ist. Nichts hinter einem Link, einem Download oder einem Zustimmungsfenster."
   },
   "tier_policies": {
     "required": "Das führt ein deklarierter Agent. Immer.",

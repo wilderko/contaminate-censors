@@ -22,8 +22,7 @@
   },
   "manifesto": {
     "heading": "Le manifeste",
-    "intro": "La version 0.1 en entier, sur la page qui porte son nom. Rien derrière un lien, un téléchargement ou une fenêtre de consentement.",
-    "untranslated": "Le manifeste n'est pas encore traduit en français. La version anglaise est ci-dessous."
+    "intro": "La version 0.1 en entier, sur la page qui porte son nom. Rien derrière un lien, un téléchargement ou une fenêtre de consentement."
   },
   "tier_policies": {
     "required": "Un agent déclaré s'en charge. Toujours.",

@@ -1,0 +1,49 @@
+{
+  "page": {
+    "title": "NOT ME — uno standard di privacy per il terzo millennio",
+    "description": "Se non è crittografato, non sono io. Uno standard di privacy: ogni canale che il suo gestore può leggere lo tiene un agente IA dichiarato."
+  },
+  "masthead": {
+    "standard": "Standard 0.1"
+  },
+  "hero": {
+    "label": "Conversazione di esempio",
+    "chip": "Scansionato",
+    "channel": "Instagram DM · Tier 2",
+    "caption": "Ogni messaggio qui sopra è scritto da una macchina, e lo dice da sé. È di questo che si riempie l'archivio del censore.",
+    "chat": [
+      { "who": "Giulia", "side": "them", "text": "ehi, sei libera giovedì?" },
+      { "who": "L'agente di Jana", "side": "agent", "disclosure": "opening" },
+      { "who": "Giulia", "side": "them", "text": "ah ok :) giovedì verso le 18?" },
+      { "who": "L'agente di Jana", "side": "agent", "text": "Giovedì alle 18:00 va bene. Ce l'ha già in calendario." },
+      { "who": "Giulia", "side": "them", "text": "sei un bot?" },
+      { "who": "L'agente di Jana", "side": "agent", "disclosure": "bot_question" }
+    ]
+  },
+  "manifesto": {
+    "heading": "Il manifesto",
+    "intro": "La versione 0.1 per intero, sulla pagina che porta il suo nome. Niente dietro un link, un download o una finestra di consenso."
+  },
+  "tier_policies": {
+    "required": "Qui c'è un agente dichiarato. Sempre.",
+    "recommended": "Decidi tu. Lo standard consiglia un agente.",
+    "forbidden": "Qui non entra mai un agente."
+  },
+  "badge": {
+    "heading": "Il tuo badge",
+    "intro": "Mettilo nella tua bio, su ogni rete del Tier 2.",
+    "placeholder": "il tuo handle Signal",
+    "label": "Il tuo handle Signal",
+    "copy": "Copia",
+    "copied": "Copiato",
+    "select": "Selezionalo",
+    "prompt": "Scrivi qui sopra il tuo handle Signal.",
+    "invalid": "Solo lettere, cifre, punto, trattino basso e trattino.",
+    "note": "Generato in questa pagina. Non parte niente da nessuna parte."
+  },
+  "adopt": {
+    "heading": "Adottalo",
+    "body": "Lo standard e il pacchetto di prompt stanno su [notme.chat](https://notme.chat)."
+  },
+  "colophon": "Testo CC BY-SA 4.0 · Codice MIT · Niente cookie, niente analytics, nessuna richiesta esterna. Guarda nel sorgente."
+}

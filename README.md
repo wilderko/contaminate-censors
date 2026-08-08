@@ -11,15 +11,20 @@ Any communication channel whose operator can read its content is handled by a
 and loses its meaning, and anyone who wants a real conversation moves to an
 encrypted messenger.
 
-**Read the manifesto: [English](MANIFESTO.md) · [Slovensky](MANIFESTO.sk.md)**
+**Read the manifesto: [English](MANIFESTO.md) · [Slovensky](MANIFESTO.sk.md) ·
+[Deutsch](MANIFESTO.de.md) · [Français](MANIFESTO.fr.md) ·
+[Español](MANIFESTO.es.md) · [Italiano](MANIFESTO.it.md) ·
+[Polski](MANIFESTO.pl.md) · [Čeština](MANIFESTO.cs.md)**
 
 ## Adopt it in twenty minutes
 
 Nothing to install. See [`promptpack/QUICKSTART.md`](promptpack/QUICKSTART.md).
 
-Some languages inflect personal names. `persona.md` asks for exactly the forms
-the language your agent writes in actually uses — three for Slovak, one for
-English — and never for a form your language has no use for.
+The standard speaks English, Slovak, German, French, Spanish, Italian, Polish
+and Czech. Some of those inflect personal names. `persona.md` asks for exactly
+the forms the language your agent writes in actually uses — three for Slovak,
+Polish and Czech, one for English — and never for a form your language has no
+use for.
 
 Then put this in your bio on every Tier 2 network:
 
@@ -31,7 +36,7 @@ Then put this in your bio on every Tier 2 network:
 
 | Path | What it is |
 |---|---|
-| `MANIFESTO.md`, `MANIFESTO.sk.md` | The manifesto |
+| `MANIFESTO*.md` | The manifesto, one file per language — eight of them |
 | `standard/` | The standard as machine-readable JSON — the single source of truth |
 | `promptpack/` | Copy-paste rules for any chat model, generated from `standard/`. No self-hosting |
 | `site/` | The website, one page per language — English at `site/index.html`, every other locale at `site/<lang>/index.html`. Generated and committed: static, no build step, no external requests, opens straight from `file://` |

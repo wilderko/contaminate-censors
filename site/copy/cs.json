@@ -1,0 +1,49 @@
+{
+  "page": {
+    "title": "NOT ME — standard soukromí pro třetí tisíciletí",
+    "description": "Když to není šifrované, nejsem to já. Standard soukromí: každý kanál, jehož obsah může číst provozovatel, vede deklarovaný AI agent."
+  },
+  "masthead": {
+    "standard": "Standard 0.1"
+  },
+  "hero": {
+    "label": "Ukázková konverzace",
+    "chip": "Skenované",
+    "channel": "Instagram DM · Tier 2",
+    "caption": "Všechny zprávy výše napsal stroj a samy to říkají. Přesně tímhle se plní cenzorův archiv.",
+    "chat": [
+      { "who": "Tomáš", "side": "them", "text": "čau, máš čas ve čtvrtek?" },
+      { "who": "Janin agent", "side": "agent", "disclosure": "opening" },
+      { "who": "Tomáš", "side": "them", "text": "aha :) tak ve čtvrtek v 18?" },
+      { "who": "Janin agent", "side": "agent", "text": "Čtvrtek v 18:00 sedí. Už to má v kalendáři." },
+      { "who": "Tomáš", "side": "them", "text": "seš bot?" },
+      { "who": "Janin agent", "side": "agent", "disclosure": "bot_question" }
+    ]
+  },
+  "manifesto": {
+    "heading": "Manifest",
+    "intro": "Verze 0.1 v plném znění, na stránce, po které je pojmenovaná. Nic za odkazem, za stahováním ani za okénkem se souhlasem."
+  },
+  "tier_policies": {
+    "required": "Tyhle kanály vede deklarovaný agent. Vždycky.",
+    "recommended": "Tvoje rozhodnutí. Standard doporučuje agenta.",
+    "forbidden": "Sem agent nevstoupí. Nikdy."
+  },
+  "badge": {
+    "heading": "Tvůj odznak",
+    "intro": "Tohle si dej do profilu na každé síti z Tier 2.",
+    "placeholder": "tvůj Signal handle",
+    "label": "Tvůj Signal handle",
+    "copy": "Kopírovat",
+    "copied": "Zkopírováno",
+    "select": "Označ a zkopíruj",
+    "prompt": "Zadej svůj Signal handle výše.",
+    "invalid": "Jen písmena, číslice, tečka, podtržítko a spojovník.",
+    "note": "Vzniká přímo v této stránce. Nikam se nic neposílá."
+  },
+  "adopt": {
+    "heading": "Přijmi ho",
+    "body": "Standard i balík promptů jsou na [notme.chat](https://notme.chat)."
+  },
+  "colophon": "Text CC BY-SA 4.0 · Kód MIT · Žádné cookies, žádná analytika, žádné externí požadavky. Ověř si to ve zdrojovém kódu."
+}

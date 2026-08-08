@@ -110,10 +110,13 @@ def filled(key, code):
     return text
 
 
-def test_the_site_publishes_at_least_the_locales_this_step_produced():
+def test_the_site_publishes_every_locale_the_standard_declares():
     """A guard on the guard: if the register ever came back empty or short,
-    every loop below would pass by iterating nothing."""
-    assert set(LOCALES) >= {"en", "sk", "de", "fr"}
+    every loop below would pass by iterating nothing. The standard speaks eight
+    languages and the site now publishes all eight, so anything less is a page
+    that was dropped rather than a language that was never added."""
+    assert set(LOCALES) == set(DISCLOSURE["locales"])
+    assert len(LOCALES) >= 8
 
 
 def test_every_locale_has_a_page_and_a_strings_file():
@@ -415,10 +418,23 @@ def test_a_locale_with_an_empty_string_fails_loudly():
 
 
 def test_a_locale_whose_manifesto_is_missing_must_declare_the_notice():
-    """de and fr are in exactly this state, which is why the rule exists."""
-    page_copy = copy("de")
-    del page_copy["manifesto"]["untranslated"]
-    raises("de", page_copy, "there is no MANIFESTO.de.md")
+    """Every published locale now has its own manifesto, so the rule is checked
+    against the state the next locale arrives in rather than against one of
+    ours: no MANIFESTO.<code>.md on disk, and no notice saying so."""
+    assert not (ROOT / build_site.manifesto_name("xx")).exists()
+    problems = build_site.manifesto_problems("xx", {"manifesto": {}})
+    assert problems, "a locale with no manifesto and no notice was accepted"
+    assert "there is no MANIFESTO.xx.md" in problems[0]
+    assert not build_site.manifesto_problems("xx", {"manifesto": {"untranslated": "x"}})
+
+
+def test_every_published_locale_has_its_own_manifesto():
+    """The fallback is for a locale in transit. A locale the site publishes with
+    the English manifesto under it is a locale that is not finished, and it is
+    worth failing rather than shipping quietly."""
+    for code in LOCALES:
+        _, translated = build_site.manifesto_source(code)
+        assert translated, f"{code} still falls back to the English manifesto"
 
 
 def test_a_locale_whose_manifesto_arrives_must_drop_the_notice():

@@ -65,7 +65,7 @@ function loadPage(locale) {
 }
 
 test("the site publishes the locales this test expects to find", () => {
-  assert.ok(LOCALES.length >= 4, `only found ${LOCALES}`);
+  assert.ok(LOCALES.length >= 8, `only found ${LOCALES}`);
 });
 
 for (const locale of LOCALES) {
