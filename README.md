@@ -2,7 +2,7 @@
 
 > **If it's not encrypted, it's not me.**
 
-A privacy standard for the third millennium, and the tools to adopt it.
+A privacy standard for the AI age, and the tools to adopt it.
 
 **Site: [contaminatecensors.org](https://contaminatecensors.org) · Standard and prompt pack: [notme.chat](https://notme.chat)**
 
