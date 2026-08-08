@@ -64,7 +64,7 @@ You stay legally responsible for what your agent publishes. That is why the stan
 
 ## 6. Where this comes from
 
-This is applied obfuscation, in the sense Finn Brunton and Helen Nissenbaum gave the word in *Obfuscation: A User's Guide for Privacy and Protest* (MIT Press). The lineage runs through [TrackMeNot](https://www.trackmenot.io/) and AdNauseam.
+This is applied obfuscation, in the sense Finn Brunton and Helen Nissenbaum gave the word in *Obfuscation: A User's Guide for Privacy and Protest* (MIT Press). The lineage runs through [TrackMeNot](https://www.trackmenot.io/) and [AdNauseam](https://adnauseam.io/).
 
 Their own conclusion is the honest one, and we adopt it: obfuscation does not defeat surveillance. It imposes cost, creates friction, and buys time for the people doing the harder political work.
 

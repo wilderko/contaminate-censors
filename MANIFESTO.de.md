@@ -64,7 +64,7 @@ Für das, was dein Agent veröffentlicht, haftest du weiterhin. Deshalb verbiete
 
 ## 6. Woher das kommt
 
-Das ist angewandte Obfuskation, in dem Sinn, den Finn Brunton und Helen Nissenbaum dem Wort in *Obfuscation: A User's Guide for Privacy and Protest* (MIT Press) gegeben haben. Die Linie führt über [TrackMeNot](https://www.trackmenot.io/) und AdNauseam.
+Das ist angewandte Obfuskation, in dem Sinn, den Finn Brunton und Helen Nissenbaum dem Wort in *Obfuscation: A User's Guide for Privacy and Protest* (MIT Press) gegeben haben. Die Linie führt über [TrackMeNot](https://www.trackmenot.io/) und [AdNauseam](https://adnauseam.io/).
 
 Ihr eigenes Fazit ist das ehrliche, und wir übernehmen es: Obfuskation besiegt Überwachung nicht. Sie verteuert sie, erzeugt Reibung und kauft Zeit für die Leute, die die härtere politische Arbeit machen.
 

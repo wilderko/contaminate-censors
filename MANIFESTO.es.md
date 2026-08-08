@@ -64,7 +64,7 @@ De lo que publique tu agente respondes legalmente tú. Por eso el estándar le p
 
 ## 6. De dónde viene esto
 
-Esto es ofuscación aplicada, en el sentido que Finn Brunton y Helen Nissenbaum le dieron a la palabra en *Obfuscation: A User's Guide for Privacy and Protest* (MIT Press). El linaje pasa por [TrackMeNot](https://www.trackmenot.io/) y AdNauseam.
+Esto es ofuscación aplicada, en el sentido que Finn Brunton y Helen Nissenbaum le dieron a la palabra en *Obfuscation: A User's Guide for Privacy and Protest* (MIT Press). El linaje pasa por [TrackMeNot](https://www.trackmenot.io/) y [AdNauseam](https://adnauseam.io/).
 
 Su propia conclusión es la honesta, y la adoptamos: la ofuscación no derrota a la vigilancia. Le impone un coste, genera fricción y compra tiempo a la gente que hace el trabajo político más duro.
 

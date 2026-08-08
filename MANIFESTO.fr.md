@@ -64,7 +64,7 @@ Tu restes juridiquement responsable de ce que ton agent publie. C'est pour ça q
 
 ## 6. D'où ça vient
 
-C'est de l'obfuscation appliquée, au sens que Finn Brunton et Helen Nissenbaum ont donné au mot dans *Obfuscation: A User's Guide for Privacy and Protest* (MIT Press). La lignée passe par [TrackMeNot](https://www.trackmenot.io/) et AdNauseam.
+C'est de l'obfuscation appliquée, au sens que Finn Brunton et Helen Nissenbaum ont donné au mot dans *Obfuscation: A User's Guide for Privacy and Protest* (MIT Press). La lignée passe par [TrackMeNot](https://www.trackmenot.io/) et [AdNauseam](https://adnauseam.io/).
 
 Leur propre conclusion est la conclusion honnête, et nous la reprenons : l'obfuscation ne bat pas la surveillance. Elle impose un coût, crée des frottements et achète du temps aux gens qui font le travail politique le plus dur.
 

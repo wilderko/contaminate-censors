@@ -64,7 +64,7 @@ Za to, co tvůj agent zveřejní, neseš právní odpovědnost ty. Proto standar
 
 ## 6. Odkud to je
 
-Tohle je aplikovaná obfuskace v tom významu, jaký tomu slovu dali Finn Brunton a Helen Nissenbaumová v knize *Obfuscation: A User's Guide for Privacy and Protest* (MIT Press). Rodokmen vede přes [TrackMeNot](https://www.trackmenot.io/) a AdNauseam.
+Tohle je aplikovaná obfuskace v tom významu, jaký tomu slovu dali Finn Brunton a Helen Nissenbaumová v knize *Obfuscation: A User's Guide for Privacy and Protest* (MIT Press). Rodokmen vede přes [TrackMeNot](https://www.trackmenot.io/) a [AdNauseam](https://adnauseam.io/).
 
 Jejich vlastní závěr je ten poctivý a přebíráme ho: obfuskace sledování neporazí. Zdražuje ho, vytváří tření a kupuje čas lidem, kteří dělají tu těžší politickou práci.
 

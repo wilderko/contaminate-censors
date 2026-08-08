@@ -64,7 +64,7 @@ Za to, co opublikuje twój agent, odpowiadasz prawnie ty. Dlatego standard zakaz
 
 ## 6. Skąd to się wzięło
 
-To jest obfuskacja stosowana, w tym sensie, jaki nadali temu słowu Finn Brunton i Helen Nissenbaum w książce *Obfuscation: A User's Guide for Privacy and Protest* (MIT Press). Rodowód prowadzi przez [TrackMeNot](https://www.trackmenot.io/) i AdNauseam.
+To jest obfuskacja stosowana, w tym sensie, jaki nadali temu słowu Finn Brunton i Helen Nissenbaum w książce *Obfuscation: A User's Guide for Privacy and Protest* (MIT Press). Rodowód prowadzi przez [TrackMeNot](https://www.trackmenot.io/) i [AdNauseam](https://adnauseam.io/).
 
 Ich własny wniosek jest tym uczciwym i bierzemy go za swój: obfuskacja nie pokona inwigilacji. Podnosi jej koszt, tworzy tarcie i kupuje czas ludziom, którzy robią trudniejszą robotę polityczną.
 

@@ -11,7 +11,6 @@ row, and the row is the list of things a translation is not allowed to lose: the
 seven headings in order, the two canonical claims verbatim, the vote that was
 lost, the date Meta began removing Instagram DM encryption, and — the passage
 that has already been overstated once — the encryption carve-out as a Parliament
-negotiating position rather than as law.
 """
 import json
 import pathlib

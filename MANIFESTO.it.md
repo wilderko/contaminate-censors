@@ -64,7 +64,7 @@ Di quello che il tuo agente pubblica rispondi legalmente tu. Per questo lo stand
 
 ## 6. Da dove viene
 
-Questa è offuscazione applicata, nel senso che Finn Brunton e Helen Nissenbaum hanno dato alla parola in *Obfuscation: A User's Guide for Privacy and Protest* (MIT Press). La discendenza passa per [TrackMeNot](https://www.trackmenot.io/) e AdNauseam.
+Questa è offuscazione applicata, nel senso che Finn Brunton e Helen Nissenbaum hanno dato alla parola in *Obfuscation: A User's Guide for Privacy and Protest* (MIT Press). La discendenza passa per [TrackMeNot](https://www.trackmenot.io/) e [AdNauseam](https://adnauseam.io/).
 
 La loro stessa conclusione è quella onesta, e la facciamo nostra: l'offuscazione non sconfigge la sorveglianza. Le impone un costo, crea attrito e compra tempo alle persone che fanno il lavoro politico più duro.
 
