@@ -24,6 +24,7 @@ CLAIMS = json.loads((ROOT / "standard" / "claims.json").read_text(encoding="utf-
 DISCLOSURE = json.loads(
     (ROOT / "standard" / "disclosure.json").read_text(encoding="utf-8")
 )
+TIERS = json.loads((ROOT / "standard" / "tiers.json").read_text(encoding="utf-8"))["tiers"]
 
 LOCALES = tuple(DISCLOSURE["locales"])
 
@@ -159,6 +160,10 @@ def body(code):
     return manifesto_path(code).read_text(encoding="utf-8")
 
 
+def channels_of(tier_id):
+    return next(tier["channels"] for tier in TIERS if tier["id"] == tier_id)
+
+
 def test_the_tables_name_every_locale_the_standard_declares():
     """The guard on every parametrised test below: a locale added to the standard
     with no row here would otherwise be checked by nothing at all."""
@@ -226,11 +231,33 @@ def test_every_manifesto_cites_the_same_sources(code):
 def test_no_manifesto_calls_telegram_end_to_end_encrypted(code):
     """Telegram's default cloud chats are not end-to-end encrypted — only Secret
     Chats are, and those are opt-in, per-conversation and mobile-only. Listing it
-    beside WhatsApp and Signal in a carve-out defined by end-to-end encryption is
-    the most recognisable privacy-literacy error there is, and by this standard's
-    own Tier 2 definition Telegram's cloud chats are readable: section 4 would
-    contradict section 3 two screens apart."""
-    assert "Telegram" not in body(code)
+    beside WhatsApp and Signal in anything defined by end-to-end encryption is
+    the most recognisable privacy-literacy error there is.
+
+    This used to be enforced by banning the word: the manifesto named Telegram
+    nowhere, so nowhere could get it wrong. The standard now sorts it, into Tier
+    2, where the operator reads the plaintext — which is what the docstring
+    always claimed was true of it. So the rule becomes the one the ban stood in
+    for, and it is checked in three places rather than one: Telegram is a Tier 2
+    channel and no other tier's, it is named with the qualifier that carries the
+    distinction, and no manifesto may name it bare.
+    """
+    listed = [c for c in channels_of(2) if c.startswith("Telegram")]
+    assert listed == ["Telegram (cloud chats)"], (
+        "Telegram belongs in Tier 2, named so that the reader is told which "
+        f"chats are meant rather than being left to know: {listed}"
+    )
+    for tier_id in (1, 0):
+        assert not [c for c in channels_of(tier_id) if c.startswith("Telegram")], (
+            f"Telegram is in tier {tier_id}, which this standard defines by "
+            "end-to-end encryption its default chats do not have"
+        )
+    text = body(code)
+    for found in re.finditer("Telegram", text):
+        assert text.startswith(listed[0], found.start()), (
+            f"{code} names Telegram without the qualifier, at "
+            f"{text[found.start():found.start() + 40]!r}"
+        )
 
 
 @pytest.mark.parametrize("code", LOCALES)

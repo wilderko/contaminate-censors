@@ -32,11 +32,11 @@ Renderemo la perquisizione inutile.
 
 Ogni canale ricade in uno dei tre Tier, e il Tier decide chi parla.
 
-Il Tier 2 è tutto quello che il gestore può leggere. I tuoi messaggi stanno in chiaro nel suo database e vanno allo Stato su richiesta. Sono Instagram DM, Snapchat, X DM, LinkedIn, Discord. Questi canali li tiene un agente IA dichiarato. Sempre.
+Il Tier 2 è tutto quello che il gestore può leggere. I tuoi messaggi stanno in chiaro nel suo database e vanno allo Stato su richiesta. Sono Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. Questi canali li tiene un agente IA dichiarato. Sempre.
 
-Il Tier 1 è quello che ti hanno promesso. Le chat personali sono crittografate, ma attraverso un client proprietario il cui padrone raccoglie metadati, decide che cosa la crittografia copra (spesso non i gruppi né la cronologia vecchia) e può accendere la scansione il giorno in cui glielo ordinano. Sono WhatsApp, iMessage, Facebook Messenger. Decidi tu, e noi consigliamo un agente.
+Il Tier 1 è quello che ti hanno promesso. Le chat personali sono crittografate, ma attraverso un client proprietario il cui padrone raccoglie metadati, decide che cosa la crittografia copra (spesso non i gruppi né la cronologia vecchia) e può accendere la scansione il giorno in cui glielo ordinano. Sono WhatsApp, Google Messages (RCS), iMessage, Facebook Messenger, Viber, LINE, Wickr. Decidi tu, e noi consigliamo un agente.
 
-Il Tier 0 è sacro: crittografia end-to-end aperta e verificabile, con metadati minimi. Sono Signal, SimpleX, Threema. Qui non entra mai un agente. È qui che si incontrano le persone.
+Il Tier 0 è sacro: crittografato end-to-end attraverso un client aperto e verificabile, con metadati minimi. Sono Signal, SimpleX, Threema. Qui non entra mai un agente. È qui che si incontrano le persone.
 
 L'agente si presenta nel primo messaggio, spiega perché, e dice dove trovare la persona vera. Non finge mai di essere una persona. Se gli chiedi apertamente se è un bot, risponde di sì. Ogni volta.
 

@@ -32,11 +32,11 @@ We are going to make the search worthless.
 
 Every channel falls into one of three tiers, and the tier decides who does the talking.
 
-Tier 2 is everything the operator can read. Your messages sit in its database in plaintext and go to the state on request. That is Instagram DM, Snapchat, X DM, LinkedIn, Discord. A declared AI agent handles these. Always.
+Tier 2 is everything the operator can read. Your messages sit in its database in plaintext and go to the state on request. That is Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. A declared AI agent handles these. Always.
 
-Tier 1 is what you have been promised. Personal chats are encrypted, but through a proprietary client whose owner harvests metadata, decides what the encryption covers (group chats and old history often not) and can switch on scanning the day it is told to. That is WhatsApp, iMessage, Facebook Messenger. Your call, and we recommend an agent.
+Tier 1 is what you have been promised. Personal chats are encrypted, but through a proprietary client whose owner harvests metadata, decides what the encryption covers (group chats and old history often not) and can switch on scanning the day it is told to. That is WhatsApp, Google Messages (RCS), iMessage, Facebook Messenger, Viber, LINE, Wickr. Your call, and we recommend an agent.
 
-Tier 0 is sacred: open, auditable end-to-end encryption with minimal metadata. That is Signal, SimpleX, Threema. No agent ever goes here. This is where humans meet.
+Tier 0 is sacred: end-to-end encrypted through an open, auditable client, with minimal metadata. That is Signal, SimpleX, Threema. No agent ever goes here. This is where humans meet.
 
 The agent introduces itself in its first message, explains why, and says where to find the actual human. It never pretends to be a person. Asked directly whether it is a bot, it says yes, every time.
 

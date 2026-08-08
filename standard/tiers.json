@@ -38,10 +38,15 @@
       "agent_policy": "required",
       "channels": [
         "Instagram DM",
+        "TikTok DM",
+        "Telegram (cloud chats)",
         "Snapchat",
         "X DM",
         "LinkedIn",
-        "Discord"
+        "Reddit DM",
+        "Discord",
+        "Bluesky DM",
+        "Mastodon DM"
       ]
     },
     {
@@ -68,7 +73,15 @@
         "cs": "End-to-end šifrované v osobních konverzacích, ale přes proprietárního klienta provozovatele, který sbírá metadata, rozhoduje o tom, co šifrování pokrývá — skupiny a stará historie často ne — a může kdykoli nasadit skenování přímo v zařízení."
       },
       "agent_policy": "recommended",
-      "channels": ["WhatsApp", "iMessage", "Facebook Messenger"]
+      "channels": [
+        "WhatsApp",
+        "Google Messages (RCS)",
+        "iMessage",
+        "Facebook Messenger",
+        "Viber",
+        "LINE",
+        "Wickr"
+      ]
     },
     {
       "id": 0,
@@ -84,14 +97,14 @@
         "cs": "Posvátné"
       },
       "definition": {
-        "en": "Open, auditable end-to-end encryption with minimal metadata. This is where humans meet.",
-        "sk": "Otvorené, auditovateľné end-to-end šifrovanie s minimom metadát. Tu sa stretávajú ľudia.",
-        "de": "Offene, überprüfbare Ende-zu-Ende-Verschlüsselung mit minimalen Metadaten. Hier treffen sich Menschen.",
-        "fr": "Chiffrement de bout en bout ouvert et auditable, avec un minimum de métadonnées. C'est ici que les humains se rencontrent.",
-        "es": "Cifrado de extremo a extremo abierto y auditable, con metadatos mínimos. Aquí es donde se encuentran las personas.",
-        "it": "Crittografia end-to-end aperta e verificabile, con metadati minimi. È qui che si incontrano le persone.",
-        "pl": "Otwarte, audytowalne szyfrowanie end-to-end z minimum metadanych. Tu spotykają się ludzie.",
-        "cs": "Otevřené, auditovatelné end-to-end šifrování s minimem metadat. Tady se potkávají lidé."
+        "en": "End-to-end encrypted through an open, auditable client, with minimal metadata. This is where humans meet.",
+        "sk": "End-to-end šifrované cez otvoreného, auditovateľného klienta, s minimom metadát. Tu sa stretávajú ľudia.",
+        "de": "Ende-zu-Ende-verschlüsselt über einen offenen, überprüfbaren Client, mit minimalen Metadaten. Hier treffen sich Menschen.",
+        "fr": "Chiffré de bout en bout via un client ouvert et auditable, avec un minimum de métadonnées. C'est ici que les humains se rencontrent.",
+        "es": "Cifrado de extremo a extremo a través de un cliente abierto y auditable, con metadatos mínimos. Aquí es donde se encuentran las personas.",
+        "it": "Crittografato end-to-end attraverso un client aperto e verificabile, con metadati minimi. È qui che si incontrano le persone.",
+        "pl": "Szyfrowane end-to-end przez otwarty, audytowalny klient, z minimum metadanych. Tu spotykają się ludzie.",
+        "cs": "End-to-end šifrované přes otevřeného, auditovatelného klienta, s minimem metadat. Tady se potkávají lidé."
       },
       "agent_policy": "forbidden",
       "channels": ["Signal", "SimpleX", "Threema"]

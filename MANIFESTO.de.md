@@ -32,11 +32,11 @@ Wir werden die Durchsuchung wertlos machen.
 
 Jeder Kanal fällt in einen von drei Tiers, und der Tier entscheidet, wer redet.
 
-Tier 2 ist alles, was der Betreiber lesen kann. Deine Nachrichten liegen im Klartext in seiner Datenbank und gehen auf Anfrage an den Staat. Das sind Instagram DM, Snapchat, X DM, LinkedIn, Discord. Diese Kanäle führt ein deklarierter KI-Agent. Immer.
+Tier 2 ist alles, was der Betreiber lesen kann. Deine Nachrichten liegen im Klartext in seiner Datenbank und gehen auf Anfrage an den Staat. Das sind Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. Diese Kanäle führt ein deklarierter KI-Agent. Immer.
 
-Tier 1 ist das, was man dir versprochen hat. Persönliche Chats sind verschlüsselt, aber über einen proprietären Client, dessen Eigentümer Metadaten sammelt, entscheidet, was die Verschlüsselung abdeckt (Gruppenchats und alte Verläufe oft nicht), und das Scannen an dem Tag einschalten kann, an dem man es ihm aufträgt. Das sind WhatsApp, iMessage, Facebook Messenger. Deine Entscheidung, und wir empfehlen einen Agenten.
+Tier 1 ist das, was man dir versprochen hat. Persönliche Chats sind verschlüsselt, aber über einen proprietären Client, dessen Eigentümer Metadaten sammelt, entscheidet, was die Verschlüsselung abdeckt (Gruppenchats und alte Verläufe oft nicht), und das Scannen an dem Tag einschalten kann, an dem man es ihm aufträgt. Das sind WhatsApp, Google Messages (RCS), iMessage, Facebook Messenger, Viber, LINE, Wickr. Deine Entscheidung, und wir empfehlen einen Agenten.
 
-Tier 0 ist heilig: offene, überprüfbare Ende-zu-Ende-Verschlüsselung mit minimalen Metadaten. Das sind Signal, SimpleX, Threema. Hier geht nie ein Agent hin. Hier treffen sich Menschen.
+Tier 0 ist heilig: Ende-zu-Ende-verschlüsselt über einen offenen, überprüfbaren Client, mit minimalen Metadaten. Das sind Signal, SimpleX, Threema. Hier geht nie ein Agent hin. Hier treffen sich Menschen.
 
 Der Agent stellt sich in seiner ersten Nachricht vor, erklärt warum, und sagt, wo der echte Mensch zu finden ist. Er gibt sich nie als Person aus. Direkt gefragt, ob er ein Bot ist, sagt er ja. Jedes Mal.
 

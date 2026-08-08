@@ -32,11 +32,11 @@ Uděláme to prohledávání bezcenným.
 
 Každý kanál spadá do jedné ze tří úrovní a ta rozhoduje o tom, kdo v něm mluví.
 
-Tier 2 je všechno, co si provozovatel může přečíst. Tvoje zprávy leží v jeho databázi v čitelné podobě a na požádání je předá státu. Jsou to Instagram DM, Snapchat, X DM, LinkedIn, Discord. Tyhle kanály vede deklarovaný AI agent. Vždycky.
+Tier 2 je všechno, co si provozovatel může přečíst. Tvoje zprávy leží v jeho databázi v čitelné podobě a na požádání je předá státu. Jsou to Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. Tyhle kanály vede deklarovaný AI agent. Vždycky.
 
-Tier 1 je to, co ti slíbili. Osobní konverzace jsou šifrované, ale přes proprietárního klienta, jehož majitel sbírá metadata, rozhoduje o tom, co šifrování pokrývá (skupiny a stará historie často ne), a může skenování zapnout ve chvíli, kdy mu to nařídí. Jsou to WhatsApp, iMessage, Facebook Messenger. Tvoje rozhodnutí, a doporučujeme agenta.
+Tier 1 je to, co ti slíbili. Osobní konverzace jsou šifrované, ale přes proprietárního klienta, jehož majitel sbírá metadata, rozhoduje o tom, co šifrování pokrývá (skupiny a stará historie často ne), a může skenování zapnout ve chvíli, kdy mu to nařídí. Jsou to WhatsApp, Google Messages (RCS), iMessage, Facebook Messenger, Viber, LINE, Wickr. Tvoje rozhodnutí, a doporučujeme agenta.
 
-Tier 0 je posvátný: otevřené, auditovatelné end-to-end šifrování s minimem metadat. Jsou to Signal, SimpleX, Threema. Sem agent nevstoupí nikdy. Tady se potkávají lidé.
+Tier 0 je posvátný: end-to-end šifrované přes otevřeného, auditovatelného klienta, s minimem metadat. Jsou to Signal, SimpleX, Threema. Sem agent nevstoupí nikdy. Tady se potkávají lidé.
 
 Agent se v první zprávě představí, vysvětlí proč a řekne, kde najdeš skutečného člověka. Nikdy se nevydává za člověka. Na přímou otázku, jestli je bot, odpovídá ano. Pokaždé.
 

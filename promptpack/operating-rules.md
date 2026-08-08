@@ -13,7 +13,7 @@ Sort a channel you do not see here by the definition, not by the list.
 
 The operator can read the content of your messages in plaintext, and hands it to the state on request.
 
-Example channels: Instagram DM, Snapchat, X DM, LinkedIn, Discord
+Example channels: Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM
 
 **A declared agent handles this. Always.**
 
@@ -21,13 +21,13 @@ Example channels: Instagram DM, Snapchat, X DM, LinkedIn, Discord
 
 End-to-end encrypted in personal chats, but through a proprietary client controlled by an operator that harvests metadata, decides what the encryption covers — group chats and old history often not — and can deploy client-side scanning whenever it is told to.
 
-Example channels: WhatsApp, iMessage, Facebook Messenger
+Example channels: WhatsApp, Google Messages (RCS), iMessage, Facebook Messenger, Viber, LINE, Wickr
 
 **Your call. The standard recommends an agent.**
 
 ### Tier 0 — Sacred
 
-Open, auditable end-to-end encryption with minimal metadata. This is where humans meet.
+End-to-end encrypted through an open, auditable client, with minimal metadata. This is where humans meet.
 
 Example channels: Signal, SimpleX, Threema
 

@@ -32,11 +32,11 @@ Sprawimy, że to przeszukiwanie będzie bezwartościowe.
 
 Każdy kanał wpada do jednego z trzech Tierów, a Tier decyduje, kto mówi.
 
-Tier 2 to wszystko, co operator może przeczytać. Twoje wiadomości leżą w jego bazie otwartym tekstem i na żądanie idą do państwa. To Instagram DM, Snapchat, X DM, LinkedIn, Discord. Te kanały prowadzi zadeklarowany agent AI. Zawsze.
+Tier 2 to wszystko, co operator może przeczytać. Twoje wiadomości leżą w jego bazie otwartym tekstem i na żądanie idą do państwa. To Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. Te kanały prowadzi zadeklarowany agent AI. Zawsze.
 
-Tier 1 to to, co ci obiecano. Rozmowy prywatne są szyfrowane, ale przez zamknięty klient, którego właściciel zbiera metadane, decyduje, co szyfrowanie obejmuje (grupy i stara historia często nie), i może włączyć skanowanie w dniu, w którym mu każą. To WhatsApp, iMessage, Facebook Messenger. Twoja decyzja, a my radzimy agenta.
+Tier 1 to to, co ci obiecano. Rozmowy prywatne są szyfrowane, ale przez zamknięty klient, którego właściciel zbiera metadane, decyduje, co szyfrowanie obejmuje (grupy i stara historia często nie), i może włączyć skanowanie w dniu, w którym mu każą. To WhatsApp, Google Messages (RCS), iMessage, Facebook Messenger, Viber, LINE, Wickr. Twoja decyzja, a my radzimy agenta.
 
-Tier 0 jest święty: otwarte, audytowalne szyfrowanie end-to-end z minimum metadanych. To Signal, SimpleX, Threema. Tu agent nie wchodzi nigdy. Tu spotykają się ludzie.
+Tier 0 jest święty: szyfrowane end-to-end przez otwarty, audytowalny klient, z minimum metadanych. To Signal, SimpleX, Threema. Tu agent nie wchodzi nigdy. Tu spotykają się ludzie.
 
 Agent przedstawia się w pierwszej wiadomości, tłumaczy dlaczego i mówi, gdzie znaleźć prawdziwego człowieka. Nigdy nie udaje człowieka. Zapytany wprost, czy jest botem, odpowiada, że tak. Za każdym razem.
 

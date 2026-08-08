@@ -32,11 +32,11 @@ Vamos a dejar el registro sin valor.
 
 Cada canal cae en uno de los tres Tiers, y el Tier decide quién habla.
 
-El Tier 2 es todo lo que el operador puede leer. Tus mensajes están en su base de datos en texto claro y van al Estado en cuanto lo pide. Son Instagram DM, Snapchat, X DM, LinkedIn, Discord. Estos canales los lleva un agente de IA declarado. Siempre.
+El Tier 2 es todo lo que el operador puede leer. Tus mensajes están en su base de datos en texto claro y van al Estado en cuanto lo pide. Son Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. Estos canales los lleva un agente de IA declarado. Siempre.
 
-El Tier 1 es lo que te prometieron. Los chats personales van cifrados, pero a través de un cliente propietario cuyo dueño recoge metadatos, decide qué cubre el cifrado (los grupos y el historial antiguo a menudo no) y puede encender el escaneo el día en que se lo ordenen. Son WhatsApp, iMessage, Facebook Messenger. Tú decides, y recomendamos un agente.
+El Tier 1 es lo que te prometieron. Los chats personales van cifrados, pero a través de un cliente propietario cuyo dueño recoge metadatos, decide qué cubre el cifrado (los grupos y el historial antiguo a menudo no) y puede encender el escaneo el día en que se lo ordenen. Son WhatsApp, Google Messages (RCS), iMessage, Facebook Messenger, Viber, LINE, Wickr. Tú decides, y recomendamos un agente.
 
-El Tier 0 es sagrado: cifrado de extremo a extremo abierto y auditable, con metadatos mínimos. Son Signal, SimpleX, Threema. Aquí no entra nunca un agente. Aquí es donde se encuentran las personas.
+El Tier 0 es sagrado: cifrado de extremo a extremo a través de un cliente abierto y auditable, con metadatos mínimos. Son Signal, SimpleX, Threema. Aquí no entra nunca un agente. Aquí es donde se encuentran las personas.
 
 El agente se presenta en su primer mensaje, explica por qué, y dice dónde está la persona de verdad. Nunca se hace pasar por una persona. Si le preguntan directamente si es un bot, dice que sí. Todas las veces.
 

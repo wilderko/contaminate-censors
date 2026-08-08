@@ -47,8 +47,8 @@ Then put this in your bio on every Tier 2 network:
 
 | Tier | | Examples | Rule |
 |---|---|---|---|
-| **2** | Read | Instagram DM, Snapchat, X DM, LinkedIn, Discord | Declared agent. Always |
-| **1** | Promised | WhatsApp, iMessage, Facebook Messenger | Your call. Agent recommended |
+| **2** | Read | Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM | Declared agent. Always |
+| **1** | Promised | WhatsApp, Google Messages (RCS), iMessage, Facebook Messenger, Viber, LINE, Wickr | Your call. Agent recommended |
 | **0** | Sacred | Signal, SimpleX, Threema | No agent, ever |
 
 The examples are examples. Sort a channel by the tier definition in
@@ -56,7 +56,13 @@ The examples are examples. Sort a channel by the tier definition in
 Facebook Messenger is Tier 1 because its personal chats are end-to-end encrypted
 by default — a rollout that began in December 2023 and took months to finish.
 Instagram DM is Tier 2 because its encryption was only ever opt-in and Meta
-began removing it on 8 May 2026.
+began removing it on 8 May 2026. Telegram is listed as *cloud chats* because
+that is what Telegram is by default: end-to-end encryption there is an opt-in,
+per-conversation, mobile-only Secret Chat, and everything else sits on Telegram's
+servers in a form Telegram can read. Tier 0 asks for an open, auditable
+**client**, not an open server — under end-to-end encryption a closed server
+never sees the content, which is why Threema, whose apps are open source and
+whose server is not, belongs there.
 
 Accounts your employer owns and administers — work Slack, work email — are
 outside the scope of this standard. It assumes you are the one who decides what

@@ -32,11 +32,11 @@ Nous allons rendre la fouille sans valeur.
 
 Chaque canal tombe dans l'un des trois Tiers, et le Tier décide qui parle.
 
-Le Tier 2, c'est tout ce que l'opérateur peut lire. Tes messages sont en clair dans sa base de données et partent à l'État sur demande. Ce sont Instagram DM, Snapchat, X DM, LinkedIn, Discord. Ces canaux-là, c'est un agent IA déclaré qui les tient. Toujours.
+Le Tier 2, c'est tout ce que l'opérateur peut lire. Tes messages sont en clair dans sa base de données et partent à l'État sur demande. Ce sont Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. Ces canaux-là, c'est un agent IA déclaré qui les tient. Toujours.
 
-Le Tier 1, c'est ce qu'on t'a promis. Les conversations personnelles sont chiffrées, mais à travers un client propriétaire dont le propriétaire collecte les métadonnées, décide de ce que le chiffrement couvre (souvent ni les groupes ni l'ancien historique) et peut activer l'analyse le jour où on le lui ordonne. Ce sont WhatsApp, iMessage, Facebook Messenger. À toi de voir, et nous recommandons un agent.
+Le Tier 1, c'est ce qu'on t'a promis. Les conversations personnelles sont chiffrées, mais à travers un client propriétaire dont le propriétaire collecte les métadonnées, décide de ce que le chiffrement couvre (souvent ni les groupes ni l'ancien historique) et peut activer l'analyse le jour où on le lui ordonne. Ce sont WhatsApp, Google Messages (RCS), iMessage, Facebook Messenger, Viber, LINE, Wickr. À toi de voir, et nous recommandons un agent.
 
-Le Tier 0 est sacré : chiffrement de bout en bout ouvert et auditable, avec un minimum de métadonnées. Ce sont Signal, SimpleX, Threema. Aucun agent n'y met les pieds. C'est ici que les humains se rencontrent.
+Le Tier 0 est sacré : chiffré de bout en bout via un client ouvert et auditable, avec un minimum de métadonnées. Ce sont Signal, SimpleX, Threema. Aucun agent n'y met les pieds. C'est ici que les humains se rencontrent.
 
 L'agent se présente dans son premier message, explique pourquoi, et dit où trouver l'humain réel. Il ne se fait jamais passer pour une personne. Si on lui demande directement s'il est un bot, il répond oui. À chaque fois.
 
