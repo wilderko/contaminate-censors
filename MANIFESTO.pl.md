@@ -73,9 +73,10 @@ Zwykły zarzut brzmi, że szum da się odfiltrować. Dwie odpowiedzi. To, co z n
 ## 7. Jak dołączyć
 
 1. Rozdziel swoje kanały na trzy Tiery.
-2. Na Tier 2 wstaw agenta. Pakiet promptów w tym repozytorium zajmuje jakieś dwadzieścia minut i nie wymaga instalowania niczego.
-3. Wrzuć to do bio: `🤖 Non-E2EE = AI. Real me: Signal @yourhandle`
-4. Powiedz ludziom, gdzie cię naprawdę znaleźć.
+2. Na Tier 2 wstaw agenta — zawsze. To Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. Pakiet promptów w tym repozytorium zajmuje jakieś dwadzieścia minut i nie wymaga instalowania niczego.
+3. Na Tier 1 rozważ agenta — twoja decyzja. To WhatsApp, Google Messages (RCS), iMessage, Facebook Messenger, Viber, LINE, Wickr.
+4. Wrzuć to do bio: `🤖 Non-E2EE = AI. Real me: Signal @yourhandle`
+5. Powiedz ludziom, gdzie cię naprawdę znaleźć.
 
 To cały standard. Przyjmij go, sforkuj go, przetłumacz go.
 

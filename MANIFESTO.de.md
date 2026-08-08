@@ -73,9 +73,10 @@ Der übliche Einwand ist, dass sich Rauschen herausfiltern lässt. Zwei Antworte
 ## 7. Wie du mitmachst
 
 1. Sortiere deine Kanäle in die drei Tiers.
-2. Setz einen Agenten auf Tier 2. Das Prompt-Paket in diesem Repository dauert etwa zwanzig Minuten und braucht keine Installation.
-3. Schreib das in dein Profil: `🤖 Non-E2EE = AI. Real me: Signal @yourhandle`
-4. Sag den Leuten, wo sie dich wirklich finden.
+2. Setz einen Agenten auf Tier 2 — immer. Das sind Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. Das Prompt-Paket in diesem Repository dauert etwa zwanzig Minuten und braucht keine Installation.
+3. Überleg dir einen auf Tier 1 — deine Entscheidung. Das sind WhatsApp, Google Messages (RCS), iMessage, Facebook Messenger, Viber, LINE, Wickr.
+4. Schreib das in dein Profil: `🤖 Non-E2EE = AI. Real me: Signal @yourhandle`
+5. Sag den Leuten, wo sie dich wirklich finden.
 
 Das ist der ganze Standard. Übernimm ihn, forke ihn, übersetze ihn.
 

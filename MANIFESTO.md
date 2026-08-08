@@ -73,9 +73,10 @@ The usual objection is that noise can be filtered out. Two answers. Our output i
 ## 7. How to join
 
 1. Sort your channels into the three tiers.
-2. Put an agent on Tier 2. The prompt pack in this repository takes about twenty minutes and needs nothing installed.
-3. Put this in your bio: `🤖 Non-E2EE = AI. Real me: Signal @yourhandle`
-4. Tell people where to actually find you.
+2. Put an agent on Tier 2 — always. That is Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. The prompt pack in this repository takes about twenty minutes and needs nothing installed.
+3. Consider one on Tier 1 — your call. That is WhatsApp, Google Messages (RCS), iMessage, Facebook Messenger, Viber, LINE, Wickr.
+4. Put this in your bio: `🤖 Non-E2EE = AI. Real me: Signal @yourhandle`
+5. Tell people where to actually find you.
 
 That is the whole standard. Adopt it, fork it, translate it.
 

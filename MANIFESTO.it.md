@@ -73,9 +73,10 @@ L'obiezione di sempre è che il rumore si può filtrare. Due risposte. Quello ch
 ## 7. Come partecipare
 
 1. Smista i tuoi canali nei tre Tier.
-2. Metti un agente sul Tier 2. Il pacchetto di prompt in questo repository richiede una ventina di minuti e non ha bisogno di installare niente.
-3. Metti questo nella tua bio: `🤖 Non-E2EE = AI. Real me: Signal @yourhandle`
-4. Di' alla gente dove trovarti davvero.
+2. Metti un agente sul Tier 2 — sempre. Sono Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. Il pacchetto di prompt in questo repository richiede una ventina di minuti e non ha bisogno di installare niente.
+3. Valutane uno sul Tier 1 — decidi tu. Sono WhatsApp, Google Messages (RCS), iMessage, Facebook Messenger, Viber, LINE, Wickr.
+4. Metti questo nella tua bio: `🤖 Non-E2EE = AI. Real me: Signal @yourhandle`
+5. Di' alla gente dove trovarti davvero.
 
 Questo è tutto lo standard. Adottalo, forkalo, traducilo.
 

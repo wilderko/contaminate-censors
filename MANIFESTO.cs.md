@@ -73,9 +73,10 @@ Obvyklá námitka zní, že šum se dá odfiltrovat. Dvě odpovědi. Náš výst
 ## 7. Jak se přidat
 
 1. Roztřiď svoje kanály do tří úrovní.
-2. Na Tier 2 nasaď agenta. Balík promptů v tomhle repozitáři zabere asi dvacet minut a nemusíš nic instalovat.
-3. Do profilu si dej tohle: `🤖 Non-E2EE = AI. Real me: Signal @yourhandle`
-4. Řekni lidem, kde tě doopravdy najdou.
+2. Na Tier 2 nasaď agenta — vždycky. Jsou to Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. Balík promptů v tomhle repozitáři zabere asi dvacet minut a nemusíš nic instalovat.
+3. Na Tier 1 zvaž agenta — tvoje rozhodnutí. Jsou to WhatsApp, Google Messages (RCS), iMessage, Facebook Messenger, Viber, LINE, Wickr.
+4. Do profilu si dej tohle: `🤖 Non-E2EE = AI. Real me: Signal @yourhandle`
+5. Řekni lidem, kde tě doopravdy najdou.
 
 To je celý standard. Přijmi ho, forkni ho, přelož ho.
 

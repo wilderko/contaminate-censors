@@ -73,9 +73,10 @@ L'objection habituelle, c'est que le bruit peut se filtrer. Deux réponses. Ce q
 ## 7. Comment s'y mettre
 
 1. Trie tes canaux dans les trois Tiers.
-2. Mets un agent sur le Tier 2. Le pack de prompts de ce dépôt prend une vingtaine de minutes et ne demande rien à installer.
-3. Mets ça dans ta bio : `🤖 Non-E2EE = AI. Real me: Signal @yourhandle`
-4. Dis aux gens où te trouver pour de vrai.
+2. Mets un agent sur le Tier 2 — toujours. Ce sont Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. Le pack de prompts de ce dépôt prend une vingtaine de minutes et ne demande rien à installer.
+3. Envisages-en un sur le Tier 1 — à toi de voir. Ce sont WhatsApp, Google Messages (RCS), iMessage, Facebook Messenger, Viber, LINE, Wickr.
+4. Mets ça dans ta bio : `🤖 Non-E2EE = AI. Real me: Signal @yourhandle`
+5. Dis aux gens où te trouver pour de vrai.
 
 C'est tout le standard. Adopte-le, forke-le, traduis-le.
 

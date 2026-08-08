@@ -58,6 +58,29 @@ def test_every_manifesto_lists_each_tiers_channels_exactly():
             assert run in body, f"{path.name} tier {tier['id']} does not read {run!r}"
 
 
+def test_every_manifestos_final_section_names_the_channels_an_agent_goes_on():
+    """Section 7 is the last thing a reader sees before deciding, so its steps
+    say which apps each tier means instead of sending the reader back to section
+    3. The test above would pass on a section 7 that had gone stale, because it
+    only asks whether the run appears anywhere in the file — and section 3 always
+    carries it. This one asks the closing section itself.
+
+    Tier 0 is skipped by policy rather than by number: its step would be "do
+    nothing", so it names no channels. tools/build_site.py refuses to render a
+    page whose section 7 fails this, which is the same line held at build time.
+    """
+    for path in manifestos():
+        closing = read(path).split("\n## ")[-1]
+        for tier in tiers():
+            if tier["agent_policy"] == "forbidden":
+                continue
+            run = ", ".join(tier["channels"]) + "."
+            assert run in closing, (
+                f"{path.name}: the closing section does not name tier "
+                f"{tier['id']} as {run!r}"
+            )
+
+
 def test_readme_lists_each_tiers_channels_exactly():
     body = read(ROOT / "README.md")
     for tier in tiers():

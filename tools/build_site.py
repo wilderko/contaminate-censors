@@ -69,6 +69,21 @@ CARDS_SECTION = "3"
 # by the sentence it argues, not by a line number: see states_the_adoption_claim.
 GRID_SECTION = "4"
 
+# The manifesto section that tells a reader what to do. Its steps name the
+# channels of every tier an agent belongs on, so the last thing a reader sees
+# before deciding says which apps "Tier 2" and "Tier 1" actually mean, rather
+# than sending them back up the page to section 3 to find out.
+#
+# Section 3 can hand that job to the cards because it is prose the register
+# stands in for. Section 7 is a numbered list of actions, and the channels sit
+# inside a step in the middle of a sentence the language owns — so the names are
+# written in the manifesto and pinned here instead: the build refuses to render
+# a page whose section 7 no longer lists a tier exactly as standard/tiers.json
+# does. Adding a channel to the standard therefore fails the build until every
+# manifesto's section 7 says so too, which is the drift this guards against.
+# tests/test_taxonomy_parity.py holds the same line over the manifestos.
+JOIN_SECTION = "7"
+
 # ---- the contamination grid ------------------------------------------------
 #
 # The censor's archive at three levels of adoption, forty messages each, ten to
@@ -507,6 +522,24 @@ def render_tiers(code, page):
     return lines
 
 
+def agent_tiers():
+    """The tiers section 7 has a step for: the ones an agent belongs on.
+
+    Read off agent_policy rather than listed by number, so a tier whose policy
+    changes takes its step with it. Tier 0's answer is "no agent", so it has no
+    step and no channels to name.
+    """
+    return [tier for tier in TIERS if tier["agent_policy"] != "forbidden"]
+
+
+def tiers_the_steps_name(blocks):
+    """The tiers whose channel run appears verbatim in a section's steps."""
+    steps = "\n".join(
+        item for kind, payload in blocks if kind == "ol" for item in payload
+    )
+    return {tier["id"] for tier in TIERS if ", ".join(tier["channels"]) in steps}
+
+
 def states_the_adoption_claim(paragraph, code):
     """True for the paragraph of section 4 that makes the scaling claim.
 
@@ -623,6 +656,16 @@ def render_blocks(blocks, number, code, page):
         raise ValueError(
             f"section {CARDS_SECTION} states no tier, so the cards have no place to go"
         )
+    if number == JOIN_SECTION:
+        missing = {tier["id"] for tier in agent_tiers()} - tiers_the_steps_name(blocks)
+        if missing:
+            raise ValueError(
+                f"section {JOIN_SECTION} does not name the channels of tier(s) "
+                f"{sorted(missing, reverse=True)} exactly as standard/tiers.json "
+                "lists them — the steps tell a reader which apps to act on, so "
+                "update the manifesto rather than shipping a page that names a "
+                "taxonomy the standard no longer has"
+            )
     return lines
 
 

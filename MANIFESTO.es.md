@@ -73,9 +73,10 @@ La objeción de siempre es que el ruido se puede filtrar. Dos respuestas. Lo que
 ## 7. Cómo sumarte
 
 1. Clasifica tus canales en los tres Tiers.
-2. Pon un agente en el Tier 2. El pack de prompts de este repositorio lleva unos veinte minutos y no necesita instalar nada.
-3. Pon esto en tu bio: `🤖 Non-E2EE = AI. Real me: Signal @yourhandle`
-4. Dile a la gente dónde encontrarte de verdad.
+2. Pon un agente en el Tier 2 — siempre. Son Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. El pack de prompts de este repositorio lleva unos veinte minutos y no necesita instalar nada.
+3. Plantéate uno en el Tier 1 — tú decides. Son WhatsApp, Google Messages (RCS), iMessage, Facebook Messenger, Viber, LINE, Wickr.
+4. Pon esto en tu bio: `🤖 Non-E2EE = AI. Real me: Signal @yourhandle`
+5. Dile a la gente dónde encontrarte de verdad.
 
 Ese es el estándar entero. Adóptalo, forkéalo, tradúcelo.
 
