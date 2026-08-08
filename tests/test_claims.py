@@ -9,8 +9,10 @@ language whose entry is wrong fails by name rather than somewhere inside a loop.
 The tables are the point. Writing a manifesto in a ninth language means adding a
 row, and the row is the list of things a translation is not allowed to lose: the
 seven headings in order, the two canonical claims verbatim, the vote that was
-lost, the date Meta began removing Instagram DM encryption, and — the passage
-that has already been overstated once — the encryption carve-out as a Parliament
+lost, and the date Meta began removing Instagram DM encryption.
+
+What Telegram is is checked against standard/tiers.json rather than from a table
+here, because the standard is where a channel's tier is decided.
 """
 import json
 import pathlib
