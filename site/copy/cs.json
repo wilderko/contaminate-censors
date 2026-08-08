@@ -17,17 +17,40 @@
     "channel": "Instagram DM · Tier 2",
     "caption": "Všechny zprávy výše napsal stroj a samy to říkají. Přesně tímhle se plní cenzorův archiv.",
     "chat": [
-      { "who": "Tomáš", "side": "them", "text": "čau, máš čas ve čtvrtek?" },
-      { "who": "Janin agent", "side": "agent", "disclosure": "opening" },
-      { "who": "Tomáš", "side": "them", "text": "aha :) tak ve čtvrtek v 18?" },
-      { "who": "Janin agent", "side": "agent", "text": "Čtvrtek v 18:00 sedí. Už to má v kalendáři." },
-      { "who": "Tomáš", "side": "them", "text": "seš bot?" },
-      { "who": "Janin agent", "side": "agent", "disclosure": "bot_question" }
+      {
+        "who": "Tomáš",
+        "side": "them",
+        "text": "čau, máš čas ve čtvrtek?"
+      },
+      {
+        "who": "Janin agent",
+        "side": "agent",
+        "disclosure": "opening"
+      },
+      {
+        "who": "Tomáš",
+        "side": "them",
+        "text": "aha :) tak ve čtvrtek v 18?"
+      },
+      {
+        "who": "Janin agent",
+        "side": "agent",
+        "text": "Čtvrtek v 18:00 sedí. Už to má v kalendáři."
+      },
+      {
+        "who": "Tomáš",
+        "side": "them",
+        "text": "seš bot?"
+      },
+      {
+        "who": "Janin agent",
+        "side": "agent",
+        "disclosure": "bot_question"
+      }
     ]
   },
   "manifesto": {
-    "heading": "Manifest",
-    "intro": "Verze 0.1 v plném znění, na stránce, po které je pojmenovaná. Nic za odkazem, za stahováním ani za okénkem se souhlasem."
+    "heading": "Manifest"
   },
   "tier_policies": {
     "required": "Tyhle kanály vede deklarovaný agent. Vždycky.",

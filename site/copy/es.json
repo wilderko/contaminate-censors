@@ -17,17 +17,40 @@
     "channel": "Instagram DM · Tier 2",
     "caption": "Todos los mensajes de arriba los ha escrito una máquina, y lo dicen ellos mismos. De esto se llena el archivo del censor.",
     "chat": [
-      { "who": "Nacho", "side": "them", "text": "oye, ¿tienes hueco el jueves?" },
-      { "who": "El agente de Jana", "side": "agent", "disclosure": "opening" },
-      { "who": "Nacho", "side": "them", "text": "ah vale :) ¿el jueves sobre las 6?" },
-      { "who": "El agente de Jana", "side": "agent", "text": "El jueves a las 18:00 va bien. Ya lo tiene en su calendario." },
-      { "who": "Nacho", "side": "them", "text": "¿eres un bot?" },
-      { "who": "El agente de Jana", "side": "agent", "disclosure": "bot_question" }
+      {
+        "who": "Nacho",
+        "side": "them",
+        "text": "oye, ¿tienes hueco el jueves?"
+      },
+      {
+        "who": "El agente de Jana",
+        "side": "agent",
+        "disclosure": "opening"
+      },
+      {
+        "who": "Nacho",
+        "side": "them",
+        "text": "ah vale :) ¿el jueves sobre las 6?"
+      },
+      {
+        "who": "El agente de Jana",
+        "side": "agent",
+        "text": "El jueves a las 18:00 va bien. Ya lo tiene en su calendario."
+      },
+      {
+        "who": "Nacho",
+        "side": "them",
+        "text": "¿eres un bot?"
+      },
+      {
+        "who": "El agente de Jana",
+        "side": "agent",
+        "disclosure": "bot_question"
+      }
     ]
   },
   "manifesto": {
-    "heading": "El manifiesto",
-    "intro": "La versión 0.1 entera, en la página que lleva su nombre. Nada detrás de un enlace, de una descarga ni de una ventana de consentimiento."
+    "heading": "El manifiesto"
   },
   "tier_policies": {
     "required": "Esto lo lleva un agente declarado. Siempre.",

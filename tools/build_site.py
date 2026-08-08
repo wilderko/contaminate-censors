@@ -149,7 +149,6 @@ REQUIRED = (
     "hero.channel",
     "hero.caption",
     "manifesto.heading",
-    "manifesto.intro",
     "tier_policies.required",
     "tier_policies.recommended",
     "tier_policies.forbidden",
@@ -697,7 +696,6 @@ def render_manifesto_intro(page, translated):
         '  <section class="block" id="block-manifesto">',
         f'    <h2>{escape(manifesto["heading"])}</h2>',
         '    <div class="block-body">',
-        f'      <p>{render_inline(manifesto["intro"])}</p>',
     ]
     if not translated:
         # The gap is stated on the page, in the reader's language, rather than

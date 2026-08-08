@@ -253,7 +253,6 @@ ON_THE_PAGE = (
     "hero.channel",
     "hero.caption",
     "manifesto.heading",
-    "manifesto.intro",
     "tier_policies.required",
     "tier_policies.recommended",
     "tier_policies.forbidden",

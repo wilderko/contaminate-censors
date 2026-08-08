@@ -17,17 +17,40 @@
     "channel": "Instagram DM · Tier 2",
     "caption": "Jede Nachricht oben stammt von einer Maschine und sagt es selbst. Genau damit füllt sich das Archiv des Zensors.",
     "chat": [
-      { "who": "Lukas", "side": "them", "text": "hey, hast du donnerstag zeit?" },
-      { "who": "Janas Agent", "side": "agent", "disclosure": "opening" },
-      { "who": "Lukas", "side": "them", "text": "ah ok :) donnerstag so um 18 uhr?" },
-      { "who": "Janas Agent", "side": "agent", "text": "Donnerstag 18:00 passt. Ich habe es Jana in den Kalender geschrieben." },
-      { "who": "Lukas", "side": "them", "text": "bist du ein bot?" },
-      { "who": "Janas Agent", "side": "agent", "disclosure": "bot_question" }
+      {
+        "who": "Lukas",
+        "side": "them",
+        "text": "hey, hast du donnerstag zeit?"
+      },
+      {
+        "who": "Janas Agent",
+        "side": "agent",
+        "disclosure": "opening"
+      },
+      {
+        "who": "Lukas",
+        "side": "them",
+        "text": "ah ok :) donnerstag so um 18 uhr?"
+      },
+      {
+        "who": "Janas Agent",
+        "side": "agent",
+        "text": "Donnerstag 18:00 passt. Ich habe es Jana in den Kalender geschrieben."
+      },
+      {
+        "who": "Lukas",
+        "side": "them",
+        "text": "bist du ein bot?"
+      },
+      {
+        "who": "Janas Agent",
+        "side": "agent",
+        "disclosure": "bot_question"
+      }
     ]
   },
   "manifesto": {
-    "heading": "Das Manifest",
-    "intro": "Version 0.1 vollständig, auf der Seite, nach der sie benannt ist. Nichts hinter einem Link, einem Download oder einem Zustimmungsfenster."
+    "heading": "Das Manifest"
   },
   "tier_policies": {
     "required": "Das führt ein deklarierter Agent. Immer.",

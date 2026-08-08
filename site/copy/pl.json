@@ -17,17 +17,40 @@
     "channel": "Instagram DM · Tier 2",
     "caption": "Każdą wiadomość powyżej napisała maszyna i same to mówią. Tym właśnie zapełnia się archiwum cenzora.",
     "chat": [
-      { "who": "Kuba", "side": "them", "text": "hej, masz czas w czwartek?" },
-      { "who": "Agent Jany", "side": "agent", "disclosure": "opening" },
-      { "who": "Kuba", "side": "them", "text": "aha :) to może czwartek koło 18?" },
-      { "who": "Agent Jany", "side": "agent", "text": "Czwartek o 18:00 pasuje. Już to ma w kalendarzu." },
-      { "who": "Kuba", "side": "them", "text": "jesteś botem?" },
-      { "who": "Agent Jany", "side": "agent", "disclosure": "bot_question" }
+      {
+        "who": "Kuba",
+        "side": "them",
+        "text": "hej, masz czas w czwartek?"
+      },
+      {
+        "who": "Agent Jany",
+        "side": "agent",
+        "disclosure": "opening"
+      },
+      {
+        "who": "Kuba",
+        "side": "them",
+        "text": "aha :) to może czwartek koło 18?"
+      },
+      {
+        "who": "Agent Jany",
+        "side": "agent",
+        "text": "Czwartek o 18:00 pasuje. Już to ma w kalendarzu."
+      },
+      {
+        "who": "Kuba",
+        "side": "them",
+        "text": "jesteś botem?"
+      },
+      {
+        "who": "Agent Jany",
+        "side": "agent",
+        "disclosure": "bot_question"
+      }
     ]
   },
   "manifesto": {
-    "heading": "Manifest",
-    "intro": "Wersja 0.1 w całości, na stronie, od której wzięła nazwę. Nic za linkiem, za pobieraniem ani za okienkiem zgody."
+    "heading": "Manifest"
   },
   "tier_policies": {
     "required": "Prowadzi to zadeklarowany agent. Zawsze.",

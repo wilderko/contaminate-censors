@@ -17,17 +17,40 @@
     "channel": "Instagram DM · Tier 2",
     "caption": "Chaque message ci-dessus est écrit par une machine, et le dit lui-même. C'est de ça que se remplit l'archive du censeur.",
     "chat": [
-      { "who": "Camille", "side": "them", "text": "coucou, t'es libre jeudi ?" },
-      { "who": "L'agent de Jana", "side": "agent", "disclosure": "opening" },
-      { "who": "Camille", "side": "them", "text": "ah ok :) jeudi vers 18h ?" },
-      { "who": "L'agent de Jana", "side": "agent", "text": "Jeudi 18:00, c'est noté. Je l'ai mis dans l'agenda de Jana." },
-      { "who": "Camille", "side": "them", "text": "t'es un bot ?" },
-      { "who": "L'agent de Jana", "side": "agent", "disclosure": "bot_question" }
+      {
+        "who": "Camille",
+        "side": "them",
+        "text": "coucou, t'es libre jeudi ?"
+      },
+      {
+        "who": "L'agent de Jana",
+        "side": "agent",
+        "disclosure": "opening"
+      },
+      {
+        "who": "Camille",
+        "side": "them",
+        "text": "ah ok :) jeudi vers 18h ?"
+      },
+      {
+        "who": "L'agent de Jana",
+        "side": "agent",
+        "text": "Jeudi 18:00, c'est noté. Je l'ai mis dans l'agenda de Jana."
+      },
+      {
+        "who": "Camille",
+        "side": "them",
+        "text": "t'es un bot ?"
+      },
+      {
+        "who": "L'agent de Jana",
+        "side": "agent",
+        "disclosure": "bot_question"
+      }
     ]
   },
   "manifesto": {
-    "heading": "Le manifeste",
-    "intro": "La version 0.1 en entier, sur la page qui porte son nom. Rien derrière un lien, un téléchargement ou une fenêtre de consentement."
+    "heading": "Le manifeste"
   },
   "tier_policies": {
     "required": "Un agent déclaré s'en charge. Toujours.",
