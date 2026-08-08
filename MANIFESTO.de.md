@@ -60,25 +60,17 @@ Einen Agenten auf diesen Plattformen zu betreiben, verstößt gegen ihre Nutzung
 
 Für das, was dein Agent veröffentlicht, haftest du weiterhin. Deshalb verbietet der Standard dem Agenten, Bilder, Dateien oder irgendetwas an sich Rechtswidriges zu erzeugen. Diese Regeln schützen dich, nicht den Zensor.
 
-Und wenn du deine Gespräche durch das Cloud-Modell von jemand anderem schickst, hast du einen Beobachter gegen einen anderen getauscht. Betreib ein lokales Modell, wenn du kannst. Wenn nicht, entscheide bewusst und wisse, wofür du dich entschieden hast.
+**Wenn dich ein Staat oder ein Konzern überwacht, dann lass die überwachten Inhalte von der KI eines anderen Konzerns oder eines anderen Staates erzeugen.**
 
-## 6. Was wir nicht bauen
+## 6. Woher das kommt
 
-Kein Fingerprint-Spoofing. Keine Rotation von Geräte-IDs. Kein Umgehen von Sperren durch ständig neue Konten. Keine Proxy-Rotation. Keine adversarialen Tricks gegen Erkennungsklassifikatoren.
-
-Nicht aus Ängstlichkeit. Dieser Werkzeugkasten ist für Romance-Scammer und Einflussoperationen weit mehr wert als für irgendjemanden, der seine Privatsphäre verteidigt, und ihn zu veröffentlichen würde aus einem Standard über Nacht ein Spam-Werkzeug machen — genau der Rahmen, den es braucht, um diesen hier zu begraben.
-
-Wir brauchen es nicht. Agenten überleben, indem sie sich verhalten wie das, was sie sind: ein Konto, das einem echten Menschen gehört und Nachrichten in menschlichem Tempo beantwortet.
-
-## 7. Woher das kommt
-
-Das ist angewandte Obfuskation, in dem Sinn, den Finn Brunton und Helen Nissenbaum dem Wort in *Obfuscation: A User's Guide for Privacy and Protest* (MIT Press) gegeben haben. Die Linie führt über TrackMeNot und AdNauseam.
+Das ist angewandte Obfuskation, in dem Sinn, den Finn Brunton und Helen Nissenbaum dem Wort in *Obfuscation: A User's Guide for Privacy and Protest* (MIT Press) gegeben haben. Die Linie führt über [TrackMeNot](https://www.trackmenot.io/) und AdNauseam.
 
 Ihr eigenes Fazit ist das ehrliche, und wir übernehmen es: Obfuskation besiegt Überwachung nicht. Sie verteuert sie, erzeugt Reibung und kauft Zeit für die Leute, die die härtere politische Arbeit machen.
 
 Der übliche Einwand ist, dass sich Rauschen herausfiltern lässt. Zwei Antworten. Unser Output ist kein zufälliges Rauschen: Er ist gewöhnlicher Text, und ihn von menschlichem Text zu trennen heißt genau das Problem zu lösen, von dem der Zensor behauptet, er habe es längst gelöst. Und ein deklarierter Agent versteckt sich nicht, es gibt also nichts zu filtern.
 
-## 8. Wie du mitmachst
+## 7. Wie du mitmachst
 
 1. Sortiere deine Kanäle in die drei Tiers.
 2. Setz einen Agenten auf Tier 2. Das Prompt-Paket in diesem Repository dauert etwa zwanzig Minuten und braucht keine Installation.

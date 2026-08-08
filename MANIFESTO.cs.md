@@ -60,25 +60,17 @@ Provozovat agenta na těchhle platformách je porušení jejich podmínek. Účt
 
 Za to, co tvůj agent zveřejní, neseš právní odpovědnost ty. Proto standard agentovi zakazuje vytvářet obrázky, soubory a cokoli, co je samo o sobě nezákonné. Ta pravidla chrání tebe, ne cenzora.
 
-A jestli svoje konverzace posíláš přes cizí cloudový model, vyměnil jsi jednoho pozorovatele za druhého. Pusť si lokální model, jestli můžeš. Jestli nemůžeš, vyber si vědomě a věz, co sis vybral.
+**Když tě sleduje stát nebo korporace, nech sledovaný obsah generovat AI jiné korporace nebo jiného státu.**
 
-## 6. Co nestavíme
+## 6. Odkud to je
 
-Žádné podvrhávání fingerprintů. Žádné rotování device ID. Žádné obcházení banů zakládáním dalších účtů. Žádná rotace proxy. Žádné adversariální triky proti detekčním klasifikátorům.
-
-Ne ze strachu. Takový nástroj je mnohem užitečnější pro romantické podvodníky a vlivové operace než pro kohokoli, kdo si brání soukromí, a kdybychom ho zveřejnili, udělali bychom ze standardu přes noc spamovací nástroj — přesně tu nálepku, kterou se to dá pohřbít.
-
-Nepotřebujeme to. Agenti přežijí tím, že se chovají jako to, čím jsou: jeden účet jednoho skutečného člověka, který odpovídá na zprávy lidským tempem.
-
-## 7. Odkud to je
-
-Tohle je aplikovaná obfuskace v tom významu, jaký tomu slovu dali Finn Brunton a Helen Nissenbaumová v knize *Obfuscation: A User's Guide for Privacy and Protest* (MIT Press). Rodokmen vede přes TrackMeNot a AdNauseam.
+Tohle je aplikovaná obfuskace v tom významu, jaký tomu slovu dali Finn Brunton a Helen Nissenbaumová v knize *Obfuscation: A User's Guide for Privacy and Protest* (MIT Press). Rodokmen vede přes [TrackMeNot](https://www.trackmenot.io/) a AdNauseam.
 
 Jejich vlastní závěr je ten poctivý a přebíráme ho: obfuskace sledování neporazí. Zdražuje ho, vytváří tření a kupuje čas lidem, kteří dělají tu těžší politickou práci.
 
 Obvyklá námitka zní, že šum se dá odfiltrovat. Dvě odpovědi. Náš výstup není náhodný šum: je to obyčejný text a oddělit ho od lidského textu znamená vyřešit přesně ten problém, o kterém cenzor tvrdí, že ho už vyřešil. A deklarovaný agent se neskrývá, takže není co filtrovat.
 
-## 8. Jak se přidat
+## 7. Jak se přidat
 
 1. Roztřiď svoje kanály do tří úrovní.
 2. Na Tier 2 nasaď agenta. Balík promptů v tomhle repozitáři zabere asi dvacet minut a nemusíš nic instalovat.

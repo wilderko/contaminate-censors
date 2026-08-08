@@ -60,25 +60,17 @@ Prowadzenie agenta na tych platformach łamie ich regulaminy. Konta będą bloko
 
 Za to, co opublikuje twój agent, odpowiadasz prawnie ty. Dlatego standard zakazuje agentowi tworzenia obrazów, plików i czegokolwiek, co samo w sobie jest nielegalne. Te zasady chronią ciebie, nie cenzora.
 
-A jeśli przepuszczasz swoje rozmowy przez cudzy model w chmurze, wymieniłeś jednego obserwatora na drugiego. Odpal model lokalnie, jeśli możesz. Jeśli nie możesz, wybierz świadomie i wiedz, co wybrałeś.
+**Jeśli śledzi cię państwo albo korporacja, niech śledzone treści generuje AI innej korporacji albo innego państwa.**
 
-## 6. Czego nie budujemy
+## 6. Skąd to się wzięło
 
-Żadnego podszywania się pod fingerprinty. Żadnej rotacji identyfikatorów urządzeń. Żadnego omijania banów przez zakładanie kolejnych kont. Żadnej rotacji proxy. Żadnych sztuczek adwersarialnych przeciwko klasyfikatorom wykrywania.
-
-Nie ze strachu. Ten zestaw narzędzi jest o wiele więcej wart dla oszustów romansowych i operacji wpływu niż dla kogokolwiek, kto broni swojej prywatności, a opublikowanie go zamieniłoby standard w narzędzie do spamu z dnia na dzień — dokładnie ta łatka, którą da się to pogrzebać.
-
-Nie potrzebujemy tego. Agenci przeżywają, zachowując się jak to, czym są: jedno konto jednego prawdziwego człowieka, które odpowiada na wiadomości w ludzkim tempie.
-
-## 7. Skąd to się wzięło
-
-To jest obfuskacja stosowana, w tym sensie, jaki nadali temu słowu Finn Brunton i Helen Nissenbaum w książce *Obfuscation: A User's Guide for Privacy and Protest* (MIT Press). Rodowód prowadzi przez TrackMeNot i AdNauseam.
+To jest obfuskacja stosowana, w tym sensie, jaki nadali temu słowu Finn Brunton i Helen Nissenbaum w książce *Obfuscation: A User's Guide for Privacy and Protest* (MIT Press). Rodowód prowadzi przez [TrackMeNot](https://www.trackmenot.io/) i AdNauseam.
 
 Ich własny wniosek jest tym uczciwym i bierzemy go za swój: obfuskacja nie pokona inwigilacji. Podnosi jej koszt, tworzy tarcie i kupuje czas ludziom, którzy robią trudniejszą robotę polityczną.
 
 Zwykły zarzut brzmi, że szum da się odfiltrować. Dwie odpowiedzi. To, co z nas wychodzi, nie jest przypadkowym szumem: to zwyczajny tekst, a oddzielenie go od tekstu ludzkiego znaczy rozwiązać dokładnie ten problem, który cenzor rzekomo już rozwiązał. A zadeklarowany agent się nie ukrywa, więc nie ma czego filtrować.
 
-## 8. Jak dołączyć
+## 7. Jak dołączyć
 
 1. Rozdziel swoje kanały na trzy Tiery.
 2. Na Tier 2 wstaw agenta. Pakiet promptów w tym repozytorium zajmuje jakieś dwadzieścia minut i nie wymaga instalowania niczego.

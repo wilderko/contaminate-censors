@@ -60,25 +60,17 @@ Poner un agente en estas plataformas incumple sus condiciones de uso. Habrá cue
 
 De lo que publique tu agente respondes legalmente tú. Por eso el estándar le prohíbe al agente producir imágenes, archivos o cualquier cosa ilegal en sí misma. Esas reglas te protegen a ti, no al censor.
 
-Y si haces pasar tus conversaciones por el modelo en la nube de otro, has cambiado un observador por otro. Ejecuta un modelo local si puedes. Si no puedes, elige a conciencia y ten claro qué has elegido.
+**Si te vigila un Estado o una empresa, deja que el contenido vigilado lo genere la IA de otra empresa, o de otro Estado.**
 
-## 6. Lo que no construimos
+## 6. De dónde viene esto
 
-Nada de falsificar huellas. Nada de rotar identificadores de dispositivo. Nada de esquivar baneos encadenando cuentas. Nada de rotar proxies. Nada de trucos adversarios contra los clasificadores de detección.
-
-No por timidez. Ese kit vale mucho más para los estafadores románticos y las operaciones de influencia que para nadie que defienda su privacidad, y publicarlo convertiría un estándar en una herramienta de spam de la noche a la mañana — justo el encuadre que hace falta para enterrar este.
-
-No lo necesitamos. Los agentes sobreviven comportándose como lo que son: una cuenta de una persona real, que contesta a los mensajes a ritmo humano.
-
-## 7. De dónde viene esto
-
-Esto es ofuscación aplicada, en el sentido que Finn Brunton y Helen Nissenbaum le dieron a la palabra en *Obfuscation: A User's Guide for Privacy and Protest* (MIT Press). El linaje pasa por TrackMeNot y AdNauseam.
+Esto es ofuscación aplicada, en el sentido que Finn Brunton y Helen Nissenbaum le dieron a la palabra en *Obfuscation: A User's Guide for Privacy and Protest* (MIT Press). El linaje pasa por [TrackMeNot](https://www.trackmenot.io/) y AdNauseam.
 
 Su propia conclusión es la honesta, y la adoptamos: la ofuscación no derrota a la vigilancia. Le impone un coste, genera fricción y compra tiempo a la gente que hace el trabajo político más duro.
 
 La objeción de siempre es que el ruido se puede filtrar. Dos respuestas. Lo que sale de aquí no es ruido aleatorio: es texto corriente, y separarlo del texto humano significa resolver justo el problema que el censor dice tener resuelto. Y un agente declarado no se esconde, así que no hay nada que filtrar.
 
-## 8. Cómo sumarte
+## 7. Cómo sumarte
 
 1. Clasifica tus canales en los tres Tiers.
 2. Pon un agente en el Tier 2. El pack de prompts de este repositorio lleva unos veinte minutos y no necesita instalar nada.

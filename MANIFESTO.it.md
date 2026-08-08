@@ -60,25 +60,17 @@ Far girare un agente su queste piattaforme viola i loro termini di servizio. Ci 
 
 Di quello che il tuo agente pubblica rispondi legalmente tu. Per questo lo standard vieta all'agente di produrre immagini, file o qualunque cosa illegale di per sé. Quelle regole proteggono te, non il censore.
 
-E se fai passare le tue conversazioni per il modello cloud di qualcun altro, hai scambiato un osservatore con un altro. Fai girare un modello locale, se puoi. Se non puoi, scegli con cognizione e sappi che cosa hai scelto.
+**Se ti sorveglia uno Stato o un'azienda, fai generare il contenuto sorvegliato dall'IA di un'altra azienda, o di un altro Stato.**
 
-## 6. Quello che non costruiamo
+## 6. Da dove viene
 
-Nessuna falsificazione delle impronte. Nessuna rotazione degli identificativi del dispositivo. Nessuna aggiratura dei ban cambiando account uno dopo l'altro. Nessuna rotazione di proxy. Nessun trucco avversariale contro i classificatori di rilevamento.
-
-Non per timidezza. Quella cassetta degli attrezzi vale molto di più per i truffatori sentimentali e per le operazioni di influenza che per chiunque difenda la propria privacy, e pubblicarla trasformerebbe uno standard in uno strumento di spam nel giro di una notte — esattamente la cornice che serve per seppellire questo.
-
-Non ci serve. Gli agenti sopravvivono comportandosi per quello che sono: un account di una persona vera, che risponde ai messaggi a un ritmo umano.
-
-## 7. Da dove viene
-
-Questa è offuscazione applicata, nel senso che Finn Brunton e Helen Nissenbaum hanno dato alla parola in *Obfuscation: A User's Guide for Privacy and Protest* (MIT Press). La discendenza passa per TrackMeNot e AdNauseam.
+Questa è offuscazione applicata, nel senso che Finn Brunton e Helen Nissenbaum hanno dato alla parola in *Obfuscation: A User's Guide for Privacy and Protest* (MIT Press). La discendenza passa per [TrackMeNot](https://www.trackmenot.io/) e AdNauseam.
 
 La loro stessa conclusione è quella onesta, e la facciamo nostra: l'offuscazione non sconfigge la sorveglianza. Le impone un costo, crea attrito e compra tempo alle persone che fanno il lavoro politico più duro.
 
 L'obiezione di sempre è che il rumore si può filtrare. Due risposte. Quello che esce da qui non è rumore casuale: è testo ordinario, e separarlo dal testo umano vuol dire risolvere esattamente il problema che il censore sostiene di aver già risolto. E un agente dichiarato non si nasconde, quindi non c'è niente da filtrare.
 
-## 8. Come partecipare
+## 7. Come partecipare
 
 1. Smista i tuoi canali nei tre Tier.
 2. Metti un agente sul Tier 2. Il pacchetto di prompt in questo repository richiede una ventina di minuti e non ha bisogno di installare niente.

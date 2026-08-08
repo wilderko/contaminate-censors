@@ -8,7 +8,7 @@ language whose entry is wrong fails by name rather than somewhere inside a loop.
 
 The tables are the point. Writing a manifesto in a ninth language means adding a
 row, and the row is the list of things a translation is not allowed to lose: the
-eight headings in order, the two canonical claims verbatim, the vote that was
+seven headings in order, the two canonical claims verbatim, the vote that was
 lost, the date Meta began removing Instagram DM encryption, and — the passage
 that has already been overstated once — the encryption carve-out as a Parliament
 negotiating position rather than as law.
@@ -27,7 +27,7 @@ DISCLOSURE = json.loads(
 
 LOCALES = tuple(DISCLOSURE["locales"])
 
-# The eight sections, in the one order every manifesto keeps.
+# The seven sections, in the one order every manifesto keeps.
 HEADINGS = {
     "en": [
         "What happened",
@@ -35,7 +35,6 @@ HEADINGS = {
         "The rule",
         "Why this works",
         "What it costs",
-        "What we are not building",
         "Where this comes from",
         "How to join",
     ],
@@ -45,7 +44,6 @@ HEADINGS = {
         "Pravidlo",
         "Prečo to funguje",
         "Čo to stojí",
-        "Čo nestaviame",
         "Odkiaľ to je",
         "Ako sa pridať",
     ],
@@ -55,7 +53,6 @@ HEADINGS = {
         "Die Regel",
         "Warum das funktioniert",
         "Was es kostet",
-        "Was wir nicht bauen",
         "Woher das kommt",
         "Wie du mitmachst",
     ],
@@ -65,7 +62,6 @@ HEADINGS = {
         "La règle",
         "Pourquoi ça marche",
         "Ce que ça coûte",
-        "Ce que nous ne construisons pas",
         "D'où ça vient",
         "Comment s'y mettre",
     ],
@@ -75,7 +71,6 @@ HEADINGS = {
         "La regla",
         "Por qué funciona",
         "Lo que cuesta",
-        "Lo que no construimos",
         "De dónde viene esto",
         "Cómo sumarte",
     ],
@@ -85,7 +80,6 @@ HEADINGS = {
         "La regola",
         "Perché funziona",
         "Quanto costa",
-        "Quello che non costruiamo",
         "Da dove viene",
         "Come partecipare",
     ],
@@ -95,7 +89,6 @@ HEADINGS = {
         "Zasada",
         "Dlaczego to działa",
         "Ile to kosztuje",
-        "Czego nie budujemy",
         "Skąd to się wzięło",
         "Jak dołączyć",
     ],
@@ -105,7 +98,6 @@ HEADINGS = {
         "Pravidlo",
         "Proč to funguje",
         "Co to stojí",
-        "Co nestavíme",
         "Odkud to je",
         "Jak se přidat",
     ],
@@ -187,7 +179,7 @@ def test_every_declared_locale_has_a_manifesto(code):
 
 
 @pytest.mark.parametrize("code", LOCALES)
-def test_every_manifesto_has_the_same_eight_sections_in_the_same_order(code):
+def test_every_manifesto_has_the_same_seven_sections_in_the_same_order(code):
     """Counting sections or checking membership is not enough: both pass on
     shuffled headings, and the argument is built in this order."""
     found = HEADING.findall(body(code))

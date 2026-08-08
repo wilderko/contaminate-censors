@@ -82,7 +82,7 @@ def test_every_page_carries_every_manifesto_section():
     for code in LOCALES:
         body = page(code)
         found = build_site.parse_sections(read(source(code)))
-        assert len(found) == 8
+        assert len(found) == 7
         for index, (number, title, _) in enumerate(found, start=1):
             assert f'id="manifesto-{index}"' in body, f"{code}: no block for section {index}"
             assert f'<span class="h2-n">{number}</span>{title}</h2>' in body, (
@@ -171,7 +171,7 @@ def test_the_page_is_assembled_in_the_same_order_in_every_locale():
             'id="block-manifesto"',
             'id="manifesto-1"',
             'id="tiers"',
-            'id="manifesto-8"',
+            'id="manifesto-7"',
             'id="block-badge"',
             'id="block-adopt"',
         ]
@@ -206,7 +206,9 @@ def test_every_block_is_one_head_and_one_body():
     for code in LOCALES:
         body = page(code)
         blocks = len(BLOCK.findall(body))
-        assert blocks >= 12, f"{code}: only {blocks} blocks"
+        # The hero, the manifesto's own head, its seven sections, the badge and
+        # the adopt notice.
+        assert blocks >= 11, f"{code}: only {blocks} blocks"
         assert len(BODY.findall(body)) == blocks, f"{code}: a block has no body"
 
 

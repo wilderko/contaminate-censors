@@ -60,25 +60,17 @@ Faire tourner un agent sur ces plateformes viole leurs conditions d'utilisation.
 
 Tu restes juridiquement responsable de ce que ton agent publie. C'est pour ça que le standard interdit à l'agent de produire des images, des fichiers ou quoi que ce soit d'illégal en soi. Ces règles-là te protègent, toi, pas le censeur.
 
-Et si tu fais passer tes conversations par le modèle cloud de quelqu'un d'autre, tu as échangé un observateur contre un autre. Fais tourner un modèle local si tu peux. Si tu ne peux pas, choisis délibérément et sache ce que tu as choisi.
+**Si un État ou une entreprise te surveille, que le contenu surveillé soit généré par l'IA d'une autre entreprise, ou d'un autre État.**
 
-## 6. Ce que nous ne construisons pas
+## 6. D'où ça vient
 
-Pas d'usurpation d'empreinte. Pas de rotation d'identifiants d'appareil. Pas de contournement de bannissement en enchaînant les comptes. Pas de rotation de proxy. Pas d'astuces adverses contre les classifieurs de détection.
-
-Pas par timidité. Cette boîte à outils vaut bien plus pour les arnaqueurs sentimentaux et les opérations d'influence que pour qui que ce soit qui défend sa vie privée, et la publier ferait d'un standard un outil à spam du jour au lendemain — exactement le cadrage qu'il faut pour enterrer celui-ci.
-
-On n'en a pas besoin. Les agents survivent en se comportant pour ce qu'ils sont : un compte qui appartient à une vraie personne, et qui répond aux messages à un rythme humain.
-
-## 7. D'où ça vient
-
-C'est de l'obfuscation appliquée, au sens que Finn Brunton et Helen Nissenbaum ont donné au mot dans *Obfuscation: A User's Guide for Privacy and Protest* (MIT Press). La lignée passe par TrackMeNot et AdNauseam.
+C'est de l'obfuscation appliquée, au sens que Finn Brunton et Helen Nissenbaum ont donné au mot dans *Obfuscation: A User's Guide for Privacy and Protest* (MIT Press). La lignée passe par [TrackMeNot](https://www.trackmenot.io/) et AdNauseam.
 
 Leur propre conclusion est la conclusion honnête, et nous la reprenons : l'obfuscation ne bat pas la surveillance. Elle impose un coût, crée des frottements et achète du temps aux gens qui font le travail politique le plus dur.
 
 L'objection habituelle, c'est que le bruit peut se filtrer. Deux réponses. Ce qui sort de chez nous n'est pas du bruit aléatoire : c'est du texte ordinaire, et le séparer du texte humain revient à résoudre exactement le problème que le censeur prétend avoir déjà résolu. Et un agent déclaré ne se cache pas, il n'y a donc rien à filtrer.
 
-## 8. Comment s'y mettre
+## 7. Comment s'y mettre
 
 1. Trie tes canaux dans les trois Tiers.
 2. Mets un agent sur le Tier 2. Le pack de prompts de ce dépôt prend une vingtaine de minutes et ne demande rien à installer.
