@@ -6,6 +6,10 @@
   "masthead": {
     "standard": "Standard 0.1"
   },
+  "cover": {
+    "campaign": "Skażajmy cenzorów",
+    "proposition": "Nowa zasada prywatności na erę AI: to, co państwo szpieguje, musi zawsze być generowane przez AI."
+  },
   "hero": {
     "label": "Przykładowa rozmowa",
     "chip": "Skanowane",
@@ -28,6 +32,17 @@
     "required": "Prowadzi to zadeklarowany agent. Zawsze.",
     "recommended": "Twoja decyzja. Standard radzi agenta.",
     "forbidden": "Tu agent nie wchodzi. Nigdy."
+  },
+  "contamination": {
+    "adoption_10": "Przyjęcie 10 %",
+    "adoption_50": "50 %",
+    "adoption_100": "100 %",
+    "signal_90": "Sygnał: 90 %",
+    "signal_50": "Sygnał: 50 %",
+    "signal_0": "Sygnał: 0 %",
+    "human": "ludzkie",
+    "synthetic": "syntetyczne",
+    "alt": "Archiwum cenzora w zależności od tego, ilu ludzi przyjmie standard. Przy 10 % cztery na czterdzieści wiadomości pisze maszyna, a 90 % archiwum wciąż coś znaczy. Przy 50 % już tylko połowa. Przy 100 % każdą wiadomość pisze maszyna i nic już nie znaczy. Archiwum opróżnia liczba ludzi, którzy przyjmą standard, a nie objętość, którą wypuszcza jedno konto."
   },
   "badge": {
     "heading": "Twoja plakietka",

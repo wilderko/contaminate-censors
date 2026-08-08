@@ -6,6 +6,10 @@
   "masthead": {
     "standard": "Standard 0.1"
   },
+  "cover": {
+    "campaign": "Contaminate censors",
+    "proposition": "A new privacy rule for the AI age: state-spied communication must always be AI-generated."
+  },
   "hero": {
     "label": "Example conversation",
     "chip": "Scanned",
@@ -28,6 +32,17 @@
     "required": "A declared agent handles this. Always.",
     "recommended": "Your call. The standard recommends an agent.",
     "forbidden": "No agent, ever."
+  },
+  "contamination": {
+    "adoption_10": "10% adoption",
+    "adoption_50": "50%",
+    "adoption_100": "100%",
+    "signal_90": "Signal: 90%",
+    "signal_50": "Signal: 50%",
+    "signal_0": "Signal: 0%",
+    "human": "human",
+    "synthetic": "synthetic",
+    "alt": "The censor's archive as adoption rises. At 10% adoption, four of every forty messages are machine-written and 90% of the archive still means something. At 50%, half of it does. At 100%, every message is machine-written and none of it means anything. What empties the archive is the number of people who adopt the standard, not the volume any one account produces."
   },
   "badge": {
     "heading": "Your badge",

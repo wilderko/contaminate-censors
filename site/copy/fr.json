@@ -6,6 +6,10 @@
   "masthead": {
     "standard": "Standard 0.1"
   },
+  "cover": {
+    "campaign": "Contaminons les censeurs",
+    "proposition": "Une nouvelle règle de vie privée à l'ère de l'IA : ce que l'État espionne doit toujours être généré par une IA."
+  },
   "hero": {
     "label": "Conversation d'exemple",
     "chip": "Analysé",
@@ -28,6 +32,17 @@
     "required": "Un agent déclaré s'en charge. Toujours.",
     "recommended": "À toi de voir. Le standard recommande un agent.",
     "forbidden": "Jamais d'agent ici."
+  },
+  "contamination": {
+    "adoption_10": "10 % d'adoption",
+    "adoption_50": "50 %",
+    "adoption_100": "100 %",
+    "signal_90": "Signal : 90 %",
+    "signal_50": "Signal : 50 %",
+    "signal_0": "Signal : 0 %",
+    "human": "humain",
+    "synthetic": "synthétique",
+    "alt": "L'archive du censeur selon le nombre de gens qui adoptent le standard. À 10 %, quatre messages sur quarante sont écrits par une machine et 90 % de l'archive veut encore dire quelque chose. À 50 %, la moitié. À 100 %, chaque message est écrit par une machine et plus rien ne veut rien dire. Ce qui vide l'archive, c'est le nombre de gens qui adoptent le standard, pas le volume qu'un seul compte produit."
   },
   "badge": {
     "heading": "Ton badge",

@@ -52,6 +52,7 @@ def standard(name):
 TIERS_DOC = standard("tiers")
 TIERS = TIERS_DOC["tiers"]
 DISCLOSURE = standard("disclosure")
+CLAIMS = standard("claims")
 
 # The locale whose page is the site root, and whose manifesto stands in for a
 # manifesto not yet translated.
@@ -63,6 +64,53 @@ PUBLISHED = "2026-08-07"
 
 # The manifesto section the tier cards stand in for, by its own number.
 CARDS_SECTION = "3"
+
+# The manifesto section the contamination grid illustrates. The grid is placed
+# by the sentence it argues, not by a line number: see states_the_adoption_claim.
+GRID_SECTION = "4"
+
+# ---- the contamination grid ------------------------------------------------
+#
+# The censor's archive at three levels of adoption, forty messages each, ten to
+# a row. "h" is a message a human wrote, "s" one a declared agent wrote. The
+# counts are 4, 20 and 40 of 40 — exactly the percentages the labels state, and
+# tests/test_site_hero.py counts the cells rather than taking the labels' word
+# for it. The scatter is hand-placed: a seeded shuffle would be a number nobody
+# can check, and these are forty squares.
+
+HUMAN = "h"
+SYNTHETIC = "s"
+
+ADOPTION = (10, 50, 100)
+
+ARCHIVE = (
+    "hhhhhhhhhh"
+    "hhshhhhhhh"
+    "hhhhhhshhh"
+    "hhhshhhhhs",
+    "hhshsshshh"
+    "shsshshhsh"
+    "hshhshsshs"
+    "sshsshhssh",
+    "ssssssssss"
+    "ssssssssss"
+    "ssssssssss"
+    "ssssssssss",
+)
+
+# One cell is 60 units on a 72-unit pitch, so the gap between cells is a fifth
+# of a cell at every size. A synthetic cell is the same 60-unit footprint drawn
+# as a 50-unit square with a 10-unit stroke centred on its edge, which is why it
+# is inset by 5: the two kinds of cell then occupy exactly the same grid.
+COLUMNS = 10
+ROWS = 4
+CELL = 60
+PITCH = 72
+INSET = 5
+INNER = 50
+STROKE = 10
+GRID_WIDTH = COLUMNS * CELL + (COLUMNS - 1) * (PITCH - CELL)
+GRID_HEIGHT = ROWS * CELL + (ROWS - 1) * (PITCH - CELL)
 
 HEADING = re.compile(r"^##\s+(\d+)\.\s+(.+?)\s*$")
 LIST_ITEM = re.compile(r"^(\d+)\.\s+(.+?)\s*$")
@@ -77,6 +125,15 @@ EM = re.compile(r"\*([^*]+)\*")
 
 PLACEHOLDER = re.compile(r"<[A-Z][A-Z0-9_]*>")
 
+# The figure's own strings, derived from ADOPTION so that the copy a locale is
+# asked for and the panels the builder draws cannot come to disagree about how
+# many levels there are or what each one leaves behind.
+CONTAMINATION = (
+    tuple(f"contamination.adoption_{level}" for level in ADOPTION)
+    + tuple(f"contamination.signal_{100 - level}" for level in ADOPTION)
+    + ("contamination.human", "contamination.synthetic", "contamination.alt")
+)
+
 # Every string a locale's copy file has to carry, as dotted paths. Checked
 # before anything is rendered, so a half-translated locale fails with the list
 # of what is missing instead of shipping a page with holes in it.
@@ -84,6 +141,8 @@ REQUIRED = (
     "page.title",
     "page.description",
     "masthead.standard",
+    "cover.campaign",
+    "cover.proposition",
     "hero.label",
     "hero.chip",
     "hero.channel",
@@ -106,7 +165,7 @@ REQUIRED = (
     "adopt.heading",
     "adopt.body",
     "colophon",
-)
+) + CONTAMINATION
 
 # hero.chat is a list, not a string; manifesto.untranslated is required exactly
 # when the locale has no manifesto of its own, and forbidden when it has one.
@@ -448,10 +507,90 @@ def render_tiers(code, page):
     return lines
 
 
+def states_the_adoption_claim(paragraph, code):
+    """True for the paragraph of section 4 that makes the scaling claim.
+
+    Recognised by standard/claims.json's canonical wording, which every
+    manifesto carries verbatim and tests/test_claims.py pins in every language.
+    Matching the claim rather than counting paragraphs means the figure lands on
+    the sentence it argues in all eight locales, and that a manifesto rewritten
+    around that sentence takes the figure with it instead of leaving it behind.
+    """
+    return CLAIMS["canonical"]["adoption_not_volume"][code] in paragraph
+
+
+def cells(pattern, kind):
+    """One panel's cells of one kind, as the `d` of a single path.
+
+    Forty rects a panel is a hundred and twenty elements on the page for a
+    picture with no interaction in it. One path per kind is six, and the shape
+    of a cell is written once here instead of forty times in the markup.
+    """
+    drawn = []
+    for index, cell in enumerate(pattern):
+        if cell != kind:
+            continue
+        x = (index % COLUMNS) * PITCH
+        y = (index // COLUMNS) * PITCH
+        if kind == HUMAN:
+            drawn.append(f"M{x} {y}h{CELL}v{CELL}h-{CELL}z")
+        else:
+            drawn.append(f"M{x + INSET} {y + INSET}h{INNER}v{INNER}h-{INNER}z")
+    return "".join(drawn)
+
+
+def render_contamination(page):
+    """The censor's archive at three levels of adoption.
+
+    Inline SVG for the cells, real text for everything a reader has to read:
+    the labels and the legend are the locale's own copy, so no language is
+    reading English off a picture, and none of it is in the path data.
+
+    The figure carries an argument rather than a decoration, so it is one
+    role="img" with the argument as its label. Its children are presentational
+    by that role, which is the intended reading: a screen reader is given the
+    point of the picture, not a tour of a hundred and twenty squares.
+    """
+    figure = page["contamination"]
+    lines = [
+        '      <figure id="contamination" class="contamination" role="img" '
+        f'aria-label="{attribute(figure["alt"])}">',
+        '        <div class="cgrid">',
+    ]
+    for pattern, level in zip(ARCHIVE, ADOPTION):
+        lines += [
+            '          <div class="cpanel">',
+            f'            <p class="c-when">{escape(figure[f"adoption_{level}"])}</p>',
+            f'            <svg class="c-cells" viewBox="0 0 {GRID_WIDTH} {GRID_HEIGHT}">',
+        ]
+        for kind, name in ((HUMAN, "human"), (SYNTHETIC, "synthetic")):
+            path = cells(pattern, kind)
+            if path:  # the full archive has no human cells left to draw
+                lines.append(f'              <path class="c-{name}" d="{path}"/>')
+        lines += [
+            "            </svg>",
+            f'            <p class="c-signal">{escape(figure[f"signal_{100 - level}"])}</p>',
+            "          </div>",
+        ]
+    lines += [
+        "        </div>",
+        '        <p class="c-legend">',
+        '          <span class="c-key"><span class="c-swatch c-human"></span>'
+        f'{escape(figure["human"])}</span>',
+        '          <span class="c-key"><span class="c-swatch c-synthetic"></span>'
+        f'{escape(figure["synthetic"])}</span>',
+        "        </p>",
+        "      </figure>",
+    ]
+    return lines
+
+
 def render_blocks(blocks, number, code, page):
-    """One section's blocks, with the cards standing in for the tier prose."""
+    """One section's blocks, with the cards standing in for the tier prose and
+    the contamination grid following the claim it illustrates."""
     lines = []
     cards_placed = False
+    grid_placed = False
     for kind, payload in blocks:
         if kind == "p" and number == CARDS_SECTION and states_a_tier(payload):
             if not cards_placed:
@@ -460,11 +599,22 @@ def render_blocks(blocks, number, code, page):
             continue  # the cards say this, verbatim from the standard
         if kind == "p":
             lines.append(f"      <p>{render_inline(payload)}</p>")
+            if number == GRID_SECTION and states_the_adoption_claim(payload, code):
+                lines += render_contamination(page)
+                grid_placed = True
         else:
             lines.append("      <ol>")
             for item in payload:
                 lines.append(f"        <li>{render_inline(item)}</li>")
             lines.append("      </ol>")
+    if number == GRID_SECTION and not grid_placed:
+        # The figure exists to make one paragraph's argument visible. A section 4
+        # that no longer makes that argument is a figure with nothing to
+        # illustrate, and shipping it somewhere arbitrary is worse than stopping.
+        raise ValueError(
+            f"section {GRID_SECTION} no longer makes the adoption claim, so the "
+            "contamination grid has nowhere to stand"
+        )
     if number == CARDS_SECTION and not cards_placed:
         # Section 3 no longer states the tiers the way states_a_tier() looks for.
         # Shipping the cards nowhere, or the prose and the cards both, are the
@@ -511,6 +661,28 @@ def render_hero(page):
         f'      <p class="caption">{escape(hero["caption"])}</p>',
         "    </div>",
         "  </section>",
+    ]
+
+
+def render_cover(code, page):
+    """The first thing on the page: the proposition, at the top, in full.
+
+    The order is identity, campaign, proposition, short form. NOT ME is the
+    wordmark and is never translated; it names the document rather than making
+    its case, so it sits above the message instead of being the message. The
+    proposition is the <h1> because it is what the page is claiming, and the
+    standard's own rule line survives under it as the short form — the sentence
+    people repeat, which is not the same job as the sentence that states the
+    rule.
+    """
+    cover = page["cover"]
+    return [
+        '<div class="cover">',
+        '  <p class="wordmark"><span class="mark">NOT ME</span>'
+        f'<span class="campaign">{escape(cover["campaign"])}</span></p>',
+        f'  <h1 class="proposition">{escape(cover["proposition"])}</h1>',
+        f'  <p class="rule-line">{escape(TIERS_DOC["rule"][code])}</p>',
+        "</div>",
     ]
 
 
@@ -615,12 +787,7 @@ def render_page(code):
         + ["  </p>", "</header>"]
     )
 
-    cover = [
-        '<div class="cover">',
-        '  <h1 class="display">NOT ME</h1>',
-        f'  <p class="rule-line">{escape(TIERS_DOC["rule"][code])}</p>',
-        "</div>",
-    ]
+    cover = render_cover(code, page)
 
     blocks = (
         [render_hero(page), render_manifesto_intro(page, translated)]

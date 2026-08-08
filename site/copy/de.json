@@ -6,6 +6,10 @@
   "masthead": {
     "standard": "Standard 0.1"
   },
+  "cover": {
+    "campaign": "Kontaminiert die Zensoren",
+    "proposition": "Eine neue Regel für Privatsphäre im KI-Zeitalter: Was der Staat mitliest, muss immer KI-generiert sein."
+  },
   "hero": {
     "label": "Beispielgespräch",
     "chip": "Gescannt",
@@ -28,6 +32,17 @@
     "required": "Das führt ein deklarierter Agent. Immer.",
     "recommended": "Deine Entscheidung. Der Standard empfiehlt einen Agenten.",
     "forbidden": "Hier niemals ein Agent."
+  },
+  "contamination": {
+    "adoption_10": "10 % Verbreitung",
+    "adoption_50": "50 %",
+    "adoption_100": "100 %",
+    "signal_90": "Signal: 90 %",
+    "signal_50": "Signal: 50 %",
+    "signal_0": "Signal: 0 %",
+    "human": "menschlich",
+    "synthetic": "synthetisch",
+    "alt": "Das Archiv des Zensors, je nachdem wie viele den Standard übernehmen. Bei 10 % sind vier von vierzig Nachrichten von einer Maschine geschrieben und 90 % des Archivs bedeuten noch etwas. Bei 50 % ist es die Hälfte. Bei 100 % ist jede Nachricht von einer Maschine und nichts davon bedeutet mehr etwas. Was das Archiv leert, ist die Zahl der Menschen, die den Standard übernehmen, nicht die Menge, die ein einzelnes Konto ausstößt."
   },
   "badge": {
     "heading": "Dein Abzeichen",

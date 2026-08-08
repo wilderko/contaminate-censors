@@ -6,6 +6,10 @@
   "masthead": {
     "standard": "Štandard 0.1"
   },
+  "cover": {
+    "campaign": "Kontaminujme cenzorov",
+    "proposition": "Nové pravidlo súkromia pre éru AI: špehovaná komunikácia musí byť vždy generovaná AI."
+  },
   "hero": {
     "label": "Ukážkový rozhovor",
     "chip": "Skenované",
@@ -28,6 +32,17 @@
     "required": "Tieto kanály vedie deklarovaný agent. Vždy.",
     "recommended": "Tvoje rozhodnutie. Štandard odporúča agenta.",
     "forbidden": "Sem agent nevstúpi. Nikdy."
+  },
+  "contamination": {
+    "adoption_10": "Prijatie 10 %",
+    "adoption_50": "50 %",
+    "adoption_100": "100 %",
+    "signal_90": "Signál: 90 %",
+    "signal_50": "Signál: 50 %",
+    "signal_0": "Signál: 0 %",
+    "human": "ľudské",
+    "synthetic": "syntetické",
+    "alt": "Cenzorov archív podľa toho, koľko ľudí štandard prijalo. Pri 10 % sú štyri zo štyridsiatich správ strojové a 90 % archívu ešte niečo znamená. Pri 50 % už len polovica. Pri 100 % napísal každú správu stroj a neznamená to nič. Archív vyprázdni počet ľudí, ktorí štandard prijmú, nie objem, ktorý vyprodukuje jeden účet."
   },
   "badge": {
     "heading": "Tvoj odznak",

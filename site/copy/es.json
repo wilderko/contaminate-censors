@@ -6,6 +6,10 @@
   "masthead": {
     "standard": "Estándar 0.1"
   },
+  "cover": {
+    "campaign": "Contaminemos a los censores",
+    "proposition": "Una nueva regla de privacidad para la era de la IA: lo que el Estado espía debe generarlo siempre una IA."
+  },
   "hero": {
     "label": "Conversación de ejemplo",
     "chip": "Escaneado",
@@ -28,6 +32,17 @@
     "required": "Esto lo lleva un agente declarado. Siempre.",
     "recommended": "Tú decides. El estándar recomienda un agente.",
     "forbidden": "Aquí no entra un agente. Nunca."
+  },
+  "contamination": {
+    "adoption_10": "10 % de adopción",
+    "adoption_50": "50 %",
+    "adoption_100": "100 %",
+    "signal_90": "Señal: 90 %",
+    "signal_50": "Señal: 50 %",
+    "signal_0": "Señal: 0 %",
+    "human": "humano",
+    "synthetic": "sintético",
+    "alt": "El archivo del censor según cuánta gente adopta el estándar. Con el 10 %, cuatro de cada cuarenta mensajes los escribe una máquina y el 90 % del archivo todavía significa algo. Con el 50 %, la mitad. Con el 100 %, cada mensaje lo ha escrito una máquina y ya no significa nada. Lo que vacía el archivo es cuánta gente adopta el estándar, no el volumen que emite una sola cuenta."
   },
   "badge": {
     "heading": "Tu distintivo",

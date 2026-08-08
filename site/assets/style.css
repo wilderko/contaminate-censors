@@ -143,26 +143,75 @@ button,
 }
 
 /* ---- cover --------------------------------------------------------------- */
+/* Four things, in this order of size: the proposition, the wordmark, the short
+ * form, the campaign line. The proposition is a whole sentence and is the
+ * largest text on the page, which rules out the setting two words could take —
+ * 5.25rem at -0.05em is a logo, and a sentence set that way is a wall. It is
+ * human text, so it is in the sans, tracked at -0.015em rather than -0.05em.
+ *
+ * It is also the one thing on the page allowed past the prose measure. The
+ * cover's right inset is empty and the headline runs into it, ending where the
+ * masthead's rule and the colophon's rule end — the sheet's own right edge. At
+ * 35rem the sentence broke four and five ways at about twenty-two characters a
+ * line, which is a poster; at the sheet's width it is three lines of about
+ * thirty-three, which is a sentence you read once. Body prose is untouched: it
+ * is still --measure, and it is the only thing that decides that number.
+ *
+ * Machine type still marks what a machine says: the wordmark, the campaign line
+ * and the standard's own rule line are all mono. */
 
-.cover { padding-top: 2.75rem; padding-bottom: 2.5rem; }
+.cover { padding-top: 2.5rem; padding-bottom: 2.5rem; padding-right: 0; }
 
-.display {
-  font-family: var(--mono);
-  font-size: clamp(2.4rem, 8.5vw, 5.25rem);
-  font-weight: 700;
-  letter-spacing: -0.05em;
-  line-height: 0.92;
-  text-transform: uppercase;
+/* The identity, above the message rather than instead of it. Baseline-aligned
+ * so the campaign line sits on the wordmark's own line at any width, and wraps
+ * under it on a phone rather than shrinking. */
+.wordmark {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.9rem;
   margin: 0;
+  font-family: var(--mono);
+}
+
+.wordmark .mark {
+  font-size: clamp(1.25rem, 3.4vw, 1.6rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--eu);
+}
+
+.wordmark .campaign {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--flag-ink);
+}
+
+.proposition {
+  font-family: var(--sans);
+  font-size: clamp(1.6rem, 4.4vw, 2.45rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.16;
+  text-wrap: balance;
+  max-width: calc(var(--measure) + var(--inset));
+  margin: 1.1rem 0 0;
 }
 
 .rule-line {
   font-family: var(--mono);
-  font-size: clamp(0.95rem, 2.6vw, 1.15rem);
+  font-size: clamp(0.88rem, 2.4vw, 1.02rem);
   letter-spacing: -0.01em;
   color: var(--eu);
-  margin: 1rem 0 0;
-  max-width: 46ch;
+  margin: 1.1rem 0 0;
+  /* Wide enough for the longest of the eight — the German is forty-nine
+   * characters — so no locale's short form ends on an orphaned word. */
+  max-width: 54ch;
 }
 
 /* ---- blocks and their marginal heads ------------------------------------- */
@@ -369,6 +418,77 @@ code {
   overflow-wrap: anywhere;
 }
 
+/* ---- the contamination grid ---------------------------------------------- */
+/* Forty messages of the censor's archive, three times over, at three levels of
+ * adoption. Ink is a message a human wrote; the flag colour is one a declared
+ * agent wrote, drawn hollow so the third panel reads as an archive with nothing
+ * left in it. Colour is not the only difference between the two — filled and
+ * hollow is — because a picture that argues by hue alone argues to fewer
+ * people. Nothing here moves: it is the one graphic in the manifesto and it
+ * says what it says standing still. */
+
+.contamination { margin: 1.6rem 0; }
+
+.cgrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  column-gap: 1.1rem;
+  row-gap: 0.7rem;
+}
+
+/* The panel groups its three parts in the markup and gives up its box to the
+ * figure's own rows, so a label that wraps to two lines in one language moves
+ * all three grids down together instead of putting one of them out of step. */
+.cpanel { display: contents; }
+
+.cgrid > :nth-child(1) > * { grid-column: 1; }
+.cgrid > :nth-child(2) > * { grid-column: 2; }
+.cgrid > :nth-child(3) > * { grid-column: 3; }
+
+/* Scoped to .contamination throughout, so these outweigh `.manifesto-body p`.
+ * The labels are paragraphs inside section 4 and would otherwise carry the
+ * paragraph rhythm — a 1.1rem gap under every label and under the legend —
+ * which is the figure's spacing being decided by prose it is not part of. */
+.contamination .c-when,
+.contamination .c-signal,
+.contamination .c-legend {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin: 0;
+}
+
+.contamination .c-when { grid-row: 1; align-self: end; }
+.contamination .c-signal { grid-row: 3; }
+
+.contamination .c-cells {
+  grid-row: 2;
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.contamination .c-human { fill: var(--ink); }
+.contamination .c-synthetic { fill: none; stroke: var(--flag); stroke-width: 10; }
+
+.contamination .c-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  /* Clear of the signal line, or it reads as a fourth row of the first panel
+   * rather than as the key to all three. */
+  margin-top: 1.5rem;
+}
+
+.contamination .c-key { display: inline-flex; align-items: center; gap: 0.5rem; }
+
+.contamination .c-swatch { flex: none; width: 0.62rem; height: 0.62rem; }
+.contamination .c-swatch.c-human { background: var(--ink); }
+.contamination .c-swatch.c-synthetic { border: 2px solid var(--flag); }
+
 /* ---- badge generator ----------------------------------------------------- */
 
 #badge-form { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1.2rem 0 0.9rem; }
@@ -471,6 +591,16 @@ a { color: var(--eu); text-underline-offset: 0.2em; text-decoration-thickness: 1
   .tier { grid-template-columns: 2.5rem minmax(0, 1fr); column-gap: 0.85rem; }
   .tier .tier-n { font-size: 2rem; }
   .msg { max-width: none; }
+
+  /* Thirty cells across a phone is what the comparison costs, and it is worth
+   * it: three panels stacked would be three pictures rather than one argument.
+   * The gap between panels and the tracking on their labels come in so the
+   * cells keep their size. */
+  .cgrid { column-gap: 0.65rem; }
+  .contamination .c-when,
+  .contamination .c-signal,
+  .contamination .c-legend { font-size: 0.6rem; letter-spacing: 0.05em; }
+  .contamination .c-legend { gap: 0.25rem 1.1rem; }
 }
 
 /* ---- reduced motion ------------------------------------------------------ */
