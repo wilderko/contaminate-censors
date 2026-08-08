@@ -6,7 +6,7 @@ Un standard de vie privée à l'ère de l'IA. Version 0.1.
 
 ## 1. Ce qui s'est passé
 
-Le 9 juillet 2026, le Parlement européen n'a pas arrêté l'analyse sans soupçon des messages privés. Rejeter le texte du Conseil, passé en procédure accélérée, demandait une majorité absolue de 361 députés. Ils n'ont été que 314 à voter le rejet. Perdre parce qu'on n'est pas venu, c'est perdre quand même : l'analyse continue dans l'Union européenne jusqu'en 2028.
+Le 9 juillet 2026, le Parlement européen n'a pas arrêté l'analyse sans soupçon des messages privés. Rejeter le texte du Conseil, passé en procédure accélérée, demandait une majorité absolue de 361 députés. Ils n'ont été que 314 à voter le rejet. À la majorité absolue, les absents et les abstentions comptent pour le camp qui gagne. L'analyse continue dans l'Union européenne jusqu'en 2028.
 
 La version définitive, Chat Control 2.0, est encore devant nous. Cinq tours de trilogue sur le règlement CSA se sont terminés sans accord, le dernier le 29 juin 2026. Un sixième est attendu en septembre 2026, sous une présidence qui s'est rangée chaque fois du côté du camp de l'analyse.
 
@@ -19,8 +19,6 @@ Enlève la procédure et le principe tient en une ligne : tout habitant de l'Uni
 Sources : [Fight Chat Control](https://fightchatcontrol.eu/chat-control-overview), [State of Surveillance](https://stateofsurveillance.org/articles/government/eu-chat-control-surveillance-architecture-2026/), [MacRumors](https://www.macrumors.com/2026/05/08/instagram-end-to-end-encryption/).
 
 ## 2. Ce que nous ne ferons pas
-
-Nous n'enfreindrons pas la loi.
 
 Nous ne nous cacherons pas.
 
@@ -38,7 +36,7 @@ Le Tier 1, c'est ce qu'on t'a promis. Les conversations personnelles sont chiffr
 
 Le Tier 0 est sacré : chiffré de bout en bout via un client ouvert et auditable, avec un minimum de métadonnées. Ce sont Signal, SimpleX, Threema. Aucun agent n'y met les pieds. C'est ici que les humains se rencontrent.
 
-L'agent se présente dans son premier message, explique pourquoi, et dit où trouver l'humain réel. Il ne se fait jamais passer pour une personne. Si on lui demande directement s'il est un bot, il répond oui. À chaque fois.
+L'agent se présente dans son premier message, explique pourquoi, et dit où trouver l'humain réel. Il ne se fait jamais passer pour une personne. Si on lui demande directement s'il est un bot, il répond oui. À chaque fois. Si la personne en face est en détresse, il s'arrête et va chercher l'humain.
 
 ## 4. Pourquoi ça marche
 
@@ -77,7 +75,7 @@ L'objection habituelle, c'est que le bruit peut se filtrer. Deux réponses. Ce q
 1. Trie tes canaux dans les trois Tiers.
 2. Mets un agent sur le Tier 2 — toujours. Ce sont Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. Le pack de prompts de ce dépôt prend une vingtaine de minutes et ne demande rien à installer.
 3. Envisages-en un sur le Tier 1 — à toi de voir. Ce sont WhatsApp, Google Messages (RCS), iMessage, Facebook Messenger, Viber, LINE, Wickr.
-4. Mets ça dans ta bio : `🤖 Non-E2EE = AI. Real me: Signal @yourhandle`
+4. Mets ça dans ta bio : `🤖 Pas chiffré = pas moi. Signal : @tonpseudo`
 5. Dis aux gens où te trouver pour de vrai.
 
 C'est tout le standard. Adopte-le, forke-le, traduis-le.

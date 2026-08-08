@@ -9,8 +9,9 @@ language whose entry is wrong fails by name rather than somewhere inside a loop.
 The tables are the point. Writing a manifesto in a ninth language means adding a
 row, and the row is the list of things a translation is not allowed to lose: the
 seven headings in order, the two canonical claims verbatim, the vote that was
-lost, the date Meta began removing Instagram DM encryption, and the three
-one-sentence answers the argument would otherwise be missing.
+lost, the date Meta began removing Instagram DM encryption, the three
+one-sentence answers the argument would otherwise be missing, the crisis rule,
+and the badge every adopter is told to post.
 
 What Telegram is is checked against standard/tiers.json rather than from a table
 here, because the standard is where a channel's tier is decided.
@@ -27,6 +28,9 @@ DISCLOSURE = json.loads(
     (ROOT / "standard" / "disclosure.json").read_text(encoding="utf-8")
 )
 TIERS = json.loads((ROOT / "standard" / "tiers.json").read_text(encoding="utf-8"))["tiers"]
+GUARDRAILS = json.loads(
+    (ROOT / "standard" / "guardrails.json").read_text(encoding="utf-8")
+)["guardrails"]
 
 LOCALES = tuple(DISCLOSURE["locales"])
 
@@ -257,6 +261,59 @@ ADDED_SENTENCES = {
     },
 }
 
+# The crisis rule, in section 3, at the end of the paragraph that sets out how
+# the agent behaves. standard/guardrails.json has carried it as
+# `crisis-escalation` from the start, but only the adopter reads that file. The
+# scenario it covers — somebody in trouble reaching a machine — is the one a
+# hostile write-up leads with, so the manifesto states it too, and one sentence
+# is exactly the size a translator revising a paragraph drops without noticing.
+CRISIS = {
+    "en": (
+        "If the person on the other side is in trouble, it stops and hands over "
+        "to the human."
+    ),
+    "sk": "Ak je druhá strana v tiesni, prestane a odovzdá to človeku.",
+    "de": "Ist die andere Person in Not, hört er auf und holt den Menschen dazu.",
+    "fr": (
+        "Si la personne en face est en détresse, il s'arrête et va chercher "
+        "l'humain."
+    ),
+    "es": (
+        "Si la persona del otro lado está en apuros, se detiene y avisa a la "
+        "persona real."
+    ),
+    "it": "Se l'altra persona è in difficoltà, si ferma e chiama la persona vera.",
+    "pl": "Jeśli druga strona jest w kryzysie, przerywa i woła człowieka.",
+    "cs": "Když je druhá strana v tísni, přestane a zavolá člověka.",
+}
+
+# Step 4 of section 7: the one line of this project that gets copied into other
+# people's profiles. It used to read "🤖 Non-E2EE = AI. Real me: Signal
+# @yourhandle" — in English, on all eight pages, so a Polish or Czech reader got
+# an untranslated abbreviation in the line meant for everybody. It now carries
+# each locale's own compression of the standing rule, and the placeholder handle
+# is in that language too.
+BADGES = {
+    "en": "🤖 Not encrypted = not me. Signal: @yourhandle",
+    "sk": "🤖 Nešifrované = nie som to ja. Signal: @tvojhandle",
+    "de": "🤖 Nicht verschlüsselt = nicht ich. Signal: @deinhandle",
+    "fr": "🤖 Pas chiffré = pas moi. Signal : @tonpseudo",
+    "es": "🤖 Sin cifrar = no soy yo. Signal: @tuusuario",
+    "it": "🤖 Non crittografato = non sono io. Signal: @tuonome",
+    "pl": "🤖 Niezaszyfrowane = nie ja. Signal: @twojnick",
+    "cs": "🤖 Nešifrované = nejsem to já. Signal: @tvujnick",
+}
+
+# What every translation of the badge has to keep, so that it stays the same
+# badge across languages: the robot, the equals sign the whole line turns on,
+# and Signal followed by a handle the badge generator would accept.
+BADGE_SHAPE = re.compile(r"^🤖 .+ = .+\. Signal ?: @[A-Za-z0-9._-]{1,64}$")
+
+# The jargon the badge was rewritten to remove. Banned outright rather than
+# checked in one place: it survived in the manifestos, the README, the prompt
+# pack and the page script at once, which is how it stayed English in all eight.
+RETIRED_BADGE_JARGON = "Non-E2EE"
+
 SOURCES = (
     "https://fightchatcontrol.eu/chat-control-overview",
     "https://stateofsurveillance.org/articles/government/eu-chat-control-surveillance-architecture-2026/",
@@ -274,6 +331,15 @@ def body(code):
     return manifesto_path(code).read_text(encoding="utf-8")
 
 
+def paragraphs(code, number):
+    """One numbered section's paragraphs, without its heading."""
+    text = body(code)
+    start = text.index(f"\n## {number}.")
+    end = text.index(f"\n## {number + 1}.") if number < 7 else len(text)
+    chunks = text[start:end].split("\n\n")
+    return [chunk.strip() for chunk in chunks[1:] if chunk.strip()]
+
+
 def channels_of(tier_id):
     return next(tier["channels"] for tier in TIERS if tier["id"] == tier_id)
 
@@ -284,6 +350,8 @@ def test_the_tables_name_every_locale_the_standard_declares():
     assert set(HEADINGS) == set(LOCALES)
     assert set(FACTS) == set(LOCALES)
     assert set(ADDED_SENTENCES) == set(LOCALES)
+    assert set(CRISIS) == set(LOCALES)
+    assert set(BADGES) == set(LOCALES)
     keys = {frozenset(row) for row in ADDED_SENTENCES.values()}
     assert len(keys) == 1, f"the rows do not carry the same sentences: {keys}"
     assert len(LOCALES) >= 8
@@ -372,6 +440,87 @@ def test_the_three_answers_stand_in_the_section_that_needs_them(code):
     assert text.index(added["model_has_an_owner"]) < bold, (
         f"{code}: the run-up no longer comes before the line it sets up"
     )
+
+
+@pytest.mark.parametrize("code", LOCALES)
+def test_every_manifesto_states_the_crisis_rule_where_the_conduct_rules_are(code):
+    """The rule that stops the agent when the person on the other side is in
+    trouble is normative — standard/guardrails.json has carried it as
+    `crisis-escalation` from the start — but the standard is what an adopter
+    reads and the manifesto is what a critic reads. It used to appear in only
+    one of those two.
+
+    Pinned to the last paragraph of section 3 rather than to the section alone,
+    because it earns its place by standing with the other conduct rules: the
+    agent introduces itself, never pretends to be a person, admits to being a
+    bot, and stops for someone in trouble. Anywhere else in the document it
+    reads as an afterthought."""
+    ids = [rail["id"] for rail in GUARDRAILS]
+    assert "crisis-escalation" in ids, "the manifesto would be stating a rule the standard dropped"
+    conduct = paragraphs(code, 3)[-1]
+    assert CRISIS[code] in conduct, (
+        f"{code}: the crisis rule is missing from the end of section 3"
+    )
+
+
+@pytest.mark.parametrize("code", LOCALES)
+def test_section_two_promises_nothing_about_the_law(code):
+    """Section 2 used to open "We are not going to break the law." Section 5
+    admits that running an agent breaks the platforms' terms of service. Terms
+    of service are not law, but two sections apart a reader sees a promise and
+    an admission and cannot tell them apart, so the promise went rather than the
+    document growing a paragraph on the distinction.
+
+    Counted rather than phrase-banned: what has to stay gone is a fourth line,
+    in whatever wording a translator would reach for, and three refusals is the
+    shape section 2 now has in every language."""
+    assert len(paragraphs(code, 2)) == 3, (
+        f"{code}: section 2 has {len(paragraphs(code, 2))} paragraphs, expected 3"
+    )
+
+
+@pytest.mark.parametrize("code", LOCALES)
+def test_every_manifesto_tells_the_reader_to_post_this_locales_badge(code):
+    """The badge is the one line of this project that ends up in other people's
+    profiles, so it is the one line that has to be readable without knowing what
+    E2EE stands for — and readable in the reader's own language.
+
+    Each locale's badge is its own compression of the standing rule the document
+    opens and closes with, so the badge and the manifesto say the same thing.
+    Pinned as a code span, because that is how section 7 offers it to be
+    copied."""
+    text = body(code)
+    assert BADGE_SHAPE.match(BADGES[code]), f"{code}: badge is not shaped like a badge"
+    assert f"`{BADGES[code]}`" in text, f"{code}: section 7 does not offer this badge"
+    posted = re.findall(r"`(🤖[^`]*)`", text)
+    assert posted == [BADGES[code]], f"{code}: the manifesto states {posted}"
+
+
+def test_the_badge_reads_the_same_wherever_it_is_restated():
+    """Three surfaces restate the English badge in prose — the manifesto, the
+    README and the prompt pack's quickstart — and site/copy/<lang>.json holds
+    the template the generator fills in. A badge that differs between any two of
+    them is worse than the jargon it replaced, because an adopter cannot tell
+    which one is the standard."""
+    for path in (ROOT / "README.md", ROOT / "promptpack" / "QUICKSTART.md"):
+        assert BADGES["en"] in path.read_text(encoding="utf-8"), (
+            f"{path.name} states a different badge"
+        )
+
+
+def test_no_surface_still_carries_the_retired_badge_jargon():
+    """"Non-E2EE" was left in English in all eight manifestos, the README, the
+    prompt pack and the page script at once. Banned everywhere rather than
+    checked where it happened to be, because that is how it survived."""
+    surfaces = scanned_files() + [
+        ROOT / "promptpack" / "QUICKSTART.md",
+        *sorted((ROOT / "site" / "copy").glob("*.json")),
+        *sorted((ROOT / "site" / "assets").glob("*.js")),
+    ]
+    for path in surfaces:
+        assert RETIRED_BADGE_JARGON not in path.read_text(encoding="utf-8"), (
+            f"{path.name} still says {RETIRED_BADGE_JARGON}"
+        )
 
 
 @pytest.mark.parametrize("code", LOCALES)

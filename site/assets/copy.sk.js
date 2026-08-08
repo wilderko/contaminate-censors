@@ -38,6 +38,7 @@ window.NOT_ME = {
     }
   ],
   "badge": {
+    "template": "🤖 Nešifrované = nie som to ja. Signal: @{handle}",
     "prompt": "Zadaj svoj Signal handle vyššie.",
     "invalid": "Iba písmená, číslice, bodka, podčiarkovník a spojovník.",
     "copied": "Skopírované",

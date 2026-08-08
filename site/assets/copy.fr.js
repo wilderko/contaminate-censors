@@ -38,6 +38,7 @@ window.NOT_ME = {
     }
   ],
   "badge": {
+    "template": "🤖 Pas chiffré = pas moi. Signal : @{handle}",
     "prompt": "Saisis ton identifiant Signal ci-dessus.",
     "invalid": "Lettres, chiffres, point, tiret bas et trait d'union uniquement.",
     "copied": "Copié",

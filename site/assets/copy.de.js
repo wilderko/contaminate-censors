@@ -38,6 +38,7 @@ window.NOT_ME = {
     }
   ],
   "badge": {
+    "template": "🤖 Nicht verschlüsselt = nicht ich. Signal: @{handle}",
     "prompt": "Gib oben dein Signal-Handle ein.",
     "invalid": "Nur Buchstaben, Ziffern, Punkt, Unterstrich und Bindestrich.",
     "copied": "Kopiert",

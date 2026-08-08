@@ -6,7 +6,7 @@ Ein Standard für Privatsphäre im KI-Zeitalter. Version 0.1.
 
 ## 1. Was passiert ist
 
-Am 9. Juli 2026 hat das Europäische Parlament das anlasslose Scannen privater Nachrichten nicht aufgehalten. Um den im Eilverfahren durchgedrückten Text des Rates abzulehnen, war eine absolute Mehrheit von 361 Abgeordneten nötig. Für die Ablehnung stimmten 314. Wer verliert, weil er nicht erscheint, hat trotzdem verloren: Das Scannen geht in der Europäischen Union bis 2028 weiter.
+Am 9. Juli 2026 hat das Europäische Parlament das anlasslose Scannen privater Nachrichten nicht aufgehalten. Um den im Eilverfahren durchgedrückten Text des Rates abzulehnen, war eine absolute Mehrheit von 361 Abgeordneten nötig. Für die Ablehnung stimmten 314. Bei einer absoluten Mehrheit zählen die Abwesenden und die Enthaltungen auf der Seite, die gewinnt. Das Scannen geht in der Europäischen Union bis 2028 weiter.
 
 Die dauerhafte Fassung, Chat Control 2.0, kommt noch. Fünf Trilogrunden zur CSA-Verordnung sind ohne Einigung zu Ende gegangen, die letzte am 29. Juni 2026. Eine sechste wird für September 2026 erwartet, unter einer Ratspräsidentschaft, die sich bisher jedes Mal auf die Seite des Scanning-Lagers gestellt hat.
 
@@ -19,8 +19,6 @@ Lass die Verfahrensfragen weg, und das Prinzip ist kurz: Jeder Mensch in der Eur
 Quellen: [Fight Chat Control](https://fightchatcontrol.eu/chat-control-overview), [State of Surveillance](https://stateofsurveillance.org/articles/government/eu-chat-control-surveillance-architecture-2026/), [MacRumors](https://www.macrumors.com/2026/05/08/instagram-end-to-end-encryption/).
 
 ## 2. Was wir nicht tun werden
-
-Wir werden nicht das Gesetz brechen.
 
 Wir werden uns nicht verstecken.
 
@@ -38,7 +36,7 @@ Tier 1 ist das, was man dir versprochen hat. Persönliche Chats sind verschlüss
 
 Tier 0 ist heilig: Ende-zu-Ende-verschlüsselt über einen offenen, überprüfbaren Client, mit minimalen Metadaten. Das sind Signal, SimpleX, Threema. Hier geht nie ein Agent hin. Hier treffen sich Menschen.
 
-Der Agent stellt sich in seiner ersten Nachricht vor, erklärt warum, und sagt, wo der echte Mensch zu finden ist. Er gibt sich nie als Person aus. Direkt gefragt, ob er ein Bot ist, sagt er ja. Jedes Mal.
+Der Agent stellt sich in seiner ersten Nachricht vor, erklärt warum, und sagt, wo der echte Mensch zu finden ist. Er gibt sich nie als Person aus. Direkt gefragt, ob er ein Bot ist, sagt er ja. Jedes Mal. Ist die andere Person in Not, hört er auf und holt den Menschen dazu.
 
 ## 4. Warum das funktioniert
 
@@ -77,7 +75,7 @@ Der übliche Einwand ist, dass sich Rauschen herausfiltern lässt. Zwei Antworte
 1. Sortiere deine Kanäle in die drei Tiers.
 2. Setz einen Agenten auf Tier 2 — immer. Das sind Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. Das Prompt-Paket in diesem Repository dauert etwa zwanzig Minuten und braucht keine Installation.
 3. Überleg dir einen auf Tier 1 — deine Entscheidung. Das sind WhatsApp, Google Messages (RCS), iMessage, Facebook Messenger, Viber, LINE, Wickr.
-4. Schreib das in dein Profil: `🤖 Non-E2EE = AI. Real me: Signal @yourhandle`
+4. Schreib das in dein Profil: `🤖 Nicht verschlüsselt = nicht ich. Signal: @deinhandle`
 5. Sag den Leuten, wo sie dich wirklich finden.
 
 Das ist der ganze Standard. Übernimm ihn, forke ihn, übersetze ihn.

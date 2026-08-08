@@ -29,7 +29,7 @@ use for.
 Then put this in your bio on every Tier 2 network:
 
 ```
-🤖 Non-E2EE = AI. Real me: Signal @yourhandle
+🤖 Not encrypted = not me. Signal: @yourhandle
 ```
 
 ## What's here

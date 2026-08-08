@@ -71,6 +71,7 @@
   "badge": {
     "heading": "Twoja plakietka",
     "intro": "Wrzuć to do bio na każdej sieci z Tier 2.",
+    "template": "🤖 Niezaszyfrowane = nie ja. Signal: @{handle}",
     "placeholder": "twój handle na Signalu",
     "label": "Twój handle na Signalu",
     "copy": "Kopiuj",

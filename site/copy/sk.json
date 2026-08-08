@@ -71,6 +71,7 @@
   "badge": {
     "heading": "Tvoj odznak",
     "intro": "Toto si daj do profilu na každej sieti z Tier 2.",
+    "template": "🤖 Nešifrované = nie som to ja. Signal: @{handle}",
     "placeholder": "tvoj Signal handle",
     "label": "Tvoj Signal handle",
     "copy": "Kopírovať",

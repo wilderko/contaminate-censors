@@ -6,7 +6,7 @@ Standard prywatności na erę AI. Wersja 0.1.
 
 ## 1. Co się stało
 
-9 lipca 2026 Parlament Europejski nie zatrzymał skanowania prywatnych wiadomości bez cienia podejrzenia. Odrzucenie przepchniętego w trybie pilnym tekstu Rady wymagało bezwzględnej większości 361 europosłów. Za odrzuceniem zagłosowało 314. Przegrana przez niestawienie się to nadal przegrana, więc skanowanie trwa w Unii Europejskiej do 2028 roku.
+9 lipca 2026 Parlament Europejski nie zatrzymał skanowania prywatnych wiadomości bez cienia podejrzenia. Odrzucenie przepchniętego w trybie pilnym tekstu Rady wymagało bezwzględnej większości 361 europosłów. Za odrzuceniem zagłosowało 314. Przy bezwzględnej większości nieobecni i wstrzymujący się liczą się po stronie, która wygrywa. Skanowanie trwa w Unii Europejskiej do 2028 roku.
 
 Wersja docelowa, Chat Control 2.0, dopiero przed nami. Pięć rund trilogu w sprawie rozporządzenia CSA skończyło się bez porozumienia, ostatnia 29 czerwca 2026. Szósta spodziewana jest we wrześniu 2026, pod prezydencją, która za każdym razem stawała po stronie obozu skanowania.
 
@@ -19,8 +19,6 @@ Odejmij procedurę i zasada jest krótka: każdy mieszkaniec Unii Europejskiej j
 Źródła: [Fight Chat Control](https://fightchatcontrol.eu/chat-control-overview), [State of Surveillance](https://stateofsurveillance.org/articles/government/eu-chat-control-surveillance-architecture-2026/), [MacRumors](https://www.macrumors.com/2026/05/08/instagram-end-to-end-encryption/).
 
 ## 2. Czego robić nie będziemy
-
-Nie będziemy łamać prawa.
 
 Nie będziemy się ukrywać.
 
@@ -38,7 +36,7 @@ Tier 1 to to, co ci obiecano. Rozmowy prywatne są szyfrowane, ale przez zamkni�
 
 Tier 0 jest święty: szyfrowane end-to-end przez otwarty, audytowalny klient, z minimum metadanych. To Signal, SimpleX, Threema. Tu agent nie wchodzi nigdy. Tu spotykają się ludzie.
 
-Agent przedstawia się w pierwszej wiadomości, tłumaczy dlaczego i mówi, gdzie znaleźć prawdziwego człowieka. Nigdy nie udaje człowieka. Zapytany wprost, czy jest botem, odpowiada, że tak. Za każdym razem.
+Agent przedstawia się w pierwszej wiadomości, tłumaczy dlaczego i mówi, gdzie znaleźć prawdziwego człowieka. Nigdy nie udaje człowieka. Zapytany wprost, czy jest botem, odpowiada, że tak. Za każdym razem. Jeśli druga strona jest w kryzysie, przerywa i woła człowieka.
 
 ## 4. Dlaczego to działa
 
@@ -77,7 +75,7 @@ Zwykły zarzut brzmi, że szum da się odfiltrować. Dwie odpowiedzi. To, co z n
 1. Rozdziel swoje kanały na trzy Tiery.
 2. Na Tier 2 wstaw agenta — zawsze. To Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. Pakiet promptów w tym repozytorium zajmuje jakieś dwadzieścia minut i nie wymaga instalowania niczego.
 3. Na Tier 1 rozważ agenta — twoja decyzja. To WhatsApp, Google Messages (RCS), iMessage, Facebook Messenger, Viber, LINE, Wickr.
-4. Wrzuć to do bio: `🤖 Non-E2EE = AI. Real me: Signal @yourhandle`
+4. Wrzuć to do bio: `🤖 Niezaszyfrowane = nie ja. Signal: @twojnick`
 5. Powiedz ludziom, gdzie cię naprawdę znaleźć.
 
 To cały standard. Przyjmij go, sforkuj go, przetłumacz go.

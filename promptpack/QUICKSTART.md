@@ -37,7 +37,7 @@ what makes the crisis rule work.
 ## 5. Post the badge (1 minute)
 
 ```
-🤖 Non-E2EE = AI. Real me: Signal @yourhandle
+🤖 Not encrypted = not me. Signal: @yourhandle
 ```
 
 Put it in your bio on every Tier 2 network. This is the part that actually

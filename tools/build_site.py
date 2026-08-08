@@ -169,6 +169,7 @@ REQUIRED = (
     "tier_policies.forbidden",
     "badge.heading",
     "badge.intro",
+    "badge.template",
     "badge.placeholder",
     "badge.label",
     "badge.copy",
@@ -189,7 +190,12 @@ OPTIONAL = ("manifesto.untranslated",)
 # The badge strings that only exist at runtime, and so have to be handed to the
 # script. badge.copy is not among them: it is the button's label in the markup,
 # and badge-ui.js reads it back off the button rather than being told it twice.
-BADGE_RUNTIME = ("prompt", "invalid", "copied", "select")
+#
+# badge.template is the badge itself, with {handle} where the reader's handle
+# goes. It is a translated line like any other — "Non-E2EE" was English jargon
+# on all eight pages — so it lives in the copy file and reaches badge.js from
+# here rather than being hard-coded once for every language.
+BADGE_RUNTIME = ("template", "prompt", "invalid", "copied", "select")
 
 SIDES = ("them", "agent")
 

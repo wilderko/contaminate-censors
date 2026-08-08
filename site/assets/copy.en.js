@@ -38,6 +38,7 @@ window.NOT_ME = {
     }
   ],
   "badge": {
+    "template": "🤖 Not encrypted = not me. Signal: @{handle}",
     "prompt": "Enter your Signal handle above.",
     "invalid": "Letters, digits, dot, underscore and hyphen only.",
     "copied": "Copied",

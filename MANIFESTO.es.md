@@ -6,7 +6,7 @@ Un estándar de privacidad para la era de la IA. Versión 0.1.
 
 ## 1. Qué ha pasado
 
-El 9 de julio de 2026 el Parlamento Europeo no paró el escaneo sin sospecha de los mensajes privados. Rechazar el texto del Consejo, tramitado por la vía rápida, exigía una mayoría absoluta de 361 eurodiputados. Solo 314 votaron a favor de rechazarlo. Perder por no presentarse sigue siendo perder, así que el escaneo continúa en la Unión Europea hasta 2028.
+El 9 de julio de 2026 el Parlamento Europeo no paró el escaneo sin sospecha de los mensajes privados. Rechazar el texto del Consejo, tramitado por la vía rápida, exigía una mayoría absoluta de 361 eurodiputados. Solo 314 votaron a favor de rechazarlo. En una mayoría absoluta, los ausentes y las abstenciones cuentan del lado que gana. El escaneo continúa en la Unión Europea hasta 2028.
 
 La versión permanente, Chat Control 2.0, todavía está por llegar. Cinco rondas de trílogo sobre el Reglamento CSA han terminado sin acuerdo, la última el 29 de junio de 2026. Se espera una sexta en septiembre de 2026, bajo una presidencia que se ha puesto siempre del lado del bloque que empuja el escaneo.
 
@@ -19,8 +19,6 @@ Quítale el procedimiento y el principio es corto: todo residente de la Unión E
 Fuentes: [Fight Chat Control](https://fightchatcontrol.eu/chat-control-overview), [State of Surveillance](https://stateofsurveillance.org/articles/government/eu-chat-control-surveillance-architecture-2026/), [MacRumors](https://www.macrumors.com/2026/05/08/instagram-end-to-end-encryption/).
 
 ## 2. Lo que no vamos a hacer
-
-No vamos a saltarnos la ley.
 
 No vamos a escondernos.
 
@@ -38,7 +36,7 @@ El Tier 1 es lo que te prometieron. Los chats personales van cifrados, pero a tr
 
 El Tier 0 es sagrado: cifrado de extremo a extremo a través de un cliente abierto y auditable, con metadatos mínimos. Son Signal, SimpleX, Threema. Aquí no entra nunca un agente. Aquí es donde se encuentran las personas.
 
-El agente se presenta en su primer mensaje, explica por qué, y dice dónde está la persona de verdad. Nunca se hace pasar por una persona. Si le preguntan directamente si es un bot, dice que sí. Todas las veces.
+El agente se presenta en su primer mensaje, explica por qué, y dice dónde está la persona de verdad. Nunca se hace pasar por una persona. Si le preguntan directamente si es un bot, dice que sí. Todas las veces. Si la persona del otro lado está en apuros, se detiene y avisa a la persona real.
 
 ## 4. Por qué funciona
 
@@ -77,7 +75,7 @@ La objeción de siempre es que el ruido se puede filtrar. Dos respuestas. Lo que
 1. Clasifica tus canales en los tres Tiers.
 2. Pon un agente en el Tier 2 — siempre. Son Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. El pack de prompts de este repositorio lleva unos veinte minutos y no necesita instalar nada.
 3. Plantéate uno en el Tier 1 — tú decides. Son WhatsApp, Google Messages (RCS), iMessage, Facebook Messenger, Viber, LINE, Wickr.
-4. Pon esto en tu bio: `🤖 Non-E2EE = AI. Real me: Signal @yourhandle`
+4. Pon esto en tu bio: `🤖 Sin cifrar = no soy yo. Signal: @tuusuario`
 5. Dile a la gente dónde encontrarte de verdad.
 
 Ese es el estándar entero. Adóptalo, forkéalo, tradúcelo.

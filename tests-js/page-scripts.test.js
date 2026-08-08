@@ -93,12 +93,32 @@ for (const locale of LOCALES) {
     assert.equal(nodes.get("badge-output").textContent, window.NOT_ME.badge.prompt);
   });
 
-  test(`${locale}: a handle produces the badge, not a message`, () => {
-    const { nodes } = loadPage(locale);
+  test(`${locale}: a handle produces this locale's own badge`, () => {
+    const { nodes, window } = loadPage(locale);
     const input = nodes.get("badge-input");
     input.value = "@jana.99";
     input.listeners.input();
-    assert.equal(nodes.get("badge-output").textContent, "🤖 Non-E2EE = AI. Real me: Signal @jana.99");
+    // The badge used to be one English string hard-coded in badge.js, so every
+    // language generated "Non-E2EE = AI" under a translated page. It is copy
+    // now, and this is the assertion that badge.js read the locale's copy
+    // rather than falling back to the English it still carries.
+    const expected = window.NOT_ME.badge.template.replace("{handle}", "jana.99");
+    assert.equal(nodes.get("badge-output").textContent, expected);
+    assert.match(expected, /^🤖 .+ = .+\. Signal ?: @jana\.99$/);
+  });
+
+  test(`${locale}: the badge is in this locale's own words`, () => {
+    const { window } = loadPage(locale);
+    const template = window.NOT_ME.badge.template;
+    if (locale === "en") {
+      assert.equal(template, "🤖 Not encrypted = not me. Signal: @{handle}");
+    } else {
+      assert.notEqual(
+        template,
+        "🤖 Not encrypted = not me. Signal: @{handle}",
+        "this locale is still generating the English badge"
+      );
+    }
   });
 
   test(`${locale}: a handle the standard rejects is refused in this locale's own words`, () => {

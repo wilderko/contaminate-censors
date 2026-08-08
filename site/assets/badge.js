@@ -4,7 +4,20 @@
 // README invites people to check the source, which means the source has to run.
 // Loaded before badge-ui.js, which reads buildBadge off the global scope.
 
-const BADGE_TEMPLATE = "🤖 Non-E2EE = AI. Real me: Signal @{handle}";
+// The badge is the one line an adopter copies into their bio, so it is
+// translated like everything else they read: each locale's wording is in its
+// copy file and arrives here on window.NOT_ME, assigned by copy.<lang>.js,
+// which every page loads before this script. The English wording below is the
+// fallback for a page opened without one — and the value this file states when
+// it is read on its own, which is how tests-js/badge.test.js evaluates it.
+const DEFAULT_BADGE_TEMPLATE = "🤖 Not encrypted = not me. Signal: @{handle}";
+
+const BADGE_TEMPLATE =
+  (typeof window !== "undefined" &&
+    window.NOT_ME &&
+    window.NOT_ME.badge &&
+    window.NOT_ME.badge.template) ||
+  DEFAULT_BADGE_TEMPLATE;
 
 const HANDLE = /^[A-Za-z0-9._-]{1,64}$/;
 

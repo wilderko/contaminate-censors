@@ -6,7 +6,7 @@
 
 ## 1. Čo sa stalo
 
-9. júla 2026 Európsky parlament nezastavil skenovanie súkromných správ bez akéhokoľvek podozrenia. Na odmietnutie zrýchlene pretlačeného textu Rady bola potrebná absolútna väčšina 361 europoslancov. Za odmietnutie ich hlasovalo len 314. Prehra z neúčasti je stále prehra, takže skenovanie pokračuje v Európskej únii do roku 2028.
+9. júla 2026 Európsky parlament nezastavil skenovanie súkromných správ bez akéhokoľvek podozrenia. Na odmietnutie zrýchlene pretlačeného textu Rady bola potrebná absolútna väčšina 361 europoslancov. Za odmietnutie ich hlasovalo len 314. Pri absolútnej väčšine sa neúčasť aj zdržanie sa hlasovania počítajú na stranu víťaza. Skenovanie pokračuje v Európskej únii do roku 2028.
 
 Tá trvalá verzia, Chat Control 2.0, ešte len príde. Päť kôl trialógu o nariadení CSA skončilo bez dohody, posledné 29. júna 2026. Šieste sa očakáva v septembri 2026, pod predsedníctvom, ktoré sa zakaždým postavilo na stranu tých, čo skenovanie presadzujú.
 
@@ -19,8 +19,6 @@ Keď si odmyslíš procedúru, princíp je krátky: každý obyvateľ Európskej
 Zdroje: [Fight Chat Control](https://fightchatcontrol.eu/chat-control-overview), [State of Surveillance](https://stateofsurveillance.org/articles/government/eu-chat-control-surveillance-architecture-2026/), [MacRumors](https://www.macrumors.com/2026/05/08/instagram-end-to-end-encryption/).
 
 ## 2. Čo robiť nebudeme
-
-Nebudeme porušovať zákon.
 
 Nebudeme sa skrývať.
 
@@ -38,7 +36,7 @@ Tier 1 je to, čo ti sľúbili. Osobné rozhovory sú šifrované, ale cez propr
 
 Tier 0 je posvätný: end-to-end šifrované cez otvoreného, auditovateľného klienta, s minimom metadát. Sú to Signal, SimpleX, Threema. Sem agent nevstúpi nikdy. Tu sa stretávajú ľudia.
 
-Agent sa v prvej správe predstaví, vysvetlí prečo a povie, kde nájdeš skutočného človeka. Nikdy sa nevydáva za človeka. Na priamu otázku, či je bot, odpovedá áno. Zakaždým.
+Agent sa v prvej správe predstaví, vysvetlí prečo a povie, kde nájdeš skutočného človeka. Nikdy sa nevydáva za človeka. Na priamu otázku, či je bot, odpovedá áno. Zakaždým. Ak je druhá strana v tiesni, prestane a odovzdá to človeku.
 
 ## 4. Prečo to funguje
 
@@ -77,7 +75,7 @@ Obvyklá námietka znie, že šum sa dá odfiltrovať. Dve odpovede. Náš výst
 1. Roztrieď svoje kanály do troch úrovní.
 2. Na Tier 2 nasaď agenta — vždy. Sú to Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. Balík promptov v tomto repozitári zaberie asi dvadsať minút a nemusíš nič inštalovať.
 3. Na Tier 1 zváž agenta — tvoje rozhodnutie. Sú to WhatsApp, Google Messages (RCS), iMessage, Facebook Messenger, Viber, LINE, Wickr.
-4. Do profilu si daj toto: `🤖 Non-E2EE = AI. Real me: Signal @yourhandle`
+4. Do profilu si daj toto: `🤖 Nešifrované = nie som to ja. Signal: @tvojhandle`
 5. Povedz ľuďom, kde ťa naozaj nájdu.
 
 To je celý štandard. Prijmi ho, forkni ho, prelož ho.

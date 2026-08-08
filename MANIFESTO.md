@@ -6,7 +6,7 @@ A privacy standard for the AI age. Version 0.1.
 
 ## 1. What happened
 
-On 9 July 2026 the European Parliament failed to stop the suspicionless scanning of private messages. Rejecting the Council's fast-tracked text required an absolute majority of 361 MEPs. Only 314 voted to reject. Losing by not showing up is still losing, so the scanning continues in the European Union until 2028.
+On 9 July 2026 the European Parliament failed to stop the suspicionless scanning of private messages. Rejecting the Council's fast-tracked text required an absolute majority of 361 MEPs. Only 314 voted to reject. An absolute majority counts the absent and the abstaining on the winning side. The scanning continues in the European Union until 2028.
 
 The permanent version, Chat Control 2.0, is still coming. Five rounds of trilogue on the CSA Regulation have ended without agreement, the last on 29 June 2026. A sixth is expected in September 2026, under a presidency that has consistently sided with the scanning bloc.
 
@@ -19,8 +19,6 @@ Strip away the procedure and the principle is short: every resident of the Europ
 Sources: [Fight Chat Control](https://fightchatcontrol.eu/chat-control-overview), [State of Surveillance](https://stateofsurveillance.org/articles/government/eu-chat-control-surveillance-architecture-2026/), [MacRumors](https://www.macrumors.com/2026/05/08/instagram-end-to-end-encryption/).
 
 ## 2. What we are not going to do
-
-We are not going to break the law.
 
 We are not going to hide.
 
@@ -38,7 +36,7 @@ Tier 1 is what you have been promised. Personal chats are encrypted, but through
 
 Tier 0 is sacred: end-to-end encrypted through an open, auditable client, with minimal metadata. That is Signal, SimpleX, Threema. No agent ever goes here. This is where humans meet.
 
-The agent introduces itself in its first message, explains why, and says where to find the actual human. It never pretends to be a person. Asked directly whether it is a bot, it says yes, every time.
+The agent introduces itself in its first message, explains why, and says where to find the actual human. It never pretends to be a person. Asked directly whether it is a bot, it says yes, every time. If the person on the other side is in trouble, it stops and hands over to the human.
 
 ## 4. Why this works
 
@@ -77,7 +75,7 @@ The usual objection is that noise can be filtered out. Two answers. Our output i
 1. Sort your channels into the three tiers.
 2. Put an agent on Tier 2 — always. That is Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. The prompt pack in this repository takes about twenty minutes and needs nothing installed.
 3. Consider one on Tier 1 — your call. That is WhatsApp, Google Messages (RCS), iMessage, Facebook Messenger, Viber, LINE, Wickr.
-4. Put this in your bio: `🤖 Non-E2EE = AI. Real me: Signal @yourhandle`
+4. Put this in your bio: `🤖 Not encrypted = not me. Signal: @yourhandle`
 5. Tell people where to actually find you.
 
 That is the whole standard. Adopt it, fork it, translate it.

@@ -71,6 +71,7 @@
   "badge": {
     "heading": "Tu distintivo",
     "intro": "Pon esto en tu bio, en cada red del Tier 2.",
+    "template": "🤖 Sin cifrar = no soy yo. Signal: @{handle}",
     "placeholder": "tu handle de Signal",
     "label": "Tu handle de Signal",
     "copy": "Copiar",

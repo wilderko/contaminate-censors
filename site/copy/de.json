@@ -71,6 +71,7 @@
   "badge": {
     "heading": "Dein Abzeichen",
     "intro": "Schreib das in dein Profil, auf jedem Netz aus Tier 2.",
+    "template": "🤖 Nicht verschlüsselt = nicht ich. Signal: @{handle}",
     "placeholder": "dein Signal-Handle",
     "label": "Dein Signal-Handle",
     "copy": "Kopieren",

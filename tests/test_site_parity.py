@@ -266,7 +266,17 @@ ON_THE_PAGE = (
     "colophon",
 )
 
-IN_THE_SCRIPT = ("badge.prompt", "badge.invalid", "badge.copied", "badge.select")
+IN_THE_SCRIPT = (
+    "badge.template",
+    "badge.prompt",
+    "badge.invalid",
+    "badge.copied",
+    "badge.select",
+)
+
+# The badge as section 7 offers it to be copied: a code span opening with the
+# robot. One per manifesto.
+BADGE_SPAN = re.compile(r"`(🤖[^`]*)`")
 
 
 def test_every_page_carries_its_own_locales_copy_in_every_section():
@@ -285,6 +295,43 @@ def test_every_strings_file_carries_the_runtime_copy():
             assert json.dumps(at(copy(code), path), ensure_ascii=False)[1:-1] in body, (
                 f"{code}: {path} never reaches the browser"
             )
+
+
+def test_every_badge_generator_produces_the_badge_its_own_manifesto_states():
+    """The badge lives in two places on every page — printed in step 4 of the
+    manifesto, and generated from the reader's own handle by the form below it —
+    and the two used to be one hard-coded English string in badge.js and eight
+    hand-written lines in the manifestos. This is the assertion that they are
+    now the same sentence: the locale's template with an example handle in it is
+    exactly the line its manifesto tells the reader to post.
+
+    The handle is read out of the manifesto rather than tabulated here, so a
+    locale is free to write the placeholder in its own language — and it still
+    has to be a handle the generator would accept, or the printed badge is
+    advertising something the form would refuse."""
+    for code in LOCALES:
+        template = at(copy(code), "badge.template")
+        assert "{handle}" in template, f"{code}: the template has nowhere to put a handle"
+        assert template.endswith("{handle}"), f"{code}: the handle is not the last thing in the badge"
+        assert template.startswith("🤖 "), f"{code}: the badge lost the robot"
+        assert " = " in template, f"{code}: the badge lost the equation it is built on"
+        assert "Signal" in template, f"{code}: the badge does not point at Signal"
+
+        source, translated = build_site.manifesto_source(code)
+        assert translated, f"{code} has no manifesto of its own to agree with"
+        printed = BADGE_SPAN.findall(source.read_text(encoding="utf-8"))
+        assert len(printed) == 1, f"{code}: manifesto states {len(printed)} badges"
+
+        prefix = template[: -len("{handle}")]
+        assert printed[0].startswith(prefix), (
+            f"{code}: the manifesto's badge is not the generator's:\n"
+            f"  manifesto {printed[0]!r}\n  template  {template!r}"
+        )
+        handle = printed[0][len(prefix) :]
+        assert re.fullmatch(r"[A-Za-z0-9._-]{1,64}", handle), (
+            f"{code}: the manifesto's example handle {handle!r} is one the "
+            "badge generator would reject"
+        )
 
 
 def test_a_locale_whose_manifesto_is_not_translated_says_so_on_the_page():

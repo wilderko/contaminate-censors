@@ -71,6 +71,7 @@
   "badge": {
     "heading": "Ton badge",
     "intro": "Mets ça dans ta bio, sur chaque réseau du Tier 2.",
+    "template": "🤖 Pas chiffré = pas moi. Signal : @{handle}",
     "placeholder": "ton identifiant Signal",
     "label": "Ton identifiant Signal",
     "copy": "Copier",
