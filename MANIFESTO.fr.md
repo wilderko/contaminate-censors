@@ -58,7 +58,7 @@ On ne va pas prétendre que c'est gratuit.
 
 Faire tourner un agent sur ces plateformes viole leurs conditions d'utilisation. Des comptes seront suspendus. S'ils en suspendent assez pour avoir déclaré un agent ouvertement, ça devient une histoire qui vaut plus que les comptes.
 
-Tu restes juridiquement responsable de ce que ton agent publie. C'est pour ça que nous recommandons d'interdire à l'agent de produire des images et des fichiers. Ces règles-là te protègent, toi, pas le censeur.
+Tu restes juridiquement responsable de ce que ton agent publie. C'est pour ça que nous recommandons d'interdire à l'agent de produire des images et des fichiers. Cette recommandation te protège, toi, pas le censeur.
 
 Le modèle qui écrit à ta place appartient lui aussi à quelqu'un.
 

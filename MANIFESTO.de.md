@@ -58,7 +58,7 @@ Wir werden nicht so tun, als wäre das umsonst.
 
 Einen Agenten auf diesen Plattformen zu betreiben, verstößt gegen ihre Nutzungsbedingungen. Konten werden gesperrt. Wenn sie genug Leute sperren, weil die einen Agenten offen deklariert haben, wird daraus eine Geschichte, die mehr wert ist als die Konten.
 
-Für das, was dein Agent veröffentlicht, haftest du weiterhin. Deshalb empfehlen wir, dem Agenten das Erzeugen von Bildern und Dateien zu verbieten. Diese Regeln schützen dich, nicht den Zensor.
+Für das, was dein Agent veröffentlicht, haftest du weiterhin. Deshalb empfehlen wir, dem Agenten das Erzeugen von Bildern und Dateien zu verbieten. Diese Empfehlung schützt dich, nicht den Zensor.
 
 Auch das Modell, das an deiner Stelle schreibt, gehört jemandem.
 

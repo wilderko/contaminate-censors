@@ -58,7 +58,7 @@ Non faremo finta che sia gratis.
 
 Far girare un agente su queste piattaforme viola i loro termini di servizio. Ci saranno account sospesi. Se ne sospendono abbastanza per aver dichiarato un agente apertamente, diventa una storia che vale più degli account.
 
-Di quello che il tuo agente pubblica rispondi legalmente tu. Per questo consigliamo di vietare all'agente di produrre immagini e file. Quelle regole proteggono te, non il censore.
+Di quello che il tuo agente pubblica rispondi legalmente tu. Per questo consigliamo di vietare all'agente di produrre immagini e file. Quella raccomandazione protegge te, non il censore.
 
 Anche il modello che scrive al posto tuo è di qualcuno.
 

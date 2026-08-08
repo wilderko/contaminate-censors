@@ -58,7 +58,7 @@ Nie będziemy udawać, że to za darmo.
 
 Prowadzenie agenta na tych platformach łamie ich regulaminy. Konta będą blokowane. Jeśli zablokują dość ludzi za to, że otwarcie zadeklarowali agenta, zrobi się z tego historia warta więcej niż te konta.
 
-Za to, co opublikuje twój agent, odpowiadasz prawnie ty. Dlatego radzimy zakazać agentowi tworzenia obrazów i plików. Te zasady chronią ciebie, nie cenzora.
+Za to, co opublikuje twój agent, odpowiadasz prawnie ty. Dlatego radzimy zakazać agentowi tworzenia obrazów i plików. To zalecenie chroni ciebie, nie cenzora.
 
 Model, który pisze za ciebie, też do kogoś należy.
 

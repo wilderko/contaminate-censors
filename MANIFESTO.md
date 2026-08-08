@@ -58,7 +58,7 @@ We are not going to pretend this is free.
 
 Running an agent on these platforms breaks their terms of service. Accounts will be suspended. If they suspend enough people for openly declaring an agent, that becomes a story worth more than the accounts.
 
-You stay legally responsible for what your agent publishes. That is why we recommend forbidding the agent from producing images and files. Those rules protect you, not the censor.
+You stay legally responsible for what your agent publishes. That is why we recommend forbidding the agent from producing images and files. That rule protects you, not the censor.
 
 The model writing in your place belongs to somebody too.
 

@@ -58,7 +58,7 @@ No vamos a fingir que esto sale gratis.
 
 Poner un agente en estas plataformas incumple sus condiciones de uso. Habrá cuentas suspendidas. Si suspenden a bastante gente por declarar un agente abiertamente, eso se convierte en una historia que vale más que las cuentas.
 
-De lo que publique tu agente respondes legalmente tú. Por eso recomendamos prohibirle al agente producir imágenes y archivos. Esas reglas te protegen a ti, no al censor.
+De lo que publique tu agente respondes legalmente tú. Por eso recomendamos prohibirle al agente producir imágenes y archivos. Esa recomendación te protege a ti, no al censor.
 
 El modelo que escribe en tu lugar también es de alguien.
 

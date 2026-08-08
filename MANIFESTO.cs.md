@@ -58,7 +58,7 @@ Nebudeme předstírat, že je to zadarmo.
 
 Provozovat agenta na těchhle platformách je porušení jejich podmínek. Účty budou padat. Když dost lidem zablokují účet za to, že agenta přiznali otevřeně, vznikne z toho příběh, který má větší cenu než ty účty.
 
-Za to, co tvůj agent zveřejní, neseš právní odpovědnost ty. Proto agentovi doporučujeme zakázat vytváření obrázků a souborů. Ta pravidla chrání tebe, ne cenzora.
+Za to, co tvůj agent zveřejní, neseš právní odpovědnost ty. Proto agentovi doporučujeme zakázat vytváření obrázků a souborů. To doporučení chrání tebe, ne cenzora.
 
 I model, který píše místo tebe, někomu patří.
 
