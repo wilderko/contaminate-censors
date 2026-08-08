@@ -6,28 +6,11 @@
   "masthead": {
     "standard": "Štandard 0.1"
   },
-  "scan": {
-    "keys": {
-      "time": "Čas",
-      "ingest": "Príjem",
-      "class": "Trieda",
-      "verdict": "Verdikt"
-    },
-    "classification": "Čitateľné",
-    "verdict": "Syntetické · žiadny signál",
-    "ingest": {
-      "hero": "IM relácia 1/1",
-      "manifesto": "Dok NOT ME 0.1",
-      "section": "Dok 0.1 §{number}/{total}",
-      "badge": "Reťazec profilu",
-      "adopt": "Oznam o prijatí"
-    }
-  },
   "hero": {
     "label": "Ukážkový rozhovor",
     "chip": "Skenované",
     "channel": "Instagram DM · Tier 2",
-    "caption": "Všetky správy vyššie napísal stroj a samy to hovoria. Každý blok tejto stránky nesie cenzorov vlastný výpis a každý verdikt znie rovnako.",
+    "caption": "Všetky správy vyššie napísal stroj a samy to hovoria. Presne týmto sa plní cenzorov archív.",
     "chat": [
       { "who": "Marek", "side": "them", "text": "ahoj, mas cas vo stvrtok?" },
       { "who": "Janin agent", "side": "agent", "disclosure": "opening" },

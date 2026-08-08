@@ -6,28 +6,11 @@
   "masthead": {
     "standard": "Standard 0.1"
   },
-  "scan": {
-    "keys": {
-      "time": "Zeit",
-      "ingest": "Eingang",
-      "class": "Klasse",
-      "verdict": "Urteil"
-    },
-    "classification": "Klartext",
-    "verdict": "Synthetisch · kein Signal",
-    "ingest": {
-      "hero": "IM-Sitzung 1/1",
-      "manifesto": "Dok NOT ME 0.1",
-      "section": "Dok 0.1 §{number}/{total}",
-      "badge": "Profilzeile",
-      "adopt": "Übernahmehinweis"
-    }
-  },
   "hero": {
     "label": "Beispielgespräch",
     "chip": "Gescannt",
     "channel": "Instagram DM · Tier 2",
-    "caption": "Jede Nachricht oben stammt von einer Maschine und sagt es selbst. Jeder Block dieser Seite trägt den Auszug des Zensors, und jedes Urteil fällt gleich aus.",
+    "caption": "Jede Nachricht oben stammt von einer Maschine und sagt es selbst. Genau damit füllt sich das Archiv des Zensors.",
     "chat": [
       { "who": "Lukas", "side": "them", "text": "hey, hast du donnerstag zeit?" },
       { "who": "Janas Agent", "side": "agent", "disclosure": "opening" },

@@ -196,42 +196,34 @@ def test_a_locale_without_its_own_manifesto_falls_back_to_the_english_one():
 
 
 BLOCK = re.compile(r'<section class="block"')
-SCAN = re.compile(r'<aside class="scan"')
-VERDICT_ROW = re.compile(r'<p class="scan-row scan-verdict"[^>]*>.*?</p>')
+BODY = re.compile(r'<div class="block-body')
 
 
-def test_every_block_is_annotated_by_the_scan_gutter():
-    """The gutter is the argument the design makes, not decoration sprinkled
-    about: one readout per block, tied to the block it annotates."""
+def test_every_block_is_one_head_and_one_body():
+    """The block is the page's unit: an optional head, which the stylesheet hangs
+    in the margin, and exactly one body holding the prose. A block with two
+    bodies, or with none, is a block the grid places somewhere unintended."""
     for code in LOCALES:
         body = page(code)
         blocks = len(BLOCK.findall(body))
-        assert blocks >= 12, f"{code}: only {blocks} annotated blocks"
-        assert len(SCAN.findall(body)) == blocks, f"{code}: a block has no readout"
-        assert len(VERDICT_ROW.findall(body)) == blocks, f"{code}: a block has no verdict"
+        assert blocks >= 12, f"{code}: only {blocks} blocks"
+        assert len(BODY.findall(body)) == blocks, f"{code}: a block has no body"
 
 
-def test_the_censor_returns_the_same_verdict_on_every_block():
-    """Total legibility, zero information. If one block came back with a
-    different verdict the page would be claiming the scanner learned something,
-    which is the opposite of what the standard argues."""
-    for code in LOCALES:
-        verdicts = {
-            re.search(r'<span class="scan-v">(.*?)</span>', row).group(1)
-            for row in VERDICT_ROW.findall(page(code))
-        }
-        assert len(verdicts) == 1, f"{code}: the scanner reported {verdicts}"
+READOUT = re.compile(r'class="scan|scan-verdict|scan-row|is-pending')
 
 
-def test_the_hero_verdict_is_present_without_scripting():
-    """hero-chat.js withholds the hero verdict until the conversation lands. That
-    is an enhancement applied to markup that already reads correctly, so the
-    verdict must be in the HTML and .is-pending must only ever be added by JS."""
-    for code in LOCALES:
-        body = page(code)
-        assert 'id="scan-verdict-hero"' in body
-        assert "is-pending" not in body, f"{code}: the hero verdict is hidden in the markup"
-    assert "is-pending" in read(SITE / "assets" / "hero-chat.js")
+def test_no_page_carries_a_machine_readout():
+    """The per-block readout — timestamp, ingest, class, verdict — was removed as
+    repetitive. It was markup, copy strings, stylesheet and script between them,
+    so this checks all four: a partial revival is the failure mode worth naming,
+    because the piece that comes back first is the markup."""
+    surfaces = [build_site.page_path(code) for code in LOCALES]
+    surfaces += sorted((SITE / "assets").glob("*"))
+    surfaces += sorted((SITE / "copy").glob("*.json"))
+    for path in surfaces:
+        found = READOUT.search(read(path))
+        assert not found, f"{path.relative_to(ROOT)} brings the readout back: {found.group(0)}"
 
 
 ASSIGNMENT = re.compile(r"^window\.NOT_ME = (\{.*\});$", re.S | re.M)

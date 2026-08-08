@@ -6,28 +6,11 @@
   "masthead": {
     "standard": "Standard 0.1"
   },
-  "scan": {
-    "keys": {
-      "time": "Heure",
-      "ingest": "Entrée",
-      "class": "Classe",
-      "verdict": "Verdict"
-    },
-    "classification": "En clair",
-    "verdict": "Synthétique · aucun signal",
-    "ingest": {
-      "hero": "Session IM 1/1",
-      "manifesto": "Doc NOT ME 0.1",
-      "section": "Doc 0.1 §{number}/{total}",
-      "badge": "Chaîne de profil",
-      "adopt": "Avis d'adoption"
-    }
-  },
   "hero": {
     "label": "Conversation d'exemple",
     "chip": "Analysé",
     "channel": "Instagram DM · Tier 2",
-    "caption": "Chaque message ci-dessus est écrit par une machine, et le dit lui-même. Chaque bloc de cette page porte le relevé du censeur, et chaque verdict revient identique.",
+    "caption": "Chaque message ci-dessus est écrit par une machine, et le dit lui-même. C'est de ça que se remplit l'archive du censeur.",
     "chat": [
       { "who": "Camille", "side": "them", "text": "coucou, t'es libre jeudi ?" },
       { "who": "L'agent de Jana", "side": "agent", "disclosure": "opening" },

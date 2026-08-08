@@ -1,12 +1,12 @@
-/* NOT ME — the censor's readout.
+/* NOT ME — a document that hides nothing.
  *
- * The page hides nothing. It shows every word in full and annotates it in the
- * margin the way a scanning system would: timestamp, ingest, classification,
- * verdict. The verdict never changes. Total legibility, zero information.
+ * The page is one column of prose set to a reading measure, with each section's
+ * own title hung in the left margin beside it. The margin is an index: it tells
+ * you where you are in the document and it says something different every time.
  *
  * Two deliberate choices carry the argument:
  *   1. The palette is the apparatus's own — EU reflex blue for structure, a
- *      machine magenta for anything flagged as synthetic.
+ *      machine magenta for anything the standard marks as synthetic.
  *   2. Machine text is monospace, human text is sans. You can see at a glance
  *      which words came from a machine.
  *
@@ -36,10 +36,21 @@
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", "DejaVu Sans Mono", monospace;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
 
-  --shell: 52rem;
-  --gutter: 14rem;
-  --gutter-gap: 2.5rem;
-  --scan-key: 4rem;        /* fits the longest key any locale uses: EINGANG measures 59px in 64px */
+  /* The measure is the page. Everything else is derived from it, so there is
+   * one number to change and nothing that can fall out of step with it.
+   *
+   * --measure is the width of the prose column: ~66 characters of this font at
+   * this size, measured in a browser rather than guessed from `ch`, which is
+   * the width of a digit and far wider than the average letter.
+   * --rail is the margin the section heads hang in, --inset the distance from
+   * the edge of the sheet to the text, and --shell the sheet itself. Rules —
+   * the masthead, the line between blocks, the colophon — span the shell; text
+   * never leaves the measure. */
+  --measure: 35rem;
+  --rail: 10rem;
+  --rail-gap: 2.25rem;
+  --inset: calc(var(--rail) + var(--rail-gap));
+  --shell: calc(var(--measure) + 2 * var(--inset));
 }
 
 @media (prefers-color-scheme: dark) {
@@ -74,10 +85,16 @@ body {
 main,
 .colophon { max-width: var(--shell); margin-left: auto; margin-right: auto; }
 
+/* The three parts of the page that are not blocks are inset to the measure, so
+ * the masthead, the cover and the colophon start on the same vertical line as
+ * every paragraph under them while their rules still span the sheet. */
+.docline,
+.cover,
+.colophon { padding-left: var(--inset); padding-right: var(--inset); }
+
 /* ---- machine/utility type ------------------------------------------------ */
 
 .docline,
-.scan,
 h2,
 .chat-head,
 .msg .who,
@@ -88,7 +105,6 @@ button,
 .badge-note { font-family: var(--mono); }
 
 .docline,
-.scan,
 .chat-head,
 .msg .who,
 .tier .policy,
@@ -108,7 +124,8 @@ button,
   flex-wrap: wrap;
   gap: 0.5rem 1.5rem;
   margin: 0;
-  padding: 1.5rem 0 0.7rem;
+  padding-top: 1.5rem;
+  padding-bottom: 0.7rem;
   color: var(--ink-soft);
 }
 
@@ -127,7 +144,7 @@ button,
 
 /* ---- cover --------------------------------------------------------------- */
 
-.cover { padding: 2.75rem 0 2.5rem; }
+.cover { padding-top: 2.75rem; padding-bottom: 2.5rem; }
 
 .display {
   font-family: var(--mono);
@@ -148,53 +165,39 @@ button,
   max-width: 46ch;
 }
 
-/* ---- the scan gutter ----------------------------------------------------- */
-/* Real markup, tied to the block it annotates. On a narrow screen it collapses
- * to a log line above the block rather than disappearing: the gutter is the
- * argument, so it is not the part that gets dropped on a phone. */
+/* ---- blocks and their marginal heads ------------------------------------- */
+/* Two tracks and an empty third, so the prose sits in the middle of the sheet
+ * rather than off to one side of it: head, measure, and the mirror of the head.
+ * The head sticks while its own section is being read, which is what makes the
+ * margin worth having — it answers "which section is this" at any scroll
+ * position without repeating itself. */
 
 .block {
   display: grid;
-  grid-template-columns: var(--gutter) minmax(0, 1fr);
-  column-gap: var(--gutter-gap);
-  padding: 2.5rem 0;
+  grid-template-columns: var(--rail) minmax(0, var(--measure)) var(--rail);
+  column-gap: var(--rail-gap);
+  padding: 2.75rem 0;
   border-top: 1px solid var(--rule);
 }
 
-.block:first-child { border-top: 0; padding-top: 0; }
+.block:first-child { border-top: 0; padding-top: 0.5rem; }
 
-.scan {
+/* In the margin the head is set a size down and tracked a little tighter than
+ * the same words would be over the text: eight languages have to wrap inside a
+ * fixed rail, and "WHAT WE ARE NOT GOING TO DO" is the one that decides it. */
+.block > h2 {
+  grid-column: 1;
   align-self: start;
   position: sticky;
   top: 1.75rem;
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
   border-left: 2px solid var(--eu);
-  padding-left: 0.85rem;
-  color: var(--ink-soft);
+  padding-left: 0.8rem;
 }
 
-.scan-row { display: flex; gap: 0.6rem; margin: 0; }
-.scan-k { flex: 0 0 var(--scan-key); color: var(--ink-soft); }
-.scan-v { color: var(--ink); }
-.scan-verdict .scan-v { color: var(--flag-ink); font-weight: 700; }
-
-/* The verdict is the conclusion, so it gets the full width of the gutter
- * rather than the key/value split the other rows use: "SYNTHETIC · NO SIGNAL"
- * does not fit beside its own label. */
-.scan-verdict { display: block; }
-.scan-verdict .scan-k,
-.scan-verdict .scan-v { display: block; }
-
-/* The verdict is written into the HTML, so with scripting off it is simply
- * there. hero-chat.js adds .is-pending on load and removes it a beat after the
- * last message lands, so the machine is seen to conclude. The value keeps its
- * space while hidden, so nothing below it moves when the verdict lands. */
-.scan-verdict .scan-v { transition: opacity 260ms linear; }
-.scan-verdict.is-pending .scan-v { opacity: 0; }
-.scan-verdict.is-pending .scan-k::after { content: " \2026"; }
-
+.block-body { grid-column: 2; }
 .block-body > *:first-child { margin-top: 0; }
-.block-body p,
-.block-body li { max-width: 68ch; }
 
 /* ---- section headings ---------------------------------------------------- */
 
@@ -207,9 +210,17 @@ h2 {
   color: var(--ink);
 }
 
+/* In the margin the number leads, at the size of the tier numerals, and the
+ * title sits under it. The pair is the index; the numeral is what you find
+ * your place by. */
 h2 .h2-n {
+  display: block;
+  font-size: 2.2rem;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 0.9;
+  margin-bottom: 0.45rem;
   color: var(--eu);
-  margin-right: 0.7rem;
 }
 
 /* ---- hero transcript ----------------------------------------------------- */
@@ -411,7 +422,7 @@ button {
   color: var(--ink-soft);
 }
 
-.colophon p { margin: 0; max-width: 68ch; }
+.colophon p { margin: 0; }
 
 /* ---- links and focus ----------------------------------------------------- */
 
@@ -424,30 +435,32 @@ a { color: var(--eu); text-underline-offset: 0.2em; text-decoration-thickness: 1
 
 /* ---- narrow screens ------------------------------------------------------ */
 
-@media (max-width: 58rem) {
+/* Below the width the margin needs, the rail collapses to nothing: --inset and
+ * --shell are derived from it, so the sheet becomes exactly the measure and the
+ * heads stack above the prose they name. One declaration moves the whole
+ * layout, because the layout is one number. */
+@media (max-width: 63rem) {
+  :root { --rail: 0rem; --rail-gap: 0rem; }
+
   .block {
     display: block;
-    padding: 2rem 0;
+    padding: 2.25rem 0;
   }
 
-  /* The readout becomes a log line above the block it annotates. */
-  .scan {
+  .block > h2 {
     position: static;
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: 1.1rem;
-    row-gap: 0;
+    font-size: 0.82rem;
+    letter-spacing: 0.14em;
     border-left: 0;
-    border-top: 2px solid var(--eu);
-    padding: 0.5rem 0 0.7rem;
-    margin-bottom: 1.5rem;
+    padding-left: 0;
   }
 
-  /* Collapsed to a log line, the verdict goes back inline with the others. */
-  .scan-k { flex: 0 0 auto; }
-  .scan-verdict { display: flex; }
-  .scan-verdict .scan-k,
-  .scan-verdict .scan-v { display: inline; }
+  h2 .h2-n {
+    display: inline;
+    font-size: inherit;
+    letter-spacing: inherit;
+    margin: 0 0.7rem 0 0;
+  }
 
   .msg.agent { margin-left: 1.25rem; }
 }

@@ -233,12 +233,6 @@ ON_THE_PAGE = (
     "page.title",
     "page.description",
     "masthead.standard",
-    "scan.classification",
-    "scan.verdict",
-    "scan.ingest.hero",
-    "scan.ingest.manifesto",
-    "scan.ingest.badge",
-    "scan.ingest.adopt",
     "hero.label",
     "hero.chip",
     "hero.channel",
@@ -268,10 +262,6 @@ def test_every_page_carries_its_own_locales_copy_in_every_section():
         for path in ON_THE_PAGE:
             value = build_site.escape(at(page_copy, path))
             assert value in body, f"{code}: {path} is not on the page"
-        for key, label in page_copy["scan"]["keys"].items():
-            assert f'<span class="scan-k">{build_site.escape(label)}</span>' in body, (
-                f"{code}: the {key} row of the readout is not labelled from the copy file"
-            )
 
 
 def test_every_strings_file_carries_the_runtime_copy():
@@ -408,7 +398,7 @@ def raises(code, page_copy, needle):
 def test_a_locale_missing_a_string_fails_loudly():
     """Every string a page needs is checked before anything is rendered, so the
     seventh translator finds out from the build and not from the page."""
-    for path in ("hero.caption", "badge.copied", "scan.keys.verdict", "colophon"):
+    for path in ("hero.caption", "badge.copied", "masthead.standard", "colophon"):
         raises("en", missing("en", path), f"missing ['{path}']")
 
 

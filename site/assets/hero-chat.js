@@ -12,10 +12,6 @@
 const HERO_SCRIPT = (window.NOT_ME && window.NOT_ME.chat) || [];
 
 const host = document.getElementById("hero-chat");
-// The scan gutter beside the hero holds its verdict back until the conversation
-// has finished arriving, so the machine is seen to conclude rather than to have
-// concluded before it read anything.
-const verdict = document.getElementById("scan-verdict-hero");
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function addMessage(entry) {
@@ -31,23 +27,13 @@ function addMessage(entry) {
   host.append(wrapper);
 }
 
-function settle() {
-  if (verdict) verdict.classList.remove("is-pending");
-}
-
 if (reduced) {
-  // End state, immediately: every message present, verdict already filed.
+  // End state, immediately: every message present.
   HERO_SCRIPT.forEach(addMessage);
 } else {
-  // The verdict is written into the HTML so it survives with scripting off;
-  // withholding it is the enhancement, not the default.
-  if (verdict) verdict.classList.add("is-pending");
   let index = 0;
   const tick = () => {
-    if (index >= HERO_SCRIPT.length) {
-      setTimeout(settle, 900);
-      return;
-    }
+    if (index >= HERO_SCRIPT.length) return;
     addMessage(HERO_SCRIPT[index]);
     index += 1;
     setTimeout(tick, Math.min(2600, 700 + HERO_SCRIPT[index - 1].text.length * 12));

@@ -6,28 +6,11 @@
   "masthead": {
     "standard": "Standard 0.1"
   },
-  "scan": {
-    "keys": {
-      "time": "T",
-      "ingest": "Ingest",
-      "class": "Class",
-      "verdict": "Verdict"
-    },
-    "classification": "Plaintext",
-    "verdict": "Synthetic · no signal",
-    "ingest": {
-      "hero": "IM session 1/1",
-      "manifesto": "Doc NOT ME 0.1",
-      "section": "Doc 0.1 §{number}/{total}",
-      "badge": "Profile string",
-      "adopt": "Adoption notice"
-    }
-  },
   "hero": {
     "label": "Example conversation",
     "chip": "Scanned",
     "channel": "Instagram DM · Tier 2",
-    "caption": "Every message above is machine-generated, and says so. Each block on this page carries the censor's own readout, and every verdict comes back the same.",
+    "caption": "Every message above is machine-generated, and says so. This is what the censor's archive fills up with.",
     "chat": [
       { "who": "Marek", "side": "them", "text": "hey, u free thursday?" },
       { "who": "Jana's agent", "side": "agent", "disclosure": "opening" },

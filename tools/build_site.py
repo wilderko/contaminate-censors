@@ -13,9 +13,9 @@ So there is one page template — this file — and three sources of text:
                      each locale calls itself by. Never re-typed onto a page.
   MANIFESTO*.md      the manifesto prose, one file per locale. A locale without
                      one falls back to English and must say so on the page.
-  site/copy/<code>.json   the page's own chrome: hero caption, scan-gutter
-                     labels, badge section, adopt section, colophon. This is
-                     site copy, not the standard, so it lives with the site.
+  site/copy/<code>.json   the page's own chrome: hero caption, badge section,
+                     adopt section, colophon. This is site copy, not the
+                     standard, so it lives with the site.
 
 Adding a language is: add the locale to standard/*.json (done for eight
 already), write site/copy/<code>.json, optionally write MANIFESTO.<code>.md,
@@ -77,17 +77,6 @@ EM = re.compile(r"\*([^*]+)\*")
 
 PLACEHOLDER = re.compile(r"<[A-Z][A-Z0-9_]*>")
 
-# The scan gutter reads as one continuous machine log down the page: the hero at
-# 09:41:02, the manifesto sections from 09:41:20 in four-second steps, the badge
-# and adopt blocks after the document ends. The readout is machine output, so it
-# is generated rather than typed out per block per language.
-HERO_TIME = "09:41:02.118"
-MANIFESTO_TIME = "09:41:16.330"
-BADGE_TIME = "09:42:05.774"
-ADOPT_TIME = "09:42:09.118"
-SCAN_BASE_SECOND = 20
-SCAN_STEP = 4
-
 # Every string a locale's copy file has to carry, as dotted paths. Checked
 # before anything is rendered, so a half-translated locale fails with the list
 # of what is missing instead of shipping a page with holes in it.
@@ -95,17 +84,6 @@ REQUIRED = (
     "page.title",
     "page.description",
     "masthead.standard",
-    "scan.keys.time",
-    "scan.keys.ingest",
-    "scan.keys.class",
-    "scan.keys.verdict",
-    "scan.classification",
-    "scan.verdict",
-    "scan.ingest.hero",
-    "scan.ingest.manifesto",
-    "scan.ingest.section",
-    "scan.ingest.badge",
-    "scan.ingest.adopt",
     "hero.label",
     "hero.chip",
     "hero.channel",
@@ -278,12 +256,6 @@ def check_copy(code, page):
             if not isinstance(value, str) or not value.strip():
                 problems.append(f"{path} is not a non-empty string")
 
-    if "scan.ingest.section" in present:
-        template = page["scan"]["ingest"]["section"]
-        for field in ("{number}", "{total}"):
-            if field not in template:
-                problems.append(f"scan.ingest.section has no {field}")
-
     for tier in TIERS:
         policy = tier["agent_policy"]
         if f"tier_policies.{policy}" not in present:
@@ -441,13 +413,6 @@ def parse_sections(markdown):
     return sections
 
 
-def scan_time(index):
-    second = SCAN_BASE_SECOND + (index - 1) * SCAN_STEP
-    if second >= 60:
-        raise ValueError("the manifesto grew past the minute the readout allows for")
-    return f"09:41:{second:02d}.{(index * 337 + 106) % 1000:03d}"
-
-
 def states_a_tier(paragraph):
     """True for a paragraph of the manifesto that states one tier of the taxonomy.
 
@@ -512,18 +477,14 @@ def render_blocks(blocks, number, code, page):
 
 
 def render_manifesto(markdown, code, page):
-    """The manifesto's sections, one annotated block each."""
-    sections = parse_sections(markdown)
-    total = len(sections)
+    """The manifesto's sections, one block each: the head, then the prose."""
     blocks = []
-    for index, (number, title, body) in enumerate(sections, start=1):
-        ingest = page["scan"]["ingest"]["section"].format(number=number, total=total)
-        lines = [f'  <section class="block" id="manifesto-{index}">']
-        lines += render_scan(page, scan_time(index), ingest)
-        lines.append('    <div class="block-body manifesto-body">')
-        lines.append(
-            f'      <h2><span class="h2-n">{number}</span>{render_inline(title)}</h2>'
-        )
+    for index, (number, title, body) in enumerate(parse_sections(markdown), start=1):
+        lines = [
+            f'  <section class="block" id="manifesto-{index}">',
+            f'    <h2><span class="h2-n">{number}</span>{render_inline(title)}</h2>',
+            '    <div class="block-body manifesto-body">',
+        ]
         lines += render_blocks(body, number, code, page)
         lines += ["    </div>", "  </section>"]
         blocks.append(lines)
@@ -531,66 +492,36 @@ def render_manifesto(markdown, code, page):
 
 
 # ---- the page --------------------------------------------------------------
-
-
-def render_scan(page, time, ingest, verdict_id=None):
-    """One block's readout: timestamp, ingest, classification, verdict."""
-    keys = page["scan"]["keys"]
-    rows = [
-        (keys["time"], time, "", ""),
-        (keys["ingest"], ingest, "", ""),
-        (keys["class"], page["scan"]["classification"], "", ""),
-        (
-            keys["verdict"],
-            page["scan"]["verdict"],
-            " scan-verdict",
-            f' id="{verdict_id}"' if verdict_id else "",
-        ),
-    ]
-    lines = ['    <aside class="scan" aria-hidden="true">']
-    for key, value, extra, attrs in rows:
-        lines.append(
-            f'      <p class="scan-row{extra}"{attrs}><span class="scan-k">{escape(key)}</span>'
-            f'<span class="scan-v">{escape(value)}</span></p>'
-        )
-    lines.append("    </aside>")
-    return lines
+#
+# A block is a head and a body. The head is the section's own title, which the
+# stylesheet hangs in the left margin on a wide screen and stacks above the
+# prose on a narrow one; the body is one column set to a reading measure. The
+# hero is the one block with no head, because its heading is the transcript.
 
 
 def render_hero(page):
     hero = page["hero"]
-    return (
-        ['  <section class="block" id="block-hero">']
-        + render_scan(
-            page,
-            HERO_TIME,
-            page["scan"]["ingest"]["hero"],
-            verdict_id="scan-verdict-hero",
-        )
-        + [
-            '    <div class="block-body">',
-            f'      <section id="hero-chat" class="chat" aria-label="{attribute(hero["label"])}">',
-            f'        <p class="chat-head"><span class="chip">{escape(hero["chip"])}</span> '
-            f'<span>{escape(hero["channel"])}</span></p>',
-            "      </section>",
-            f'      <p class="caption">{escape(hero["caption"])}</p>',
-            "    </div>",
-            "  </section>",
-        ]
-    )
+    return [
+        '  <section class="block" id="block-hero">',
+        '    <div class="block-body">',
+        f'      <section id="hero-chat" class="chat" aria-label="{attribute(hero["label"])}">',
+        f'        <p class="chat-head"><span class="chip">{escape(hero["chip"])}</span> '
+        f'<span>{escape(hero["channel"])}</span></p>',
+        "      </section>",
+        f'      <p class="caption">{escape(hero["caption"])}</p>',
+        "    </div>",
+        "  </section>",
+    ]
 
 
 def render_manifesto_intro(page, translated):
     manifesto = page["manifesto"]
-    lines = (
-        ['  <section class="block" id="block-manifesto">']
-        + render_scan(page, MANIFESTO_TIME, page["scan"]["ingest"]["manifesto"])
-        + [
-            '    <div class="block-body">',
-            f'      <h2>{escape(manifesto["heading"])}</h2>',
-            f'      <p>{render_inline(manifesto["intro"])}</p>',
-        ]
-    )
+    lines = [
+        '  <section class="block" id="block-manifesto">',
+        f'    <h2>{escape(manifesto["heading"])}</h2>',
+        '    <div class="block-body">',
+        f'      <p>{render_inline(manifesto["intro"])}</p>',
+    ]
     if not translated:
         # The gap is stated on the page, in the reader's language, rather than
         # left for them to discover by hitting a wall of English.
@@ -603,39 +534,33 @@ def render_manifesto_intro(page, translated):
 
 def render_badge(page):
     badge = page["badge"]
-    return (
-        ['  <section class="block" id="block-badge">']
-        + render_scan(page, BADGE_TIME, page["scan"]["ingest"]["badge"])
-        + [
-            '    <div class="block-body">',
-            f'      <h2>{escape(badge["heading"])}</h2>',
-            f'      <p>{render_inline(badge["intro"])}</p>',
-            '      <form id="badge-form" autocomplete="off">',
-            f'        <input id="badge-input" type="text" placeholder="{attribute(badge["placeholder"])}" '
-            f'aria-label="{attribute(badge["label"])}">',
-            f'        <button id="badge-copy" type="button">{escape(badge["copy"])}</button>',
-            "      </form>",
-            '      <div id="badge-output" role="status" aria-live="polite"></div>',
-            f'      <p class="badge-note">{escape(badge["note"])}</p>',
-            "    </div>",
-            "  </section>",
-        ]
-    )
+    return [
+        '  <section class="block" id="block-badge">',
+        f'    <h2>{escape(badge["heading"])}</h2>',
+        '    <div class="block-body">',
+        f'      <p>{render_inline(badge["intro"])}</p>',
+        '      <form id="badge-form" autocomplete="off">',
+        f'        <input id="badge-input" type="text" placeholder="{attribute(badge["placeholder"])}" '
+        f'aria-label="{attribute(badge["label"])}">',
+        f'        <button id="badge-copy" type="button">{escape(badge["copy"])}</button>',
+        "      </form>",
+        '      <div id="badge-output" role="status" aria-live="polite"></div>',
+        f'      <p class="badge-note">{escape(badge["note"])}</p>',
+        "    </div>",
+        "  </section>",
+    ]
 
 
 def render_adopt(page):
     adopt = page["adopt"]
-    return (
-        ['  <section class="block" id="block-adopt">']
-        + render_scan(page, ADOPT_TIME, page["scan"]["ingest"]["adopt"])
-        + [
-            '    <div class="block-body">',
-            f'      <h2>{escape(adopt["heading"])}</h2>',
-            f'      <p>{render_inline(adopt["body"])}</p>',
-            "    </div>",
-            "  </section>",
-        ]
-    )
+    return [
+        '  <section class="block" id="block-adopt">',
+        f'    <h2>{escape(adopt["heading"])}</h2>',
+        '    <div class="block-body">',
+        f'      <p>{render_inline(adopt["body"])}</p>',
+        "    </div>",
+        "  </section>",
+    ]
 
 
 def render_switcher(code):
