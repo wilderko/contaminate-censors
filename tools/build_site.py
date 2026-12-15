@@ -60,7 +60,7 @@ ROOT_LOCALE = "en"
 
 # The date in the masthead. Machine metadata about the document, in ISO form in
 # every language, so it is not something a translator is asked to restate.
-PUBLISHED = "2026-08-07"
+PUBLISHED = "2026-12-15"
 
 # The manifesto section the tier cards stand in for, by its own number.
 CARDS_SECTION = "3"

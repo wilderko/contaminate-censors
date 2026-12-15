@@ -1,0 +1,23 @@
+[Unit]
+Description=NOT ME Local-Only Rust Matrix Homeserver (Tuwunel)
+After=network.target
+
+[Service]
+Type=simple
+User=notme-matrix
+Group=notme-matrix
+Environment=CONDUWUIT_CONFIG=/etc/notme-matrix/tuwunel.toml
+ExecStart=/opt/notme-matrix/tuwunel
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/notme-matrix
+CapabilityBoundingSet=
+AmbientCapabilities=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

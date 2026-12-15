@@ -1,0 +1,31 @@
+[Unit]
+Description=NOT ME v0.2 Social Agent Worker
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=notme-agent
+Group=notme-agent
+EnvironmentFile=/etc/notme-agent/env
+ExecStart=/opt/notme-agent/.venv/bin/notme-agent run
+Restart=always
+RestartSec=10
+
+# Systemd sandboxing & privilege reduction
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/notme-agent
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+RestrictNamespaces=true
+RestrictRealtime=true
+LockPersonality=true
+MemoryDenyWriteExecute=false
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

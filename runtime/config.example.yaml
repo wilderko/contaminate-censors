@@ -1,0 +1,281 @@
+# NOT ME v0.2 Runtime — Example Configuration
+# Copy to config.local.yaml (or /etc/notme-agent/config.yaml) and customize.
+# Secrets belong in environment variables (.env / /etc/notme-agent/env), NEVER in this YAML file.
+
+runtime:
+  # "shadow" = monitor, triage, draft & alert only (no auto-send / no auto-block until flipped to "live")
+  # "live"   = autonomous replies on routine/FAQ/DM + auto-block vulgar abuse; important items go to review UI
+  mode: "shadow"
+  db_path: "/var/lib/notme-agent/notme.db"
+  standard_dir: "../standard"
+  poll_interval_seconds: 180
+  timezone: "UTC" # e.g. "Europe/Bratislava", "Europe/Berlin", "UTC"
+  # Optional quiet hours for autonomous replies (urgent Signal alerts still fire 24/7)
+  sleep_start_hour: 23
+  sleep_end_hour: 7
+  reply_delay_min_seconds: 8
+  reply_delay_max_seconds: 25
+
+owner:
+  name: "Your Name"
+  # Language-specific inflected forms required by standard/disclosure.json
+  # Fill in the locales your agent writes in (SK, CS, PL require NAME, NAME_ACC, NAME_INS).
+  name_forms:
+    en:
+      NAME: "Your Name"
+    sk:
+      NAME: "Tvoje Meno"
+      NAME_ACC: "Tvoje Meno"
+      NAME_INS: "Tvojím Menom"
+    de:
+      NAME: "Dein Name"
+    fr:
+      NAME: "Ton Nom"
+    es:
+      NAME: "Tu Nombre"
+    it:
+      NAME: "Il Tuo Nome"
+    pl:
+      NAME: "Twoje Imię"
+      NAME_ACC: "Twoje Imię"
+      NAME_INS: "Twoim Imieniem"
+    cs:
+      NAME: "Tvé Jméno"
+      NAME_ACC: "Tvé Jméno"
+      NAME_INS: "Tvým Jménem"
+  default_language: "en"
+  # Optional list of languages the owner actively writes in (e.g. ["en", "de"]).
+  # Leave empty to reply in any detected language.
+  reply_languages: []
+  # Optional explicit language remapping (e.g. { cs: "sk" } to answer Czech comments in Slovak).
+  language_fallback_map: {}
+  signal_handle: "@yourhandle.01"
+  # Public comments omit NOT ME disclosure by default (only disclosed when asked about AI/bot or direct contact)
+  public_comment_disclosure_default: false
+  public_comment_signature:
+    en: "🤖 AI agent (notme.chat)"
+    sk: "🤖 AI agent (notme.chat)"
+    de: "🤖 KI-Agent (notme.chat)"
+    fr: "🤖 Agent IA (notme.chat)"
+    es: "🤖 Agente IA (notme.chat)"
+    it: "🤖 Agente IA (notme.chat)"
+    pl: "🤖 Agent AI (notme.chat)"
+    cs: "🤖 AI agent (notme.chat)"
+  bio_context: |
+    Describe who you are, your projects/business, tone, and boundaries.
+  voice_style: |
+    Optional writing-style & worldview instructions (tone, directness, formatting,
+    phrases to prefer or avoid).
+  business_topics:
+    - "consulting inquiries, project quotes, partnerships, sales leads"
+  interest_topics:
+    - "privacy technology, open source, digital sovereignty"
+  allowed_domains:
+    - "example.com"
+    - "contaminatecensors.org"
+    - "notme.chat"
+    - "signal.org"
+    - "signal.me"
+  allowed_contacts:
+    - "@yourhandle.01"
+
+llm:
+  # Primary provider: "gemini" | "openai_compat"
+  primary:
+    provider: "gemini"
+    model: "gemini-2.5-flash"
+    api_key_env: "GEMINI_API_KEY"
+    timeout_seconds: 60
+    max_tokens: 2400
+    # Optional for reasoning models: "low" | "medium" | "high"
+    reasoning_effort: ""
+  # Ordered list of fallbacks if primary key is missing or fails
+  fallbacks:
+    - provider: "openai_compat"
+      name: "venice-e2ee"
+      base_url: "https://api.venice.ai/api/v1"
+      model: "llama-3.3-70b"
+      api_key_env: "VENICE_E2EE_API_KEY"
+    - provider: "openai_compat"
+      name: "ollama-local"
+      base_url: "http://127.0.0.1:11434/v1"
+      model: "llama3.1:8b"
+      api_key_env: "OLLAMA_API_KEY"
+  max_calls_per_day: 400
+  temperature: 0.3
+
+guardrails:
+  # Note: Tier 0 exclusion, no-media, always-admit, and crisis escalation are ALWAYS enforced in code.
+  max_replies_per_account_per_hour: 12
+  max_replies_per_account_per_day: 60
+  max_blocks_per_account_per_hour: 10
+  min_thread_reply_cooldown_seconds: 120
+  max_consecutive_agent_replies_per_thread: 6
+  auto_block_vulgar_in_live_mode: true
+  escalate_business_to_review: true
+  escalate_interests_to_review: true
+
+knowledge_sources:
+  - id: "main-site"
+    name: "Main Website"
+    domain_tag: "general"
+    kind: "wordpress_api" # wordpress_api | sitemap | rss_feed | html_link_archive | web_pages | markdown_dir
+    base_url: "https://example.com"
+    max_items: 200
+    priority_topics:
+      - "FAQ, services, documentation"
+
+notifications:
+  signal:
+    enabled: false
+    # Outbound-only operator alert channel (Tier 0 is NEVER an automated reply channel)
+    cli_bin: "/usr/local/bin/notme-signal-alert"
+    bot_account: "+10000000000"
+    operator_recipient: "+10000000001"
+    # Optional: invoke signal-cli under another system user via sudo -u (empty = current user)
+    run_as_user: ""
+  email:
+    enabled: false
+    from_address: "notme-agent@example.com"
+    to_address: "owner@example.com"
+    subject_prefix: "[NOT ME]"
+    review_url: "https://example.com/socials"
+
+web:
+  host: "127.0.0.1"
+  port: 8742
+  base_path: "/socials"
+  admin_username: "admin"
+  session_ttl_hours: 12
+  require_totp: false
+  magic_link_ttl_minutes: 30
+  cookie_secure: true
+  # Optional WebAuthn / Passkey (FIDO2) login settings
+  webauthn_rp_id: "example.com"
+  webauthn_rp_name: "NOT ME /socials"
+  webauthn_origins:
+    - "https://example.com"
+
+# Configured Tier 2 (and optional Tier 1) channels.
+# Tier 0 (Signal, SimpleX, Threema) is structurally rejected at config load & runtime.
+accounts:
+  # 1) Facebook Page comments (Meta Graph API)
+  - id: "fb-page-example"
+    name: "Example Facebook Page"
+    group: "business"
+    platform: "facebook_page"
+    tier: 2
+    enabled: false
+    handle: "examplepage"
+    settings:
+      access_token_env: "FB_PAGE_ACCESS_TOKEN"
+      page_id: "123456789012345"
+      posts_limit: 12
+      comments_limit: 25
+
+  # 2) Instagram Business comments (Meta Graph API)
+  - id: "ig-business-example"
+    name: "Example Instagram Business"
+    group: "business"
+    platform: "instagram"
+    tier: 2
+    enabled: false
+    handle: "exampleig"
+    settings:
+      access_token_env: "IG_ACCESS_TOKEN"
+      ig_user_id: "17841400000000000"
+      media_limit: 12
+      comments_limit: 25
+
+  # 3) Instagram DM via local-only Tuwunel + mautrix-meta (Tier 2 — operator reads plaintext)
+  - id: "ig-dm-matrix"
+    name: "Instagram DM"
+    group: "personal"
+    platform: "matrix_meta"
+    tier: 2
+    enabled: false
+    handle: "your_ig_handle"
+    settings:
+      homeserver_url: "http://127.0.0.1:6167"
+      access_token_env: "MATRIX_ACCESS_TOKEN"
+      user_id: "@notme_bot:notme.local"
+      owner_names:
+        - "Your Name"
+      bridge_bot_prefix: "@instagrambot:"
+
+  # 4) Facebook Messenger via local-only Tuwunel + mautrix-meta (Tier 1 for personal chats; Tier 2 for group chats)
+  - id: "fb-messenger-matrix"
+    name: "Facebook Messenger"
+    group: "personal"
+    platform: "matrix_meta"
+    tier: 1
+    enabled: false
+    handle: "your_fb_handle"
+    settings:
+      homeserver_url: "http://127.0.0.1:6167"
+      access_token_env: "MATRIX_ACCESS_TOKEN"
+      user_id: "@notme_bot:notme.local"
+      owner_names:
+        - "Your Name"
+      bridge_bot_prefix: "@metabot:"
+
+  # 5) X / Twitter mentions, replies & DMs (zero-browser native HTTP cookie API)
+  - id: "x-personal-example"
+    name: "Personal X (@yourhandle)"
+    group: "personal"
+    platform: "x_cookie_api"
+    tier: 2
+    enabled: false
+    handle: "yourhandle"
+    char_limit: 280
+    settings:
+      auth_token_env: "X_AUTH_TOKEN"
+      ct0_env: "X_CT0"
+      # Or point to an auto-refreshed cookie/session JSON file:
+      # session_file: "/var/lib/notme-x-bridge/yourhandle-session.json"
+      # Optional local notme-x-bridge fallback for replies:
+      # bridge_url: "http://127.0.0.1:3847"
+      # bridge_api_key_env: "NOTME_X_BRIDGE_KEY"
+
+  # 6) LinkedIn DMs, comment notifications & optional connection auto-accept (Chrome CDP)
+  - id: "linkedin-personal-example"
+    name: "LinkedIn"
+    group: "personal"
+    platform: "linkedin_cdp"
+    tier: 2
+    enabled: false
+    handle: "your-linkedin-slug"
+    settings:
+      cdp_url: "http://127.0.0.1:9222"
+      owner_name: "Your Name"
+      auto_accept_connections: false
+
+  # 7) Nostr kind:1 mentions & NIP-04 kind:4 DMs
+  - id: "nostr-example"
+    name: "Example Nostr"
+    group: "personal"
+    platform: "nostr"
+    tier: 2
+    enabled: false
+    handle: "npub1..."
+    settings:
+      nsec_env: "NOSTR_NSEC"
+      relays:
+        - "wss://relay.damus.io"
+        - "wss://nos.lol"
+        - "wss://relay.primal.net"
+
+  # 8) WordPress blog comments (REST API with Application Password or self-hosted wp-cli wrapper)
+  - id: "wordpress-blog-example"
+    name: "Example Blog Comments"
+    group: "personal"
+    platform: "wordpress_comments"
+    tier: 2
+    enabled: false
+    settings:
+      mode: "rest_api" # rest_api | wp_cli
+      base_url: "https://example.com"
+      wp_user_env: "WP_USER"
+      wp_password_env: "WP_APP_PASSWORD"
+      own_authors:
+        - "Your Name"

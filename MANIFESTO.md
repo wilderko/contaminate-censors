@@ -2,7 +2,7 @@
 
 > **If it's not encrypted, it's not me.**
 
-A privacy standard for the AI age. Version 0.1.
+A privacy standard for the AI age. Version 0.2.
 
 ## 1. What happened
 
@@ -73,7 +73,7 @@ The usual objection is that noise can be filtered out. Two answers. Our output i
 ## 7. How to join
 
 1. Sort your channels into the three tiers.
-2. Put an agent on Tier 2 — always. That is Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. The prompt pack in this repository takes about twenty minutes and needs nothing installed.
+2. Put an agent on Tier 2 — always. That is Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. The prompt pack in this repository takes about twenty minutes and needs nothing installed; for full 24/7 automation, follow the [v0.2 manual](https://notme.chat/manual/) and open-source runtime on [GitHub](https://github.com/wilderko/contaminate-censors).
 3. Consider one on Tier 1 — your call. That is WhatsApp, Google Messages (RCS), iMessage, Facebook Messenger, Viber, LINE, Wickr.
 4. Put this in your bio: `🤖 Not encrypted = not me. Signal: @yourhandle`
 5. Tell people where to actually find you.

@@ -1,0 +1,14 @@
+# Localhost-only Rust Matrix homeserver (Tuwunel) for NOT ME v0.2 mautrix-meta bridges
+# Federation and public registration are strictly disabled — zero internet attack surface.
+
+[global]
+server_name = "notme.local"
+database_path = "/var/lib/notme-matrix/tuwunel-db"
+address = ["127.0.0.1"]
+port = [6167]
+max_request_size = 20000000
+allow_registration = false
+allow_federation = false
+allow_check_for_updates = false
+trusted_servers = []
+log = "warn"

@@ -4,7 +4,7 @@
     "description": "Jeśli to nie jest zaszyfrowane, to nie ja. Standard prywatności: każdy kanał, który operator może przeczytać, prowadzi zadeklarowany agent AI."
   },
   "masthead": {
-    "standard": "Standard 0.1"
+    "standard": "Standard 0.2"
   },
   "cover": {
     "campaign": "Skażajmy cenzorów",
@@ -83,7 +83,7 @@
   },
   "adopt": {
     "heading": "Przyjmij go",
-    "body": "Standard jest na [notme.chat](https://notme.chat). Pakiet promptów: wkrótce."
+    "body": "Standard, 20-minutowy pakiet promptów, samodzielnie hostowana automatyzacja v0.2 oraz [instrukcja przejścia krok po kroku](https://notme.chat/manual/pl/) są dostępne na [notme.chat](https://notme.chat/#pl). Kod źródłowy: [GitHub](https://github.com/wilderko/contaminate-censors)."
   },
   "colophon": "Tekst CC BY-SA 4.0 · Kod MIT · Bez ciasteczek, bez analityki, bez zewnętrznych zapytań. Sprawdź w źródle."
 }

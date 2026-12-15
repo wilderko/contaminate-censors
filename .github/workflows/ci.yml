@@ -12,18 +12,21 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "22"
-      - name: Install dev dependencies
-        run: pip install -r requirements-dev.txt
-      - name: Content and site tests
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt -e './runtime[dev]'
+      - name: Content, manual and site tests
         run: pytest
+      - name: Runtime v0.2 tests
+        run: pytest runtime/tests
       - name: Badge tests
         run: node --test tests-js/
       - name: Prompt pack is not stale
         run: |
           python tools/build_promptpack.py
           git diff --exit-code -- promptpack/
-
       - name: Site manifesto is not stale
         run: |
           python tools/build_site.py
           git diff --exit-code -- site/
+      - name: notme.chat builds cleanly
+        run: python tools/build_notme_page.py /tmp/notme-site-build

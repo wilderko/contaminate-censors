@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Naučené pravidlá — NOT ME /socials{% endblock %}
+
+{% block content %}
+<section class="stack-lg">
+  <div class="card">
+    <h1>Naučené preferencie agenta</h1>
+    <p class="muted">Keď v review fronte zadáš prompt s voľbou „Nauč sa nabudúce“, agent si uloží pravidlo sem. Tvrdé NOT ME bezpečnostné pravidlá (Tier 0, no-media, always-admit, krízová eskalácia) sa nedajú prepísať.</p>
+
+    <form id="new-rule-form" class="stack rule-form">
+      <div class="grid-2">
+        <label class="field">
+          <span>Kedy pravidlo použiť (podmienka)</span>
+          <input type="text" name="condition_summary" placeholder="Napr. Otázka na cenu alebo termín konzultácie" required>
+        </label>
+        <label class="field">
+          <span>Rozsah a téma</span>
+          <div class="row-gap">
+            <select name="scope_account">
+              <option value="*">Všetky účty</option>
+              {% for grp in account_groups %}
+              <option value="{{ grp }}">{{ grp }}</option>
+              {% endfor %}
+            </select>
+            <input type="text" name="scope_topic" value="general" placeholder="téma">
+          </div>
+        </label>
+      </div>
+      <label class="field">
+        <span>Inštrukcia pre agenta</span>
+        <textarea name="instruction" rows="2" placeholder="Napr. Nikdy neuvádzaj fixnú cenu, vždy požiadaj o rozsah a presmeruj na Signal alebo review frontu." required></textarea>
+      </label>
+      <div>
+        <button type="submit" class="btn btn-primary">Pridať pravidlo</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="stack">
+    {% for r in rules %}
+    <article class="card rule-card" data-rule-id="{{ r.id }}">
+      <div class="item-header">
+        <div>
+          <strong>#{{ r.id }} · {{ r.condition_summary }}</strong>
+          <span class="pill pill-group">{{ r.scope_account }}</span>
+          <span class="pill pill-cat">{{ r.scope_topic }}</span>
+        </div>
+        <div class="row-gap">
+          <button type="button" class="btn btn-sm btn-ghost btn-rule-delete">Zmazať</button>
+        </div>
+      </div>
+      <p>{{ r.instruction }}</p>
+      {% if r.example_input %}
+      <div class="muted small">Príklad vstupu: „{{ r.example_input[:160] }}“</div>
+      {% endif %}
+    </article>
+    {% else %}
+    <div class="card empty-state">
+      <p class="muted">Zatiaľ žiadne naučené pravidlá.</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

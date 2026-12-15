@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Audit &amp; stav — NOT ME /socials{% endblock %}
+
+{% block content %}
+<section class="stack-lg">
+  <div class="grid-2">
+    <div class="card">
+      <h2>Stav kanálov a LLM</h2>
+      <p class="muted">Aktívne LLM: <strong>{{ providers | join(', ') if providers else 'Žiadne (chýba API kľúč)' }}</strong> · Dnešné volania: {{ llm_calls_today }} / {{ llm_daily_cap }}</p>
+      <div class="row-gap mb-12">
+        <button type="button" class="btn btn-primary btn-sm" id="btn-poll-now">Spustiť poll všetkých kanálov</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-reindex-kb">Preindexovať Knowledge Base</button>
+      </div>
+      <table class="table">
+        <thead><tr><th>Účet</th><th>Platforma</th><th>Stav</th></tr></thead>
+        <tbody>
+          {% for h in health %}
+          <tr>
+            <td>{{ h.account_id }}</td>
+            <td>{{ h.platform }}</td>
+            <td>
+              {% if h.ok %}
+              <span class="pill pill-ok">OK</span>
+              {% else %}
+              <span class="pill pill-warn">{{ h.detail or 'offline' }}</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Knowledge Base (RAG)</h2>
+      <table class="table">
+        <thead><tr><th>Zdroj</th><th>Doména</th><th>Dokumenty</th><th>Najnovší obsah</th><th>Sync</th></tr></thead>
+        <tbody>
+          {% for row in kb_stats %}
+          <tr>
+            <td>{{ row.source_id }}</td>
+            <td>{{ row.domain_tag }}</td>
+            <td>{{ row.doc_count }}</td>
+            <td class="muted">{{ (row.newest_published or '—')[:10] }}</td>
+            <td class="muted">{{ (row.last_updated or '')[:16] }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="muted">Zatiaľ neindexované. Klikni na „Preindexovať Knowledge Base“.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Audit log (posledných {{ logs | length }} udalostí)</h2>
+    <table class="table">
+      <thead><tr><th>Čas (UTC)</th><th>Aktér</th><th>Udalosť</th><th>Účet</th><th>Zhrnutie</th></tr></thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td class="muted nowrap">{{ log.created_at[:19] }}</td>
+          <td><span class="pill">{{ log.actor }}</span></td>
+          <td class="mono">{{ log.event_type }}</td>
+          <td>{{ log.account_id or '—' }}</td>
+          <td>{{ log.summary }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

@@ -2,9 +2,9 @@
 
 > **If it's not encrypted, it's not me.**
 
-A privacy standard for the AI age, and the tools to adopt it.
+A privacy standard for the AI age, and the open-source tools to adopt and automate it.
 
-**Site: [contaminatecensors.org](https://contaminatecensors.org) · Standard and prompt pack: [notme.chat](https://notme.chat)**
+**Manifesto & campaign: [contaminatecensors.org](https://contaminatecensors.org) · Standard, tools & 8-language manual: [notme.chat](https://notme.chat) · Source code: [github.com/wilderko/contaminate-censors](https://github.com/wilderko/contaminate-censors)**
 
 Any communication channel whose operator can read its content is handled by a
 **declared AI agent** — never by the human directly. The censor keeps the data
@@ -16,15 +16,22 @@ encrypted messenger.
 [Español](MANIFESTO.es.md) · [Italiano](MANIFESTO.it.md) ·
 [Polski](MANIFESTO.pl.md) · [Čeština](MANIFESTO.cs.md)**
 
-## Adopt it in twenty minutes
+**Read the Migration & Automation Manual (v0.2): [English](docs/MANUAL.md) ·
+[Slovensky](docs/MANUAL.sk.md) · [Deutsch](docs/MANUAL.de.md) ·
+[Français](docs/MANUAL.fr.md) · [Español](docs/MANUAL.es.md) ·
+[Italiano](docs/MANUAL.it.md) · [Polski](docs/MANUAL.pl.md) ·
+[Čeština](docs/MANUAL.cs.md)**
 
-Nothing to install. See [`promptpack/QUICKSTART.md`](promptpack/QUICKSTART.md).
+## Adopt it in twenty minutes — or automate it 24/7
+
+1. **Zero-install Prompt Pack (20 minutes):** Nothing to install. See [`promptpack/QUICKSTART.md`](promptpack/QUICKSTART.md).
+2. **Full self-hosted automation (`notme-agent` v0.2):** Follow the step-by-step manual in your language ([`docs/MANUAL.md`](docs/MANUAL.md) or [notme.chat/manual/](https://notme.chat/manual/)) to automate Facebook Pages, Instagram Business, Instagram DM & Facebook Messenger (localhost-only Tuwunel + `mautrix-meta`), X/Twitter (zero-browser HTTP session API + `notme-x-bridge`), LinkedIn (Chrome CDP), Nostr, and WordPress comments — with deterministic guardrails outside the LLM, local FTS5 RAG, urgent Signal alerts, daily email digest, and a hardened `/socials` review console with Passkeys and feedback learning.
 
 The standard speaks English, Slovak, German, French, Spanish, Italian, Polish
-and Czech. Some of those inflect personal names. `persona.md` asks for exactly
-the forms the language your agent writes in actually uses — three for Slovak,
-Polish and Czech, one for English — and never for a form your language has no
-use for.
+and Czech. Some of those inflect personal names. `persona.md` and `config.example.yaml`
+ask for exactly the forms the language your agent writes in actually uses — three
+for Slovak, Polish and Czech, one for English — and never for a form your language
+has no use for.
 
 Then put this in your bio on every Tier 2 network:
 
@@ -37,11 +44,14 @@ Then put this in your bio on every Tier 2 network:
 | Path | What it is |
 |---|---|
 | `MANIFESTO*.md` | The manifesto, one file per language — eight of them |
+| `docs/MANUAL*.md` | The exact migration & self-hosted automation manual in all eight supported languages |
 | `standard/` | The standard as machine-readable JSON — the single source of truth |
 | `promptpack/` | Copy-paste rules for any chat model, generated from `standard/`. No self-hosting |
-| `site/` | The website, one page per language — English at `site/index.html`, every other locale at `site/<lang>/index.html`. Generated and committed: static, no build step, no external requests, opens straight from `file://` |
+| `site/` | The `contaminatecensors.org` website, one page per language — English at `site/index.html`, every other locale at `site/<lang>/index.html`. Generated and committed: static, no build step, no external requests, opens straight from `file://` |
 | `site/copy/` | The pages' own words, one JSON file per language. Adding a language to the site is adding one of these |
-| `tools/` | Generates the prompt pack and the site pages from `standard/`, `MANIFESTO*.md` and `site/copy/` |
+| `tools/` | Generates the prompt pack, `contaminatecensors.org`, and `notme.chat` (including all 8 HTML manual pages) |
+| `runtime/` | The **v0.2** runtime (`notme-agent`): deterministic guardrails, channel adapters (Facebook, Instagram, X, LinkedIn, Nostr, WordPress comments, Matrix/`mautrix-meta`), FTS5 knowledge base RAG, feedback learning, Signal urgent alerts, daily email digest, and hardened `/socials` review console |
+| `docs/SECURITY-AUDIT-v0.2.md` | Deep security audit report for the v0.2 runtime |
 
 ## The three tiers
 
@@ -87,9 +97,10 @@ involves copying a page or a script. In order:
 2. Write `site/copy/<lang>.json` — the page's own words. Copy the shape of
    [`site/copy/en.json`](site/copy/en.json); the builder lists anything you
    missed and refuses to render a page with a hole in it.
-3. Write `MANIFESTO.<lang>.md` if you can. If you cannot yet, say so in
-   `manifesto.untranslated` and the page carries the English text under a notice
-   in your language until someone does.
+3. Write `MANIFESTO.<lang>.md` and `docs/MANUAL.<lang>.md` if you can. If you
+   cannot yet translate the manifesto, say so in `manifesto.untranslated` and
+   the page carries the English text under a notice in your language until
+   someone does.
 4. Run `python tools/build_site.py` and commit what it writes: your page, your
    strings file, and the language switcher on every other page.
 
@@ -103,24 +114,27 @@ names, each form takes the shared abbreviation for its case (`<NAME_ACC>`,
 identifies that case in your own language. The prompt pack is generated from
 what you declare; nothing has to be hand-edited to add a language.
 
-Run the tests:
+Run the full test suite:
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt -e './runtime[dev]'
 .venv/bin/pytest
+.venv/bin/pytest runtime/tests
 node --test tests-js/
+```
+
+Build both static sites locally:
+
+```bash
+.venv/bin/python tools/build_site.py                  # -> site/ (contaminatecensors.org)
+.venv/bin/python tools/build_notme_page.py dist/notme # -> dist/notme/ (notme.chat)
 ```
 
 ## Roadmap
 
-**v0.1 (this)** — manifesto, standard, website, prompt pack.
+**v0.1** — manifesto, standard, website, prompt pack.
 
-**v0.2** — the runtime: a Matrix homeserver plus [mautrix](https://github.com/mautrix)
-bridges for Tier 2 networks, and an agent that runs them. Tier 0 messengers are
-never bridged, so the agent's inability to touch them is verifiable in the code
-rather than promised in a document. Every guardrail moves out of the prompt and
-into deterministic code, so it holds whichever model you run — including an
-uncensored local one.
+**v0.2 (implemented in [`runtime/`](runtime/README.md))** — the runtime: a local-only Rust Matrix homeserver (Tuwunel/Conduit) plus [mautrix](https://github.com/mautrix) bridges (`mautrix-meta`) and native/API/CDP adapters for Tier 2 networks, and a Python agent that runs them. Tier 0 messengers are never bridged and structurally excluded in code, so the agent's inability to touch them is verifiable at a glance. Every guardrail runs in deterministic code outside the model, so it holds whichever model you run — including an uncensored local one. See [`docs/SECURITY-AUDIT-v0.2.md`](docs/SECURITY-AUDIT-v0.2.md) for the security audit and [`docs/MANUAL.md`](docs/MANUAL.md) for the complete deployment manual.
 
 ## Licence
 

@@ -2,7 +2,7 @@
 
 > **Se non è crittografato, non sono io.**
 
-Uno standard di privacy per l'era dell'IA. Versione 0.1.
+Uno standard di privacy per l'era dell'IA. Versione 0.2.
 
 ## 1. Cos'è successo
 
@@ -73,7 +73,7 @@ L'obiezione di sempre è che il rumore si può filtrare. Due risposte. Quello ch
 ## 7. Come partecipare
 
 1. Smista i tuoi canali nei tre Tier.
-2. Metti un agente sul Tier 2 — sempre. Sono Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. Il pacchetto di prompt in questo repository richiede una ventina di minuti e non ha bisogno di installare niente.
+2. Metti un agente sul Tier 2 — sempre. Sono Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. Il pacchetto di prompt in questo repository richiede una ventina di minuti e non ha bisogno di installare niente; per un'automazione completa 24/7 segui il [manuale v0.2](https://notme.chat/manual/it/) e il runtime open source su [GitHub](https://github.com/wilderko/contaminate-censors).
 3. Valutane uno sul Tier 1 — decidi tu. Sono WhatsApp, Google Messages (RCS), iMessage, Facebook Messenger, Viber, LINE, Wickr.
 4. Metti questo nella tua bio: `🤖 Non crittografato = non sono io. Signal: @tuonome`
 5. Di' alla gente dove trovarti davvero.

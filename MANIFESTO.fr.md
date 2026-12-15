@@ -2,7 +2,7 @@
 
 > **Si ce n'est pas chiffré, ce n'est pas moi.**
 
-Un standard de vie privée à l'ère de l'IA. Version 0.1.
+Un standard de vie privée à l'ère de l'IA. Version 0.2.
 
 ## 1. Ce qui s'est passé
 
@@ -73,7 +73,7 @@ L'objection habituelle, c'est que le bruit peut se filtrer. Deux réponses. Ce q
 ## 7. Comment s'y mettre
 
 1. Trie tes canaux dans les trois Tiers.
-2. Mets un agent sur le Tier 2 — toujours. Ce sont Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. Le pack de prompts de ce dépôt prend une vingtaine de minutes et ne demande rien à installer.
+2. Mets un agent sur le Tier 2 — toujours. Ce sont Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. Le pack de prompts de ce dépôt prend une vingtaine de minutes et ne demande rien à installer ; pour une automatisation complète 24/7, suis le [manuel v0.2](https://notme.chat/manual/fr/) et le runtime open source sur [GitHub](https://github.com/wilderko/contaminate-censors).
 3. Envisages-en un sur le Tier 1 — à toi de voir. Ce sont WhatsApp, Google Messages (RCS), iMessage, Facebook Messenger, Viber, LINE, Wickr.
 4. Mets ça dans ta bio : `🤖 Pas chiffré = pas moi. Signal : @tonpseudo`
 5. Dis aux gens où te trouver pour de vrai.

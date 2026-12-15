@@ -4,7 +4,7 @@
     "description": "Ak to nie je šifrované, nie som to ja. Štandard súkromia: každý kanál, ktorého obsah vie prevádzkovateľ čítať, vedie deklarovaný AI agent."
   },
   "masthead": {
-    "standard": "Štandard 0.1"
+    "standard": "Štandard 0.2"
   },
   "cover": {
     "campaign": "Kontaminujme cenzorov",
@@ -83,7 +83,7 @@
   },
   "adopt": {
     "heading": "Prijmi ho",
-    "body": "Štandard je na [notme.chat](https://notme.chat). Balík promptov: čoskoro."
+    "body": "Štandard, 20-minútový balík promptov, self-hosted automatizácia v0.2 a [podrobný manuál prechodu](https://notme.chat/manual/sk/) sú dostupné na [notme.chat](https://notme.chat/#sk). Zdrojový kód: [GitHub](https://github.com/wilderko/contaminate-censors)."
   },
   "colophon": "Text CC BY-SA 4.0 · Kód MIT · Žiadne cookies, žiadna analytika, žiadne externé požiadavky. Over si to v zdrojovom kóde."
 }

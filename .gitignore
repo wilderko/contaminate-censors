@@ -3,5 +3,15 @@ __pycache__/
 .venv/
 *.pyc
 .env
+.env.*
+!.env.example
 .pytest_cache/
 .superpowers/
+*.db
+*.db-wal
+*.db-shm
+config.local.yaml
+prompt.txt
+dist/
+*.egg-info/
+

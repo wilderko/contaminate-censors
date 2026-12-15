@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "notme-agent"
+version = "0.2.0"
+description = "NOT ME v0.2 runtime — declared AI agent for non-E2EE social channels with deterministic guardrails"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "jinja2>=3.1.4",
+    "python-multipart>=0.0.12",
+    "httpx[http2]>=0.27.2",
+    "pyyaml>=6.0.2",
+    "pydantic>=2.9.0",
+    "itsdangerous>=2.2.0",
+    "websockets>=13.0",
+    "cryptography>=43.0.0",
+    "pyotp>=2.9.0",
+    "webauthn>=2.2.0",
+]
+
+[project.optional-dependencies]
+cdp = [
+    "playwright>=1.48.0",
+]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+]
+
+[project.scripts]
+notme-agent = "notme.cli:main"
+notme-x-bridge = "notme.x_bridge.server:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["notme*"]

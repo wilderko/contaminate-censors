@@ -1,0 +1,12 @@
+# Apache2 reverse proxy snippet for mounting NOT ME Review Console at /socials
+# Include inside your HTTPS <VirtualHost *:443> block.
+
+ProxyPreserveHost On
+RequestHeader set X-Forwarded-Proto "https"
+
+ProxyPass /socials http://127.0.0.1:8742/socials
+ProxyPassReverse /socials http://127.0.0.1:8742/socials
+
+<Location /socials>
+    Require all granted
+</Location>

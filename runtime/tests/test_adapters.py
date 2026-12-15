@@ -1,0 +1,906 @@
+"""Adapter unit tests (Nostr crypto, Meta Graph, Matrix bridge, SocialCrabs X)."""
+
+from __future__ import annotations
+
+import secrets
+
+from notme.adapters.nostr import (
+    bip340_verify,
+    nip04_decrypt,
+    nip04_encrypt,
+    privkey_to_xonly_hex,
+    sign_nostr_event,
+)
+from notme.adapters.postiz_loader import PostizCredentialLoader
+
+
+def test_nostr_schnorr_sign_and_nip04_roundtrip() -> None:
+    alice_sk = secrets.token_bytes(32)
+    bob_sk = secrets.token_bytes(32)
+    alice_pk = privkey_to_xonly_hex(alice_sk)
+    bob_pk = privkey_to_xonly_hex(bob_sk)
+
+    ev = sign_nostr_event(alice_sk, kind=1, content="Ahoj z NOT ME!", tags=[["p", bob_pk]])
+    assert ev["pubkey"] == alice_pk
+    assert len(ev["id"]) == 64
+    assert len(ev["sig"]) == 128
+    assert bip340_verify(bytes.fromhex(ev["id"]), bytes.fromhex(alice_pk), bytes.fromhex(ev["sig"]))
+
+    secret_msg = "Toto je testovacia NIP-04 správa s diakritikou: ľščťžýáíé!"
+    ct = nip04_encrypt(alice_sk, bob_pk, secret_msg)
+    assert "?iv=" in ct
+    assert nip04_decrypt(bob_sk, alice_pk, ct) == secret_msg
+
+
+def test_postiz_nostr_jwt_extract() -> None:
+    import base64
+    import json
+
+    fake_nsec = "nsec1" + "q" * 58
+    payload = base64.urlsafe_b64encode(json.dumps({"password": fake_nsec}).encode()).decode().rstrip("=")
+    fake_jwt = f"eyJhbGciOiJIUzI1NiJ9.{payload}.sig"
+    assert PostizCredentialLoader.extract_nostr_nsec(fake_jwt) == fake_nsec
+
+
+def test_wordpress_comments_normalize_skips_own_author(db, standard) -> None:
+    from notme.adapters.wordpress_comments import WordPressCommentsAdapter
+    from notme.config import AccountConfig
+
+    acc = AccountConfig(
+        id="wp-blog",
+        name="blog.example",
+        group="personal",
+        platform="wordpress_comments",
+        settings={"own_authors": ["Jana", "jana@example.com"]},
+    )
+    ad = WordPressCommentsAdapter(acc, db, standard)
+    msgs = ad._normalize_items(
+        [
+            {
+                "id": "101",
+                "post_id": "55",
+                "parent_id": "0",
+                "author_name": "Jana",
+                "author_email": "jana@example.com",
+                "text": "Moja vlastná odpoveď",
+                "permalink": "https://blog.example/sk/test/#comment-101",
+            },
+            {
+                "id": "102",
+                "post_id": "55",
+                "parent_id": "0",
+                "author_name": "Čitateľ",
+                "author_email": "reader@example.com",
+                "text": "<p>Funguje ešte <b>AlphaBank</b> služba?</p>",
+                "permalink": "https://blog.example/sk/test/#comment-102",
+                "post_title": "AlphaBank vs BetaBank",
+            },
+        ]
+    )
+    assert len(msgs) == 1
+    assert msgs[0].external_id == "wp-cmt-102"
+    assert msgs[0].text == "Funguje ešte AlphaBank služba?"
+    assert msgs[0].parent_post_text == "AlphaBank vs BetaBank"
+
+
+def test_llm_router_diem_failover_and_cooldown(db) -> None:
+    from notme.config import LLMSettings
+    from notme.llm.base import BaseLLMProvider, LLMError, LLMResponse
+    from notme.llm.router import LLMRouter
+
+    class FailingVenice(BaseLLMProvider):
+        name = "venice-gemini-neon"
+        model = "gemini-4-neon"
+        calls = 0
+        fail = True
+
+        def is_available(self) -> bool:
+            return True
+
+        def complete_json(self, system_prompt, user_prompt, *, temperature=0.3, max_tokens=1600):
+            self.calls += 1
+            if self.fail:
+                raise LLMError("Provider venice-gemini-neon request failed: 402 Insufficient DIEM balance")
+            return LLMResponse(content="{}", provider=self.name, model=self.model, parsed={"ok": True})
+
+    class HealthyOllama(BaseLLMProvider):
+        name = "ollama-cloud"
+        model = "deepseek-v4-pro:0813"
+        calls = 0
+
+        def is_available(self) -> bool:
+            return True
+
+        def complete_json(self, system_prompt, user_prompt, *, temperature=0.3, max_tokens=1600):
+            self.calls += 1
+            return LLMResponse(content="{}", provider=self.name, model=self.model, parsed={"ok": True})
+
+    alerts: list[tuple[str, str, str, str]] = []
+    router = LLMRouter(LLMSettings(), db, on_failover=lambda a, b, c, d: alerts.append((a, b, c, d)))
+    p1, p2 = FailingVenice(), HealthyOllama()
+    router.providers = [p1, p2]
+
+    # 1. DIEM exhausted -> falls over to Ollama AND notifies operator ONCE
+    r1 = router.complete_json("sys", "usr")
+    assert r1.provider == "ollama-cloud"
+    assert p1.calls == 1 and p2.calls == 1
+    assert len(alerts) == 1
+    assert "venice-gemini-neon" in alerts[0][0]
+    assert "ollama-cloud" in alerts[0][1]
+
+    # 2. Subsequent call skips cooled-down Venice AND does NOT spam another alert
+    r2 = router.complete_json("sys", "usr2")
+    assert r2.provider == "ollama-cloud"
+    assert p1.calls == 1 and p2.calls == 2
+    assert len(alerts) == 1
+
+    # 3. After cooldown expires & Venice recovers, failover state resets cleanly
+    router._cooldown_until.clear()
+    p1.fail = False
+    r3 = router.complete_json("sys", "usr3")
+    assert r3.provider == "venice-gemini-neon"
+    assert db.get_state("llm_failover_active:venice-gemini-neon") == ""
+
+    # 4. If DIEM runs out again on a future day, operator IS notified again
+    p1.fail = True
+    r4 = router.complete_json("sys", "usr4")
+    assert r4.provider == "ollama-cloud"
+    assert len(alerts) == 2
+
+
+def test_matrix_adapter_auto_joins_invites_and_skips_old_backfill(monkeypatch, db, standard) -> None:
+    import time
+    from notme.adapters.matrix_bridge import MatrixBridgeAdapter
+    from notme.config import AccountConfig
+
+    monkeypatch.setenv("MATRIX_ACCESS_TOKEN", "test-tok")
+    acc = AccountConfig(
+        id="matrix-meta",
+        name="Messenger & IG DM",
+        group="personal",
+        platform="matrix_meta",
+        settings={"homeserver_url": "http://127.0.0.1:6167", "user_id": "@notme:notme.local"},
+    )
+    ad = MatrixBridgeAdapter(acc, db, standard)
+
+    now_ms = int(time.time() * 1000)
+    old_ms = now_ms - 86400 * 5 * 1000
+    joined_urls: list[str] = []
+
+    class FakeResp:
+        def __init__(self, status_code=200, data=None):
+            self.status_code = status_code
+            self._data = data or {}
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return self._data
+
+    class FakeClient:
+        def __init__(self, *a, **kw):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def get(self, url, **kw):
+            return FakeResp(
+                200,
+                {
+                    "next_batch": "s42",
+                    "rooms": {
+                        "invite": {"!newportal:notme.local": {}},
+                        "join": {
+                            "!portal1:notme.local": {
+                                "state": {
+                                    "events": [
+                                        {"type": "m.room.name", "content": {"name": "Alice"}},
+                                        {"type": "m.room.member", "state_key": "@meta_fb_123:notme.local", "content": {"displayname": "Alice"}},
+                                    ]
+                                },
+                                "timeline": {
+                                    "events": [
+                                        {
+                                            "type": "m.room.message",
+                                            "event_id": "$old1",
+                                            "sender": "@meta_fb_123:notme.local",
+                                            "origin_server_ts": old_ms,
+                                            "content": {"msgtype": "m.text", "body": "Old message from 5 days ago"},
+                                        },
+                                        {
+                                            "type": "m.room.message",
+                                            "event_id": "$new1",
+                                            "sender": "@meta_fb_123:notme.local",
+                                            "origin_server_ts": now_ms,
+                                            "content": {"msgtype": "m.text", "body": "Fresh Messenger DM"},
+                                        },
+                                    ]
+                                },
+                            }
+                        },
+                    },
+                },
+            )
+
+        def post(self, url, **kw):
+            joined_urls.append(url)
+            return FakeResp(200, {"room_id": "!newportal:notme.local"})
+
+    monkeypatch.setattr("notme.adapters.matrix_bridge.httpx.Client", FakeClient)
+    msgs = ad.poll()
+    assert len(joined_urls) == 1
+    assert "%21newportal%3Anotme.local/join" in joined_urls[0]
+    assert len(msgs) == 1
+    assert msgs[0].external_id == "$new1"
+    assert msgs[0].text == "Fresh Messenger DM"
+    assert msgs[0].platform == "facebook_messenger"
+
+
+def test_matrix_adapter_ignores_own_ghost_mxid_owner_displayname_live_replies_and_edits(
+    monkeypatch, db, standard
+) -> None:
+    import time
+    from notme.adapters.matrix_bridge import MatrixBridgeAdapter
+    from notme.config import AccountConfig
+
+    monkeypatch.setenv("MATRIX_ACCESS_TOKEN", "test-tok")
+    acc = AccountConfig(
+        id="matrix-meta",
+        name="Messenger & IG DM",
+        group="personal",
+        platform="matrix_meta",
+        settings={
+            "homeserver_url": "http://127.0.0.1:6167",
+            "user_id": "@notme:notme.local",
+            "ignore_senders": [
+                "@metabot:notme.local",
+                "@facebook_99999:notme.local",
+            ],
+            "owner_names": ["Jana Nováková"],
+        },
+    )
+    ad = MatrixBridgeAdapter(acc, db, standard)
+    now_ms = int(time.time() * 1000)
+
+    class FakeResp:
+        def __init__(self, status_code=200, data=None):
+            self.status_code = status_code
+            self._data = data or {}
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return self._data
+
+    profiles = {
+        "@facebook_99999:notme.local": {"displayname": "Jana Novakova"},
+        "@meta_ig_88888:notme.local": {"displayname": "Jana Novakova"},
+        "@facebook_11111:notme.local": {"displayname": "Peter Kováč"},
+        "@meta_ig_22222:notme.local": {"displayname": "Mária Test"},
+    }
+
+    class FakeClient:
+        def __init__(self, *a, **kw):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def get(self, url, **kw):
+            if "/profile/" in url:
+                from urllib.parse import unquote
+                uid = unquote(url.split("/profile/", 1)[1].split("/displayname", 1)[0])
+                if uid in profiles:
+                    return FakeResp(200, profiles[uid])
+                return FakeResp(404, {})
+            return FakeResp(
+                200,
+                {
+                    "next_batch": "s99",
+                    "rooms": {
+                        "join": {
+                            # Room 1: Live Messenger chat where owner ALREADY replied last via FB ghost MXID -> MUST emit 0!
+                            "!room_answered:notme.local": {
+                                "state": {"events": []},
+                                "timeline": {
+                                    "events": [
+                                        {
+                                            "type": "m.room.message",
+                                            "event_id": "$p1",
+                                            "sender": "@facebook_11111:notme.local",
+                                            "origin_server_ts": now_ms - 5000,
+                                            "content": {"msgtype": "m.text", "body": "Ahoj, kedy vyjde nová verzia?"},
+                                        },
+                                        {
+                                            "type": "m.room.message",
+                                            "event_id": "$o1",
+                                            "sender": "@facebook_99999:notme.local",
+                                            "origin_server_ts": now_ms - 1000,
+                                            "content": {"msgtype": "m.text", "body": "Stahuj novu verziu!"},
+                                        },
+                                    ]
+                                },
+                            },
+                            # Room 2: Owner sent IG DM from UNLISTED IG ghost MXID whose displayname is "Jana Novakova" -> MUST emit 0!
+                            "!room_ig_self:notme.local": {
+                                "state": {"events": []},
+                                "timeline": {
+                                    "events": [
+                                        {
+                                            "type": "m.room.message",
+                                            "event_id": "$o_ig",
+                                            "sender": "@meta_ig_88888:notme.local",
+                                            "origin_server_ts": now_ms,
+                                            "content": {"msgtype": "m.text", "body": "Moja vlastná IG správa"},
+                                        }
+                                    ]
+                                },
+                            },
+                            # Room 3: Peer sends 2 consecutive bubbles + 1 m.replace edit -> MUST emit ONE combined message with real name!
+                            "!room_peer_ig:notme.local": {
+                                "state": {"events": []},
+                                "timeline": {
+                                    "events": [
+                                        {
+                                            "type": "m.room.message",
+                                            "event_id": "$m1",
+                                            "sender": "@meta_ig_22222:notme.local",
+                                            "origin_server_ts": now_ms - 3000,
+                                            "content": {"msgtype": "m.text", "body": "Ahoj"},
+                                        },
+                                        {
+                                            "type": "m.room.message",
+                                            "event_id": "$m1_edit",
+                                            "sender": "@meta_ig_22222:notme.local",
+                                            "origin_server_ts": now_ms - 2500,
+                                            "content": {
+                                                "msgtype": "m.text",
+                                                "body": "* Ahoj!",
+                                                "m.relates_to": {"rel_type": "m.replace", "event_id": "$m1"},
+                                            },
+                                        },
+                                        {
+                                            "type": "m.room.message",
+                                            "event_id": "$m2",
+                                            "sender": "@meta_ig_22222:notme.local",
+                                            "origin_server_ts": now_ms - 1000,
+                                            "content": {"msgtype": "m.text", "body": "Mám otázku k rezidencii."},
+                                        },
+                                    ]
+                                },
+                            },
+                        }
+                    },
+                },
+            )
+
+    monkeypatch.setattr("notme.adapters.matrix_bridge.httpx.Client", FakeClient)
+    msgs = ad.poll()
+    assert len(msgs) == 1
+    assert msgs[0].external_id == "$m2"
+    assert msgs[0].author_name == "Mária Test"
+    assert msgs[0].platform == "instagram_dm"
+    assert msgs[0].text == "Ahoj\nMám otázku k rezidencii."
+
+
+def test_x_cookie_api_parses_mentions_and_dms(monkeypatch, db, standard) -> None:
+    import time
+    from email.utils import format_datetime
+    from datetime import datetime, timezone
+    from notme.adapters.x_cookie_api import XCookieAPIAdapter
+    from notme.config import AccountConfig
+
+    monkeypatch.setenv("X_AUTH_TEST", "auth123")
+    monkeypatch.setenv("X_CT0_TEST", "ct0123")
+    acc = AccountConfig(
+        id="x-personal",
+        name="Jana (@jana)",
+        group="personal",
+        platform="x_cookie_api",
+        handle="jana",
+        settings={"auth_token_env": "X_AUTH_TEST", "ct0_env": "X_CT0_TEST", "user_id": "999"},
+    )
+    ad = XCookieAPIAdapter(acc, db, standard)
+    now_str = format_datetime(datetime.now(timezone.utc))
+    now_ms = int(time.time() * 1000)
+
+    class FakeResp:
+        def __init__(self, data):
+            self.status_code = 200
+            self._data = data
+
+        def json(self):
+            return self._data
+
+    class FakeClient:
+        def __init__(self, *a, **kw):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def get(self, url, **kw):
+            if "mentions.json" in url:
+                return FakeResp(
+                    {
+                        "globalObjects": {
+                            "users": {"100": {"screen_name": "alice", "name": "Alice"}},
+                            "tweets": {
+                                "555": {
+                                    "user_id_str": "100",
+                                    "created_at": now_str,
+                                    "full_text": "@jana skvelý článok o Bolívii!",
+                                    "conversation_id_str": "500",
+                                }
+                            },
+                        }
+                    }
+                )
+            return FakeResp(
+                {
+                    "inbox_initial_state": {
+                        "users": {"200": {"screen_name": "bob", "name": "Bob"}, "999": {"screen_name": "jana", "name": "Jana"}},
+                        "entries": [
+                            {
+                                "message": {
+                                    "id": "dm1",
+                                    "conversation_id": "200-999",
+                                    "time": str(now_ms),
+                                    "message_data": {"id": "dm1", "sender_id": "200", "text": "Ahoj, chcem pentest"},
+                                }
+                            }
+                        ],
+                    }
+                }
+            )
+
+    monkeypatch.setattr("notme.adapters.x_cookie_api.httpx.Client", FakeClient)
+    msgs = ad.poll()
+    assert len(msgs) == 2
+    kinds = {m.kind.value for m in msgs}
+    assert kinds == {"comment", "dm"}
+
+
+def test_linkedin_person_invitation_classifier() -> None:
+    from notme.adapters.linkedin_cdp import _is_person_connection_invitation
+
+    # 1. Valid person connection request (2026 Invitation Manager DOM)
+    person_card = {
+        "component_key": "urn:li:invitation:7537444037927211008",
+        "card_text": (
+            "Jana Nováková wants to connect\n\n"
+            "Founder | Tech Newsletter & Event Speaker\n\n"
+            "3 mutual connections\n\nIgnore\nAccept"
+        ),
+        "accept_text": "Accept",
+        "accept_aria": "Accept Jana Nováková’s invitation",
+        "ignore_text": "Ignore",
+        "ignore_aria": "Ignore an invitation to connect from Jana Nováková",
+        "links": [
+            {"href": "https://www.linkedin.com/in/jana-novakova/", "text": ""},
+            {"href": "https://www.linkedin.com/in/jana-novakova/en/", "text": "Jana Nováková"},
+        ],
+    }
+    ok, name, profile_url, slug, headline = _is_person_connection_invitation(person_card)
+    assert ok is True
+    assert name == "Jana Nováková"
+    assert profile_url == "https://www.linkedin.com/in/jana-novakova"
+    assert slug == "jana-novakova"
+    assert "Newsletter" in headline  # Person whose headline mentions Newsletter/Event is STILL accepted!
+
+    # 2. Company Page invitation MUST be rejected
+    page_invite = {
+        "component_key": "urn:li:invitation:111",
+        "card_text": "Peter Kováč invited you to follow Acme Corp\nIgnore\nAccept",
+        "accept_text": "Accept",
+        "accept_aria": "Accept invitation to follow Acme Corp",
+        "ignore_text": "Ignore",
+        "ignore_aria": "Ignore invitation to follow Acme Corp",
+        "links": [
+            {"href": "https://www.linkedin.com/in/peter-kovac/", "text": "Peter Kováč"},
+            {"href": "https://www.linkedin.com/company/acme-corp/", "text": "Acme Corp"},
+        ],
+    }
+    assert _is_person_connection_invitation(page_invite)[0] is False
+
+    # 3. Event / Newsletter invitation MUST be rejected
+    newsletter_invite = {
+        "component_key": "urn:li:invitation:222",
+        "card_text": "Peter Kováč invited you to subscribe to Security Weekly\nIgnore\nAccept",
+        "accept_text": "Accept",
+        "accept_aria": "Accept Security Weekly invitation",
+        "ignore_text": "Ignore",
+        "ignore_aria": "Ignore Security Weekly invitation",
+        "links": [
+            {"href": "https://www.linkedin.com/in/peter-kovac/", "text": "Peter Kováč"},
+            {"href": "https://www.linkedin.com/newsletters/security-weekly-123/", "text": "Security Weekly"},
+        ],
+    }
+    assert _is_person_connection_invitation(newsletter_invite)[0] is False
+
+    # 4. "Suggestions for you" Connect card (no Ignore / no Accept) MUST be rejected
+    suggestion_card = {
+        "component_key": "",
+        "card_text": "Marek Test\nEngineer\nConnect",
+        "accept_text": "Connect",
+        "accept_aria": "Invite Marek Test to connect",
+        "ignore_text": "",
+        "ignore_aria": "",
+        "links": [{"href": "https://www.linkedin.com/in/marek-test/", "text": "Marek Test"}],
+    }
+    assert _is_person_connection_invitation(suggestion_card)[0] is False
+
+
+def test_linkedin_auto_accept_respects_blocked_users_caps_and_audit(db, standard) -> None:
+    from notme.adapters.linkedin_cdp import LinkedInCDPAdapter
+    from notme.config import AccountConfig
+
+    acc = AccountConfig(
+        id="linkedin-test",
+        name="Test LinkedIn",
+        group="personal",
+        platform="linkedin_cdp",
+        settings={
+            "auto_accept_connections": True,
+            "max_accept_connections_per_poll": 2,
+            "max_accept_connections_per_day": 5,
+            "accept_connections_delay_min_seconds": 0,
+            "accept_connections_delay_max_seconds": 0,
+        },
+    )
+    ad = LinkedInCDPAdapter(acc, db, standard)
+
+    # Mark one sender as previously blocked -> MUST be skipped
+    db.record_blocked_user(
+        account_id="linkedin-test",
+        platform="linkedin_cdp",
+        author_id="https://www.linkedin.com/in/blocked-troll",
+        author_handle="Blocked Troll",
+        author_name="Blocked Troll",
+        reason="Abuse",
+        executed=True,
+    )
+
+    remaining_cards = [
+        {
+            "component_key": "urn:li:invitation:1001",
+            "card_text": "Blocked Troll wants to connect\nSpammer\nIgnore\nAccept",
+            "accept_text": "Accept",
+            "accept_aria": "Accept Blocked Troll’s invitation",
+            "ignore_text": "Ignore",
+            "ignore_aria": "Ignore an invitation to connect from Blocked Troll",
+            "links": [{"href": "https://www.linkedin.com/in/blocked-troll/", "text": "Blocked Troll"}],
+        },
+        {
+            "component_key": "urn:li:invitation:1002",
+            "card_text": "Alice invited you to follow Foo Page\nIgnore\nAccept",
+            "accept_text": "Accept",
+            "accept_aria": "Accept Foo Page",
+            "ignore_text": "Ignore",
+            "ignore_aria": "Ignore Foo Page",
+            "links": [
+                {"href": "https://www.linkedin.com/in/alice/", "text": "Alice"},
+                {"href": "https://www.linkedin.com/company/foo/", "text": "Foo Page"},
+            ],
+        },
+        {
+            "component_key": "urn:li:invitation:1003",
+            "card_text": "Jana Nováková wants to connect\nAI Engineer\nIgnore\nAccept",
+            "accept_text": "Accept",
+            "accept_aria": "Accept Jana Nováková’s invitation",
+            "ignore_text": "Ignore",
+            "ignore_aria": "Ignore an invitation to connect from Jana Nováková",
+            "links": [{"href": "https://www.linkedin.com/in/jana-novakova/", "text": "Jana Nováková"}],
+        },
+        {
+            "component_key": "urn:li:invitation:1004",
+            "card_text": "Peter Kováč wants to connect\nSecurity Researcher\nIgnore\nAccept",
+            "accept_text": "Accept",
+            "accept_aria": "Accept Peter Kováč’s invitation",
+            "ignore_text": "Ignore",
+            "ignore_aria": "Ignore an invitation to connect from Peter Kováč",
+            "links": [{"href": "https://www.linkedin.com/in/peter-kovac/", "text": "Peter Kováč"}],
+        },
+        {
+            "component_key": "urn:li:invitation:1005",
+            "card_text": "Milan Tretí wants to connect\nDevOps\nIgnore\nAccept",
+            "accept_text": "Accept",
+            "accept_aria": "Accept Milan Tretí’s invitation",
+            "ignore_text": "Ignore",
+            "ignore_aria": "Ignore an invitation to connect from Milan Tretí",
+            "links": [{"href": "https://www.linkedin.com/in/milan-treti/", "text": "Milan Tretí"}],
+        },
+    ]
+    clicked_keys: list[str] = []
+
+    class FakeBtn:
+        def __init__(self, key: str):
+            self.key = key
+
+        @property
+        def first(self):
+            return self
+
+        def count(self) -> int:
+            return 1 if any(c["component_key"] == self.key for c in remaining_cards) else 0
+
+        def click(self, timeout: int = 8000) -> None:
+            clicked_keys.append(self.key)
+            remaining_cards[:] = [c for c in remaining_cards if c["component_key"] != self.key]
+
+    class FakeCardLocator:
+        def __init__(self, key: str):
+            self.key = key
+
+        def get_by_role(self, role: str, name: str = "", exact: bool = False):
+            return FakeBtn(self.key)
+
+    class EmptyLocator:
+        def count(self) -> int:
+            return 0
+
+    class FakePage:
+        url = "https://www.linkedin.com/mynetwork/invitation-manager/received/"
+
+        def goto(self, url: str, **kw) -> None:
+            self.url = url
+
+        def wait_for_timeout(self, ms: int) -> None:
+            pass
+
+        def evaluate(self, script: str):
+            return list(remaining_cards)
+
+        def locator(self, sel: str):
+            if sel.startswith('[componentkey="') and sel.endswith('"]'):
+                key = sel[len('[componentkey="'):-2]
+                return FakeCardLocator(key)
+            return EmptyLocator()
+
+        def get_by_role(self, role: str, name: str = "", exact: bool = False):
+            return EmptyLocator()
+
+    page = FakePage()
+    # Poll 1: skips blocked user + company invite, accepts 2 (per-poll cap = 2)
+    accepted_1 = ad._accept_connection_invitations(page)
+    assert accepted_1 == 2
+    assert clicked_keys == ["urn:li:invitation:1003", "urn:li:invitation:1004"]
+
+    # Poll 2: accepts remaining 3rd person (1005)
+    accepted_2 = ad._accept_connection_invitations(page)
+    assert accepted_2 == 1
+    assert clicked_keys == ["urn:li:invitation:1003", "urn:li:invitation:1004", "urn:li:invitation:1005"]
+
+    # Audit log contains accepted + skipped_blocked entries
+    audit_events = [row["event_type"] for row in db.list_audit_log(limit=20)]
+    assert audit_events.count("linkedin_connection_accepted") == 3
+    assert "linkedin_connection_skipped_blocked" in audit_events
+
+    # Daily cap reached -> refuses further accepts
+    db.record_rate_event("linkedin-test", "connection_accept", thread_id="extra1")
+    db.record_rate_event("linkedin-test", "connection_accept", thread_id="extra2")
+    remaining_cards.append(
+        {
+            "component_key": "urn:li:invitation:1006",
+            "card_text": "Zuzana Štvrtá wants to connect\nDesigner\nIgnore\nAccept",
+            "accept_text": "Accept",
+            "accept_aria": "Accept Zuzana Štvrtá’s invitation",
+            "ignore_text": "Ignore",
+            "ignore_aria": "Ignore an invitation to connect from Zuzana Štvrtá",
+            "links": [{"href": "https://www.linkedin.com/in/zuzana-stvrta/", "text": "Zuzana Štvrtá"}],
+        }
+    )
+    assert ad._accept_connection_invitations(page) == 0
+
+
+def test_linkedin_auto_accept_aborts_on_security_challenge(db, standard) -> None:
+    from notme.adapters.linkedin_cdp import LinkedInCDPAdapter
+    from notme.config import AccountConfig
+
+    acc = AccountConfig(
+        id="linkedin-sec",
+        name="Test LinkedIn",
+        group="personal",
+        platform="linkedin_cdp",
+        settings={"auto_accept_connections": True},
+    )
+    ad = LinkedInCDPAdapter(acc, db, standard)
+
+    class ChallengePage:
+        url = "https://www.linkedin.com/checkpoint/challenge/123"
+
+        def goto(self, url: str, **kw) -> None:
+            pass
+
+        def wait_for_timeout(self, ms: int) -> None:
+            pass
+
+        def evaluate(self, script: str):
+            raise AssertionError("evaluate must not run on a checkpoint/challenge page")
+
+    assert ad._accept_connection_invitations(ChallengePage()) == 0
+
+
+def test_linkedin_dm_self_message_detection_diacritics_urn_continuation_and_deleted() -> None:
+    from notme.adapters.linkedin_cdp import _classify_dm_events
+
+    raw_events = [
+        # Continuation message from OTHER user at start of slice (no header/href)
+        {
+            "has_listitem": True,
+            "is_other_class": True,
+            "event_urn": "urn:li:msg_message:(urn:li:fsd_profile:ACoAAAOWNER1,2-msg0)",
+            "sender": "",
+            "sender_href": "",
+            "timestamp": "",
+            "body": "Predchádzajúca správa od klienta",
+        },
+        # Message from OTHER user with header + distinct profile URN
+        {
+            "has_listitem": True,
+            "is_other_class": True,
+            "event_urn": "urn:li:msg_message:(urn:li:fsd_profile:ACoAAAOWNER1,2-msg1)",
+            "sender": "Peter Kováč",
+            "sender_href": "https://www.linkedin.com/in/ACoAAAOTHER2",
+            "timestamp": "DEC 1",
+            "body": "Ahoj, chcel by som sa dohodnúť na spolupráci.",
+        },
+        # Owner message where LinkedIn omits diacritics ("Jana Novakova" vs config "Jana Nováková")
+        {
+            "has_listitem": True,
+            "is_other_class": False,
+            "event_urn": "urn:li:msg_message:(urn:li:fsd_profile:ACoAAAOWNER1,2-msg2)",
+            "sender": "Jana Novakova",
+            "sender_href": "https://www.linkedin.com/in/ACoAAAOWNER1",
+            "timestamp": "7:44 PM",
+            "body": "Jasné, kľudne sa do toho pusti.",
+        },
+        # Owner continuation message (no header, no href, no --other class)
+        {
+            "has_listitem": True,
+            "is_other_class": False,
+            "event_urn": "urn:li:msg_message:(urn:li:fsd_profile:ACoAAAOWNER1,2-msg3)",
+            "sender": "",
+            "sender_href": "",
+            "timestamp": "",
+            "body": "Daj vedieť detaily.",
+        },
+    ]
+
+    turns, ended_deleted = _classify_dm_events(
+        raw_events, owner_name="Jana Nováková", owner_handle="jananovakova"
+    )
+    assert ended_deleted is False
+    assert len(turns) == 4
+    assert turns[0][0].is_from_owner is False
+    assert turns[1][0].is_from_owner is False
+    assert turns[2][0].is_from_owner is True
+    assert turns[3][0].is_from_owner is True
+    assert turns[3][1] == "urn:li:msg_message:(urn:li:fsd_profile:ACoAAAOWNER1,2-msg3)"
+
+    # Even if LinkedIn drops --other class in the future, profile URN + diacritic-folded name still distinguish sender
+    future_dom = [
+        {
+            "has_listitem": True,
+            "is_other_class": False,
+            "event_urn": "urn:li:msg_message:(urn:li:fsd_profile:ACoAAAOWNER1,2-msg4)",
+            "sender": "Peter Kováč",
+            "sender_href": "https://www.linkedin.com/in/ACoAAAOTHER2",
+            "timestamp": "10:00 AM",
+            "body": "Mám prvého klienta!",
+        }
+    ]
+    turns_future, _ = _classify_dm_events(future_dom, owner_name="Jana Nováková")
+    assert len(turns_future) == 1
+    assert turns_future[0][0].is_from_owner is False
+
+    # Trailing deleted-message placeholder marks ended_with_deleted=True so poll skips thread
+    deleted_tail = raw_events[:2] + [
+        {
+            "has_listitem": True,
+            "is_other_class": False,
+            "event_urn": "urn:li:msg_message:(urn:li:fsd_profile:ACoAAAOWNER1,2-msg5)",
+            "sender": "Jana Novakova",
+            "sender_href": "https://www.linkedin.com/in/ACoAAAOWNER1",
+            "timestamp": "12:00 PM",
+            "body": "This message has been deleted.",
+        }
+    ]
+    turns_del, ended_del = _classify_dm_events(deleted_tail, owner_name="Jana Nováková")
+    assert ended_del is True
+    assert all("deleted" not in t.text.lower() for t, _ in turns_del)
+
+
+def test_db_thread_has_message_text_blocks_self_reply_echo(db) -> None:
+    from notme.models import (
+        ChannelTier,
+        InboundMessage,
+        ItemStatus,
+        MessageKind,
+        TriageAction,
+        TriageCategory,
+        TriageResult,
+    )
+
+    msg = InboundMessage(
+        account_id="li-1",
+        account_name="LinkedIn",
+        account_group="personal",
+        platform="linkedin_cdp",
+        tier=ChannelTier.TIER_2_READ,
+        kind=MessageKind.DM,
+        external_id="li-dm-abc",
+        thread_id="https://www.linkedin.com/messaging/thread/t1/",
+        author_id="u1",
+        author_handle="Peter",
+        author_name="Peter",
+        text="Ahoj, máš čas?",
+    )
+    triage = TriageResult(
+        action=TriageAction.REVIEW_QUEUE,
+        category=TriageCategory.BUSINESS_LEAD,
+        priority=1,
+        language="sk",
+        draft_reply="Jasné, napíš detaily.",
+    )
+    db.insert_item(msg, triage, ItemStatus.SENT_APPROVED, sent_reply="Jasné, napíš detaily.")
+
+    assert db.thread_has_message_text("li-1", msg.thread_id, "Ahoj, máš čas?") is True
+    assert db.thread_has_message_text("li-1", msg.thread_id, "Jasné,  napíš\ndetaily.") is True
+    assert db.thread_has_message_text("li-1", msg.thread_id, "Úplne nová správa od klienta") is False
+
+
+def test_wordpress_comments_skips_own_author_ignoring_diacritics(db, standard) -> None:
+    from notme.adapters.wordpress_comments import WordPressCommentsAdapter
+    from notme.config import AccountConfig
+
+    acc = AccountConfig(
+        id="wp-blog",
+        name="blog.example",
+        group="personal",
+        platform="wordpress_comments",
+        settings={"own_authors": ["Jana Nováková"]},
+    )
+    ad = WordPressCommentsAdapter(acc, db, standard)
+    msgs = ad._normalize_items(
+        [
+            {
+                "id": "201",
+                "post_id": "55",
+                "parent_id": "0",
+                "author_name": "Jana Novakova",
+                "author_email": "",
+                "text": "Vlastná odpoveď bez diakritiky",
+                "permalink": "https://blog.example/post/#comment-201",
+            },
+            {
+                "id": "202",
+                "post_id": "55",
+                "parent_id": "0",
+                "author_name": "Čitateľ",
+                "author_email": "",
+                "text": "Super článok!",
+                "permalink": "https://blog.example/post/#comment-202",
+            },
+        ]
+    )
+    assert len(msgs) == 1
+    assert msgs[0].external_id == "wp-cmt-202"
+
+
+
+
+
+

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% set page_name = 'login' %}
+{% block title %}Jednorazové prihlásenie — NOT ME /socials{% endblock %}
+
+{% block content %}
+<section class="login-wrap">
+  <div class="card login-card">
+    <h1>🔑 Jednorazové prihlásenie</h1>
+    <p class="muted">Kliknutím na tlačidlo potvrdíš prihlásenie do konzoly NOT ME /socials (chráni odkaz pred automatickými skenermi v e-mailoch).</p>
+    <form method="post" action="{{ base_path }}/magic" class="stack">
+      <input type="hidden" name="token" value="{{ token }}">
+      <button type="submit" class="btn btn-primary">Prihlásiť sa do /socials</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

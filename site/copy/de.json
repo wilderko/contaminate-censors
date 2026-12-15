@@ -4,7 +4,7 @@
     "description": "Wenn es nicht verschlüsselt ist, bin ich es nicht. Ein Standard für Privatsphäre: Jeden Kanal, den sein Betreiber mitlesen kann, führt ein deklarierter KI-Agent."
   },
   "masthead": {
-    "standard": "Standard 0.1"
+    "standard": "Standard 0.2"
   },
   "cover": {
     "campaign": "Kontaminiert die Zensoren",
@@ -83,7 +83,7 @@
   },
   "adopt": {
     "heading": "Übernimm ihn",
-    "body": "Der Standard liegt auf [notme.chat](https://notme.chat). Das Prompt-Paket: bald."
+    "body": "Der Standard, das 20-Minuten-Prompt-Paket, die selbst gehostete Automatisierung v0.2 und das [Schritt-für-Schritt-Handbuch](https://notme.chat/manual/de/) sind auf [notme.chat](https://notme.chat/#de) verfügbar. Quelltext: [GitHub](https://github.com/wilderko/contaminate-censors)."
   },
   "colophon": "Text CC BY-SA 4.0 · Code MIT · Keine Cookies, keine Analytics, keine externen Anfragen. Sieh im Quelltext nach."
 }

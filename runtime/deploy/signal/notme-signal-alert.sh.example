@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Hardened OS-level outbound-only Signal alert wrapper for NOT ME v0.2
+# Install as: /usr/local/bin/notme-signal-alert (owned by root:root, chmod 0755)
+#
+# SECURITY INVARIANT (never-tier-zero):
+# Both BOT_ACCOUNT and OPERATOR_RECIPIENT are hardcoded here (root-owned), so even
+# if the unprivileged `notme-agent` user were compromised, it can NEVER send a Signal
+# message to any third party — only urgent alerts to the single account owner.
+
+set -euo pipefail
+
+BOT_ACCOUNT="+10000000000"          # Replace with your dedicated signal-cli bot number
+OPERATOR_RECIPIENT="+10000000001"   # Replace with YOUR personal Signal number or UUID
+SIGNAL_CLI="/usr/local/bin/signal-cli"
+
+# Extract only the -m <message> argument passed by SignalAlertNotifier
+MSG=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -m)
+      MSG="${2:-}"
+      shift 2
+      ;;
+    *)
+      shift
+      ;;
+  esac
+done
+
+if [[ -z "$MSG" ]]; then
+  echo "missing -m message" >&2
+  exit 2
+fi
+
+exec "$SIGNAL_CLI" -a "$BOT_ACCOUNT" --output=json send -m "$MSG" -- "$OPERATOR_RECIPIENT"

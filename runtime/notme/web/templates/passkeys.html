@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Passkeys — NOT ME /socials{% endblock %}
+
+{% block content %}
+<section class="stack-lg">
+  <div class="card">
+    <h2>🔑 Passkeys (WebAuthn / FIDO2)</h2>
+    <p class="muted">
+      Prihlasuj sa do <code>{{ rp_id }}</code> bez hesla pomocou odtlačku prsta, Face ID, správcu hesiel (Bitwarden, KeePassXC, iCloud, 1Password) alebo hardvérového kľúča (YubiKey).
+    </p>
+    <p id="passkey-unsupported" class="alert alert-danger hidden">
+      Tento prehliadač alebo spojenie nepodporuje WebAuthn/Passkeys (vyžaduje sa HTTPS).
+    </p>
+    <form id="passkey-register-form" class="prompt-row">
+      <input
+        type="text"
+        id="passkey-label"
+        name="label"
+        class="prompt-input"
+        maxlength="120"
+        placeholder="Názov kľúča (napr. Laptop, iPhone, YubiKey 5)"
+      >
+      <button type="submit" class="btn btn-primary" id="btn-passkey-register">+ Pridať Passkey</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Zaregistrované Passkeys ({{ passkeys | length }})</h2>
+    {% if passkeys %}
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Názov</th>
+          <th>Typ</th>
+          <th>Pridaný (UTC)</th>
+          <th>Naposledy použitý</th>
+          <th>Použitia</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for pk in passkeys %}
+        <tr class="passkey-row" data-passkey-id="{{ pk.id }}">
+          <td><strong>{{ pk.label or ('Passkey #' ~ pk.id) }}</strong></td>
+          <td>
+            <span class="pill">{{ pk.device_type or 'passkey' }}</span>
+            {% if pk.backed_up %}
+            <span class="pill pill-ok">synced</span>
+            {% endif %}
+          </td>
+          <td class="muted nowrap">{{ pk.created_at[:19] }}</td>
+          <td class="muted nowrap">{{ pk.last_used_at[:19] if pk.last_used_at else '—' }}</td>
+          <td class="mono">{{ pk.sign_count }}</td>
+          <td>
+            <button type="button" class="btn btn-danger btn-sm btn-passkey-delete">Zmazať</button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="muted">Zatiaľ nemáš pridaný žiadny Passkey. Klikni vyššie na <strong>+ Pridať Passkey</strong> — hneď po pridaní sa na prihlasovacej obrazovke zobrazí tlačidlo na prihlásenie cez Passkey.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

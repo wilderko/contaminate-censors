@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}Review fronta — NOT ME /socials{% endblock %}
+
+{% block content %}
+{% if mode == 'shadow' %}
+<div class="banner banner-shadow">
+  <strong>SHADOW REŽIM AKTÍVNY:</strong> Agent sleduje všetky kanály, triedi správy, pripravuje odpovede a posiela urgentné Signal alerty, ale <strong>nič neodosiela ani neblokuje automaticky</strong>. Jednotlivé položky vieš odoslať ručne tlačidlom „Schváliť a odoslať“, alebo prepnúť celý systém na LIVE.
+</div>
+{% endif %}
+
+<section class="toolbar">
+  <div class="tabs">
+    <a href="{{ base_path }}/?tab=pending{% if group %}&group={{ group }}{% endif %}" class="tab {% if tab == 'pending' %}active{% endif %}">
+      Na reakciu <span class="badge">{{ pending_total }}</span>
+    </a>
+    <a href="{{ base_path }}/?tab=urgent{% if group %}&group={{ group }}{% endif %}" class="tab {% if tab == 'urgent' %}active{% endif %}">
+      Urgentné <span class="badge badge-danger">{{ counts.get('urgent_open', 0) }}</span>
+    </a>
+    <a href="{{ base_path }}/?tab=sent{% if group %}&group={{ group }}{% endif %}" class="tab {% if tab == 'sent' %}active{% endif %}">
+      Odoslané <span class="badge">{{ counts.get('sent_auto', 0) + counts.get('sent_approved', 0) }}</span>
+    </a>
+    <a href="{{ base_path }}/?tab=blocked{% if group %}&group={{ group }}{% endif %}" class="tab {% if tab == 'blocked' %}active{% endif %}">
+      Blokovaní <span class="badge">{{ counts.get('blocked_auto', 0) + counts.get('blocked_approved', 0) + counts.get('shadow_block', 0) }}</span>
+    </a>
+    <a href="{{ base_path }}/?tab=all{% if group %}&group={{ group }}{% endif %}" class="tab {% if tab == 'all' %}active{% endif %}">Všetko</a>
+  </div>
+
+  <div class="filters">
+    <a href="{{ base_path }}/?tab={{ tab }}" class="chip {% if not group %}active{% endif %}">Všetky skupiny</a>
+    {% for grp in account_groups %}
+    <a href="{{ base_path }}/?tab={{ tab }}&group={{ grp }}" class="chip {% if group == grp %}active{% endif %}">{{ grp }}</a>
+    {% endfor %}
+  </div>
+</section>
+
+{% if not items %}
+<div class="card empty-state">
+  <h2>Všetko vybavené 🎉</h2>
+  <p class="muted">V tomto pohľade nie sú žiadne položky.</p>
+</div>
+{% endif %}
+
+<div class="items-list">
+  {% for it in items %}
+  <article class="card item-card status-{{ it.status }}" id="item-{{ it.id }}" data-item-id="{{ it.id }}">
+    <div class="item-header">
+      <div class="item-meta">
+        <span class="pill pill-group">{{ it.account_group }}</span>
+        <span class="pill pill-platform">{{ it.account_name or it.account_id }} · {{ it.platform }}</span>
+        <span class="pill pill-kind">{{ 'DM (súkromná správa)' if it.kind == 'dm' else 'Komentár' }}</span>
+        <span class="pill pill-cat cat-{{ it.category }}">{{ it.category }}</span>
+        <span class="pill pill-status">{{ it.status }}</span>
+        {% for flag in it.guardrail_notes %}
+        <span class="pill pill-warn">🛡 {{ flag }}</span>
+        {% endfor %}
+      </div>
+      <div class="item-time muted">
+        #{{ it.id }} · {{ (it.received_at or it.created_at)[:16] }}
+        {% set ext_link = safe_url(it.permalink or it.parent_post_url) %}
+        {% if ext_link %}
+        · <a href="{{ ext_link }}" target="_blank" rel="noopener noreferrer">Otvoriť originál ↗</a>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if it.parent_post_text %}
+    <div class="context-box">
+      <div class="context-label">Kontext príspevku:</div>
+      <div class="context-text">{{ it.parent_post_text[:400] }}</div>
+    </div>
+    {% endif %}
+
+    {% if it.thread_history %}
+    <details class="history-details">
+      <summary>História vlákna ({{ it.thread_history | length }} predchádzajúcich správ)</summary>
+      <div class="history-list">
+        {% for turn in it.thread_history %}
+        <div class="history-turn {% if turn.is_from_owner %}turn-owner{% endif %}">
+          <strong>{{ 'Ty / Agent' if turn.is_from_owner else turn.sender }}:</strong>
+          <span>{{ turn.text }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </details>
+    {% endif %}
+
+    <div class="inbound-box">
+      <div class="inbound-author">
+        <strong>{{ it.author_name or it.author_handle or it.author_id }}</strong>
+        {% if it.author_handle and it.author_handle != it.author_name %}
+        <span class="muted">(@{{ it.author_handle }})</span>
+        {% endif %}
+        <span class="muted">· jazyk: {{ it.language }}</span>
+      </div>
+      <div class="inbound-text">{{ it.text }}</div>
+    </div>
+
+    {% if it.rationale %}
+    <div class="rationale">
+      <strong>Agent vysvetlenie:</strong> {{ it.rationale }}
+      {% if it.llm_provider %}
+      <span class="muted">({{ it.llm_provider }}/{{ it.llm_model }})</span>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% if it.kb_citations %}
+    <div class="citations">
+      <strong>Použité zdroje z webov:</strong>
+      {% for c in it.kb_citations %}
+        {% set curl = safe_url(c.url) %}
+        {% if curl %}
+        <a href="{{ curl }}" target="_blank" rel="noopener noreferrer" class="citation-link">{{ c.title }}</a>
+        {% else %}
+        <span class="citation-link">{{ c.title }}</span>
+        {% endif %}
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if it.sent_reply %}
+    <div class="sent-box">
+      <div class="context-label">Odoslaná odpoveď:</div>
+      <div class="sent-text">{{ it.sent_reply }}</div>
+    </div>
+    {% else %}
+    <div class="reply-editor">
+      <label class="field">
+        <span>Navrhovaná odpoveď (môžeš upraviť pred schválením):</span>
+        <textarea class="draft-textarea" rows="4">{{ it.draft_reply }}</textarea>
+      </label>
+
+      <div class="prompt-panel">
+        <div class="prompt-row">
+          <input type="text" class="prompt-input" placeholder="Napíš prompt agentovi, ako má odpovedať (napr. 'Poďakuj a pošli ho na example.com/contact')...">
+          <select class="scope-select" aria-label="Rozsah pravidla">
+            <option value="*">Pravidlo pre všetky účty</option>
+            <option value="{{ it.account_group }}">Iba pre skupinu {{ it.account_group }}</option>
+            <option value="{{ it.account_id }}">Iba pre tento účet</option>
+          </select>
+          <label class="checkbox-inline">
+            <input type="checkbox" class="save-rule-check" checked>
+            <span>Nauč sa nabudúce</span>
+          </label>
+          <button type="button" class="btn btn-secondary btn-prompt">Prepracovať promptom</button>
+        </div>
+        <div class="learned-note hidden"></div>
+      </div>
+
+      <div class="action-bar">
+        <button type="button" class="btn btn-primary btn-approve">✓ Schváliť a odoslať</button>
+        <button type="button" class="btn btn-danger btn-block">⛔ Zablokovať používateľa</button>
+        <button type="button" class="btn btn-ghost btn-dismiss">Ignorovať / Vyriešené</button>
+      </div>
+    </div>
+    {% endif %}
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

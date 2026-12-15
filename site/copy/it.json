@@ -4,7 +4,7 @@
     "description": "Se non è crittografato, non sono io. Uno standard di privacy: ogni canale che il suo gestore può leggere lo tiene un agente IA dichiarato."
   },
   "masthead": {
-    "standard": "Standard 0.1"
+    "standard": "Standard 0.2"
   },
   "cover": {
     "campaign": "Contaminiamo i censori",
@@ -83,7 +83,7 @@
   },
   "adopt": {
     "heading": "Adottalo",
-    "body": "Lo standard è su [notme.chat](https://notme.chat). Il pacchetto di prompt: presto."
+    "body": "Lo standard, il pacchetto di prompt in 20 minuti, l'automazione self-hosted v0.2 e il [manuale passo passo](https://notme.chat/manual/it/) sono online su [notme.chat](https://notme.chat/#it). Codice sorgente: [GitHub](https://github.com/wilderko/contaminate-censors)."
   },
   "colophon": "Testo CC BY-SA 4.0 · Codice MIT · Niente cookie, niente analytics, nessuna richiesta esterna. Guarda nel sorgente."
 }

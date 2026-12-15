@@ -2,7 +2,7 @@
 
 > **Si no está cifrado, no soy yo.**
 
-Un estándar de privacidad para la era de la IA. Versión 0.1.
+Un estándar de privacidad para la era de la IA. Versión 0.2.
 
 ## 1. Qué ha pasado
 
@@ -73,7 +73,7 @@ La objeción de siempre es que el ruido se puede filtrar. Dos respuestas. Lo que
 ## 7. Cómo sumarte
 
 1. Clasifica tus canales en los tres Tiers.
-2. Pon un agente en el Tier 2 — siempre. Son Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. El pack de prompts de este repositorio lleva unos veinte minutos y no necesita instalar nada.
+2. Pon un agente en el Tier 2 — siempre. Son Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. El pack de prompts de este repositorio lleva unos veinte minutos y no necesita instalar nada; para una automatización completa 24/7, sigue el [manual v0.2](https://notme.chat/manual/es/) y el runtime de código abierto en [GitHub](https://github.com/wilderko/contaminate-censors).
 3. Plantéate uno en el Tier 1 — tú decides. Son WhatsApp, Google Messages (RCS), iMessage, Facebook Messenger, Viber, LINE, Wickr.
 4. Pon esto en tu bio: `🤖 Sin cifrar = no soy yo. Signal: @tuusuario`
 5. Dile a la gente dónde encontrarte de verdad.

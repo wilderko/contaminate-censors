@@ -1,0 +1,15 @@
+# Localhost-only Matrix homeserver (Conduit / Tuwunel) for NOT ME v0.2 mautrix-meta bridge
+# Federation and public registration are strictly disabled — zero public attack surface!
+
+[global]
+server_name = "notme.local"
+database_path = "/var/lib/notme-matrix/conduit-db"
+database_backend = "rocksdb"
+port = 6167
+address = "127.0.0.1"
+max_request_size = 20000000
+allow_registration = false
+allow_federation = false
+allow_check_for_updates = false
+trusted_servers = []
+log = "warn,state_res=warn"

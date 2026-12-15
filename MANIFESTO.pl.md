@@ -2,7 +2,7 @@
 
 > **Jeśli to nie jest zaszyfrowane, to nie ja.**
 
-Standard prywatności na erę AI. Wersja 0.1.
+Standard prywatności na erę AI. Wersja 0.2.
 
 ## 1. Co się stało
 
@@ -73,7 +73,7 @@ Zwykły zarzut brzmi, że szum da się odfiltrować. Dwie odpowiedzi. To, co z n
 ## 7. Jak dołączyć
 
 1. Rozdziel swoje kanały na trzy Tiery.
-2. Na Tier 2 wstaw agenta — zawsze. To Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. Pakiet promptów w tym repozytorium zajmuje jakieś dwadzieścia minut i nie wymaga instalowania niczego.
+2. Na Tier 2 wstaw agenta — zawsze. To Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. Pakiet promptów w tym repozytorium zajmuje jakieś dwadzieścia minut i nie wymaga instalowania niczego; pełną automatyzację 24/7 znajdziesz w [instrukcji v0.2](https://notme.chat/manual/pl/) oraz w kodzie open source na [GitHubie](https://github.com/wilderko/contaminate-censors).
 3. Na Tier 1 rozważ agenta — twoja decyzja. To WhatsApp, Google Messages (RCS), iMessage, Facebook Messenger, Viber, LINE, Wickr.
 4. Wrzuć to do bio: `🤖 Niezaszyfrowane = nie ja. Signal: @twojnick`
 5. Powiedz ludziom, gdzie cię naprawdę znaleźć.

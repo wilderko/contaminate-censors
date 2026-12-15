@@ -1,0 +1,19 @@
+[Unit]
+Description=NOT ME v0.2 Knowledge Base Refresh
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=notme-agent
+Group=notme-agent
+EnvironmentFile=/etc/notme-agent/env
+ExecStart=/opt/notme-agent/.venv/bin/notme-agent index-kb
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/notme-agent
+CapabilityBoundingSet=
+AmbientCapabilities=
+UMask=0077

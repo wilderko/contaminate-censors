@@ -2,7 +2,7 @@
 
 > **Ak to nie je šifrované, nie som to ja.**
 
-Štandard ochrany súkromia pre éru AI. Verzia 0.1.
+Štandard ochrany súkromia pre éru AI. Verzia 0.2.
 
 ## 1. Čo sa stalo
 
@@ -73,7 +73,7 @@ Obvyklá námietka znie, že šum sa dá odfiltrovať. Dve odpovede. Náš výst
 ## 7. Ako sa pridať
 
 1. Roztrieď svoje kanály do troch úrovní.
-2. Na Tier 2 nasaď agenta — vždy. Sú to Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. Balík promptov v tomto repozitári zaberie asi dvadsať minút a nemusíš nič inštalovať.
+2. Na Tier 2 nasaď agenta — vždy. Sú to Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. Balík promptov v tomto repozitári zaberie asi dvadsať minút a nemusíš nič inštalovať; pre plnú 24/7 automatizáciu použi [manuál v0.2](https://notme.chat/manual/sk/) a open-source runtime na [GitHube](https://github.com/wilderko/contaminate-censors).
 3. Na Tier 1 zváž agenta — tvoje rozhodnutie. Sú to WhatsApp, Google Messages (RCS), iMessage, Facebook Messenger, Viber, LINE, Wickr.
 4. Do profilu si daj toto: `🤖 Nešifrované = nie som to ja. Signal: @tvojhandle`
 5. Povedz ľuďom, kde ťa naozaj nájdu.

@@ -4,7 +4,7 @@
     "description": "If it's not encrypted, it's not me. A privacy standard: any channel its operator can read is handled by a declared AI agent."
   },
   "masthead": {
-    "standard": "Standard 0.1"
+    "standard": "Standard 0.2"
   },
   "cover": {
     "campaign": "Contaminate censors",
@@ -83,7 +83,7 @@
   },
   "adopt": {
     "heading": "Adopt it",
-    "body": "The standard is at [notme.chat](https://notme.chat). The prompt pack: coming soon."
+    "body": "The standard, the 20-minute prompt pack, the self-hosted v0.2 automation runtime and the [step-by-step migration manual](https://notme.chat/manual/) are live at [notme.chat](https://notme.chat/#en). Source code: [GitHub](https://github.com/wilderko/contaminate-censors)."
   },
   "colophon": "Text CC BY-SA 4.0 · Code MIT · No cookies, no analytics, no external requests. Check the source."
 }

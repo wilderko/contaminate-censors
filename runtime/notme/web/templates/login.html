@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% set page_name = 'login' %}
+{% block title %}Prihlásenie — NOT ME /socials{% endblock %}
+
+{% block content %}
+<section class="login-wrap">
+  <div class="card login-card">
+    <h1>🤖 NOT ME /socials</h1>
+    <p class="muted">Súkromná konzola na schvaľovanie a učenie AI agenta.</p>
+    {% if error %}
+    <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+    <div id="passkey-login-error" class="alert alert-danger hidden"></div>
+    {% if has_passkeys %}
+    <div class="stack mb-12">
+      <button type="button" class="btn btn-primary" id="btn-passkey-login">🔑 Prihlásiť sa cez Passkey</button>
+    </div>
+    <div class="divider"><span>alebo heslom</span></div>
+    {% endif %}
+    <form method="post" action="{{ base_path }}/login" class="stack">
+      <label class="field">
+        <span>Používateľ</span>
+        <input type="text" name="username" autocomplete="username webauthn" required autofocus>
+      </label>
+      <label class="field">
+        <span>Heslo</span>
+        <input type="password" name="password" autocomplete="current-password" required>
+      </label>
+      {% if require_totp %}
+      <label class="field">
+        <span>TOTP 2FA kód</span>
+        <input type="text" name="totp" inputmode="numeric" pattern="[0-9 ]{6,8}" autocomplete="one-time-code" required>
+      </label>
+      {% endif %}
+      <button type="submit" class="btn btn-primary">Prihlásiť sa</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

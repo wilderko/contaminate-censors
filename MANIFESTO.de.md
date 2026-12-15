@@ -2,7 +2,7 @@
 
 > **Wenn es nicht verschlüsselt ist, bin ich es nicht.**
 
-Ein Standard für Privatsphäre im KI-Zeitalter. Version 0.1.
+Ein Standard für Privatsphäre im KI-Zeitalter. Version 0.2.
 
 ## 1. Was passiert ist
 
@@ -73,7 +73,7 @@ Der übliche Einwand ist, dass sich Rauschen herausfiltern lässt. Zwei Antworte
 ## 7. Wie du mitmachst
 
 1. Sortiere deine Kanäle in die drei Tiers.
-2. Setz einen Agenten auf Tier 2 — immer. Das sind Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. Das Prompt-Paket in diesem Repository dauert etwa zwanzig Minuten und braucht keine Installation.
+2. Setz einen Agenten auf Tier 2 — immer. Das sind Instagram DM, TikTok DM, Telegram (cloud chats), Snapchat, X DM, LinkedIn, Reddit DM, Discord, Bluesky DM, Mastodon DM. Das Prompt-Paket in diesem Repository dauert etwa zwanzig Minuten und braucht keine Installation; für vollständige 24/7-Automatisierung nutze das [v0.2-Handbuch](https://notme.chat/manual/de/) und die Open-Source-Runtime auf [GitHub](https://github.com/wilderko/contaminate-censors).
 3. Überleg dir einen auf Tier 1 — deine Entscheidung. Das sind WhatsApp, Google Messages (RCS), iMessage, Facebook Messenger, Viber, LINE, Wickr.
 4. Schreib das in dein Profil: `🤖 Nicht verschlüsselt = nicht ich. Signal: @deinhandle`
 5. Sag den Leuten, wo sie dich wirklich finden.
