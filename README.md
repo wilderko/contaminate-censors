@@ -120,7 +120,7 @@ Run the full test suite:
 python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt -e './runtime[dev]'
 .venv/bin/pytest
 .venv/bin/pytest runtime/tests
-node --test tests-js/
+node --test tests-js/*.test.js
 ```
 
 Build both static sites locally:

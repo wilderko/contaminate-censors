@@ -19,7 +19,7 @@ jobs:
       - name: Runtime v0.2 tests
         run: pytest runtime/tests
       - name: Badge tests
-        run: node --test tests-js/
+        run: node --test tests-js/*.test.js
       - name: Prompt pack is not stale
         run: |
           python tools/build_promptpack.py
