@@ -3,14 +3,22 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
 import getpass
 import json
 import logging
+import os
+from pathlib import Path
 import random
 import signal
 import sys
 import time
-from typing import Any
+from typing import Any, Iterator
+
+try:
+    import fcntl
+except ImportError:  # pragma: no cover - non-POSIX fallback
+    fcntl = None  # type: ignore[assignment]
 
 import pyotp
 import uvicorn
@@ -59,54 +67,126 @@ def _build_runtime(cfg: NotMeConfig) -> dict[str, Any]:
     }
 
 
-def run_poll_once(cfg: NotMeConfig, rt: dict[str, Any], *, account_filter: str = "") -> dict[str, Any]:
-    results: dict[str, Any] = {}
-    db: NotMeDB = rt["db"]
-    triage: TriageEngine = rt["triage"]
-    sig_notifier: SignalAlertNotifier = rt["signal"]
-    adapters = rt["adapters"]
-    mode = db.get_runtime_mode(cfg.runtime.mode)
+def poll_lock_path(db_path: str) -> Path | None:
+    """Return the exclusive poll lock file path beside the SQLite database."""
+    raw = (db_path or "").strip()
+    if not raw or raw == ":memory:" or raw.startswith("file::memory:"):
+        return None
+    return Path(raw).with_suffix(".poll.lock")
 
-    for acc in cfg.accounts:
-        if not acc.enabled or acc.id not in adapters:
-            continue
-        if account_filter and acc.id != account_filter and acc.group != account_filter:
-            continue
-        ad = adapters[acc.id]
+
+@contextmanager
+def acquire_poll_lock(db_path: str, *, wait_timeout: float = 0.0) -> Iterator[bool]:
+    """Acquire an OS-level exclusive `flock` preventing concurrent poll cycles.
+
+    Automatically released by the OS kernel even on abrupt crashes (no stale locks).
+    Yields True if the lock is held (or locking is not applicable, e.g. `:memory:`),
+    or False if another `notme-agent` process holds the lock past `wait_timeout`.
+    """
+    lock_file = poll_lock_path(db_path)
+    if lock_file is None or fcntl is None:
+        yield True
+        return
+
+    lock_file.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(str(lock_file), os.O_CREAT | os.O_RDWR, 0o600)
+    acquired = False
+    deadline = time.monotonic() + max(0.0, wait_timeout)
+    logged_wait = False
+    try:
+        while True:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                acquired = True
+                break
+            except BlockingIOError:
+                if time.monotonic() >= deadline:
+                    break
+                if not logged_wait:
+                    log.info("Another poll cycle is running (%s); waiting for lock...", lock_file)
+                    logged_wait = True
+                time.sleep(0.25)
+        if acquired:
+            os.ftruncate(fd, 0)
+            os.write(fd, f"{os.getpid()}\n".encode("ascii"))
+        yield acquired
+    finally:
+        if acquired:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_UN)
+            except OSError:
+                pass
         try:
-            msgs = ad.poll()
-            processed = 0
-            for msg in msgs:
-                res = triage.process_message(
-                    msg,
-                    acc,
-                    adapter=ad,
-                    signal_notifier=sig_notifier,
-                )
-                if not res.get("skipped"):
-                    processed += 1
-                    # Human-like jitter only when actively sending in live mode
-                    if mode == RuntimeMode.LIVE and res.get("status") == "sent_auto":
-                        delay = random.uniform(
-                            cfg.runtime.reply_delay_min_seconds,
-                            cfg.runtime.reply_delay_max_seconds,
-                        )
-                        time.sleep(min(delay, 30.0))
-            results[acc.id] = {"fetched": len(msgs), "processed": processed}
-            log.info("Polled %s (%s): fetched=%d processed=%d", acc.id, acc.platform, len(msgs), processed)
-        except Exception as exc:
-            log.exception("Poll failed for account %s", acc.id)
-            results[acc.id] = {"error": str(exc)}
-    return results
+            os.close(fd)
+        except OSError:
+            pass
+
+
+def run_poll_once(
+    cfg: NotMeConfig,
+    rt: dict[str, Any],
+    *,
+    account_filter: str = "",
+    lock_wait_timeout: float = 0.0,
+) -> dict[str, Any]:
+    with acquire_poll_lock(cfg.runtime.db_path, wait_timeout=lock_wait_timeout) as acquired:
+        if not acquired:
+            log.warning("Skipping poll cycle: another notme-agent poll is already active")
+            return {"_locked": True, "message": "Another poll cycle is already running"}
+
+        results: dict[str, Any] = {}
+        db: NotMeDB = rt["db"]
+        triage: TriageEngine = rt["triage"]
+        sig_notifier: SignalAlertNotifier = rt["signal"]
+        adapters = rt["adapters"]
+        mode = db.get_runtime_mode(cfg.runtime.mode)
+
+        for acc in cfg.accounts:
+            if not acc.enabled or acc.id not in adapters:
+                continue
+            if account_filter and acc.id != account_filter and acc.group != account_filter:
+                continue
+            ad = adapters[acc.id]
+            try:
+                msgs = ad.poll()
+                processed = 0
+                for msg in msgs:
+                    res = triage.process_message(
+                        msg,
+                        acc,
+                        adapter=ad,
+                        signal_notifier=sig_notifier,
+                    )
+                    if not res.get("skipped"):
+                        processed += 1
+                        # Human-like jitter only when actively sending in live mode
+                        if mode == RuntimeMode.LIVE and res.get("status") == "sent_auto":
+                            delay = random.uniform(
+                                cfg.runtime.reply_delay_min_seconds,
+                                cfg.runtime.reply_delay_max_seconds,
+                            )
+                            time.sleep(min(delay, 30.0))
+                results[acc.id] = {"fetched": len(msgs), "processed": processed}
+                log.info("Polled %s (%s): fetched=%d processed=%d", acc.id, acc.platform, len(msgs), processed)
+            except Exception as exc:
+                log.exception("Poll failed for account %s", acc.id)
+                results[acc.id] = {"error": str(exc)}
+        return results
 
 
 def cmd_poll_once(args: argparse.Namespace) -> int:
     cfg = load_config(args.config)
     rt = _build_runtime(cfg)
     try:
-        summary = run_poll_once(cfg, rt, account_filter=args.account or "")
+        wait_timeout = 0.0 if getattr(args, "no_wait", False) else float(getattr(args, "wait_timeout", 120.0))
+        summary = run_poll_once(
+            cfg,
+            rt,
+            account_filter=args.account or "",
+            lock_wait_timeout=wait_timeout,
+        )
         print(json.dumps(summary, indent=2, ensure_ascii=False))
-        return 0
+        return 2 if summary.get("_locked") else 0
     finally:
         rt["db"].close()
 
@@ -277,6 +357,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_once = sub.add_parser("poll-once", help="Run one polling & triage cycle")
     p_once.add_argument("--account", default="", help="Limit to one account_id or group")
+    p_once.add_argument("--no-wait", action="store_true", help="Exit immediately if another poll is active")
+    p_once.add_argument("--wait-timeout", type=float, default=120.0, help="Seconds to wait for active poll lock")
     p_once.set_defaults(func=cmd_poll_once)
 
     p_ui = sub.add_parser("serve-ui", help="Run hardened /socials FastAPI web app")
