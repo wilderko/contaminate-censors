@@ -378,6 +378,13 @@ class LinkedInCDPAdapter(BaseChannelAdapter):
     def _owner_name(self) -> str:
         return str(self.account.settings.get("owner_name") or self.account.name or "")
 
+    def _page_timeout_ms(self) -> int:
+        raw = self.account.settings.get("page_timeout_ms", 60000)
+        try:
+            return max(10000, int(raw))
+        except (TypeError, ValueError):
+            return 60000
+
     def _open_page(self):
         from playwright.sync_api import sync_playwright
 
@@ -437,7 +444,7 @@ class LinkedInCDPAdapter(BaseChannelAdapter):
     def _poll_dms(self, page: Any) -> list[InboundMessage]:
         out: list[InboundMessage] = []
         max_threads = int(self.account.settings.get("max_dm_threads", 15))
-        page.goto(_MESSAGING_URL, wait_until="domcontentloaded", timeout=30000)
+        page.goto(_MESSAGING_URL, wait_until="domcontentloaded", timeout=self._page_timeout_ms())
         page.wait_for_timeout(3000)
         if self._has_security_challenge(page):
             self._record_error("LinkedIn security challenge or logged-out page detected")
@@ -557,7 +564,7 @@ class LinkedInCDPAdapter(BaseChannelAdapter):
         """Scan LinkedIn notifications for comments on owner's posts."""
         out: list[InboundMessage] = []
         max_notifs = int(self.account.settings.get("max_comment_notifications", 12))
-        page.goto(_NOTIFICATIONS_URL, wait_until="domcontentloaded", timeout=30000)
+        page.goto(_NOTIFICATIONS_URL, wait_until="domcontentloaded", timeout=self._page_timeout_ms())
         page.wait_for_timeout(3000)
         if self._has_security_challenge(page):
             self._record_error("LinkedIn security challenge or logged-out page detected")
@@ -684,7 +691,7 @@ class LinkedInCDPAdapter(BaseChannelAdapter):
             return 0
         budget = min(max_per_poll, remaining_today)
 
-        page.goto(_INVITATIONS_URL, wait_until="domcontentloaded", timeout=30000)
+        page.goto(_INVITATIONS_URL, wait_until="domcontentloaded", timeout=self._page_timeout_ms())
         page.wait_for_timeout(3000)
         if self._has_security_challenge(page):
             self._record_error("LinkedIn security challenge detected on invitations page")
@@ -791,7 +798,7 @@ class LinkedInCDPAdapter(BaseChannelAdapter):
         try:
             if msg.kind == MessageKind.DM:
                 target_url = str(msg.meta.get("thread_url") or msg.permalink or _MESSAGING_URL)
-                page.goto(target_url, wait_until="domcontentloaded", timeout=35000)
+                page.goto(target_url, wait_until="domcontentloaded", timeout=self._page_timeout_ms())
                 if self._has_security_challenge(page):
                     self.last_error = "LinkedIn zobrazil bezpečnostnú kontrolu (checkpoint/CAPTCHA)"
                     log.warning("LinkedIn CDP send_reply aborted: security challenge detected")
@@ -803,13 +810,13 @@ class LinkedInCDPAdapter(BaseChannelAdapter):
                 )
                 box = page.locator(composer_sel).first
                 try:
-                    box.wait_for(state="visible", timeout=20000)
+                    box.wait_for(state="visible", timeout=30000)
                 except Exception:
                     if self._has_security_challenge(page):
                         self.last_error = "LinkedIn zobrazil bezpečnostnú kontrolu (checkpoint/CAPTCHA)"
                         log.warning("LinkedIn CDP send_reply aborted: security challenge detected")
                         return False
-                    self.last_error = "LinkedIn DM pole na odpoveď sa nenačítalo do 20 s"
+                    self.last_error = "LinkedIn DM pole na odpoveď sa nenačítalo do 30 s"
                     log.warning("LinkedIn CDP send_reply failed: DM composer not found on %s", target_url)
                     return False
 
@@ -849,12 +856,12 @@ class LinkedInCDPAdapter(BaseChannelAdapter):
             if not post_url:
                 self.last_error = "Chýba URL príspevku pre LinkedIn komentár"
                 return False
-            page.goto(post_url, wait_until="domcontentloaded", timeout=35000)
+            page.goto(post_url, wait_until="domcontentloaded", timeout=self._page_timeout_ms())
             if self._has_security_challenge(page):
                 self.last_error = "LinkedIn zobrazil bezpečnostnú kontrolu (checkpoint/CAPTCHA)"
                 return False
             comment_box = page.locator('div.ql-editor[contenteditable="true"], div[role="textbox"][aria-label*="comment" i]').first
-            comment_box.wait_for(state="visible", timeout=20000)
+            comment_box.wait_for(state="visible", timeout=30000)
             comment_box.click(timeout=10000)
             page.wait_for_timeout(400)
             lines = payload.text.split("\n")
@@ -896,7 +903,7 @@ class LinkedInCDPAdapter(BaseChannelAdapter):
             log.warning("LinkedIn CDP block_user connection failed: %s", exc)
             return False
         try:
-            page.goto(profile_url, wait_until="domcontentloaded", timeout=30000)
+            page.goto(profile_url, wait_until="domcontentloaded", timeout=self._page_timeout_ms())
             page.wait_for_timeout(2500)
             if self._has_security_challenge(page):
                 return False

@@ -104,3 +104,86 @@ def test_healthcheck_detects_stale_polling_and_inactive_systemd_unit(sample_conf
     assert report["accounts_ok"] == 0
     assert any(i["kind"] == "service" and i["id"] == "notme-worker.service" for i in report["issues"])
     assert any("not polled for" in "; ".join(i["reasons"]) for i in report["issues"] if i["kind"] == "account")
+
+
+def test_healthcheck_proxy_offline_grace_period(sample_config, db, standard) -> None:
+    import json
+    from notme.adapters.linkedin_cdp import LinkedInCDPAdapter
+
+    adapters = {acc.id: FakeAdapter(acc, db, standard) for acc in sample_config.accounts}
+    for acc in sample_config.accounts:
+        db.record_account_poll(acc.id, ok=True)
+
+    target = sample_config.accounts[0]
+    base_now = datetime.now(timezone.utc)
+    # Simulate 85 consecutive proxy-offline errors (sleeping laptop proxy) while worker keeps polling
+    proxy_err = "Page.goto: net::ERR_PROXY_CONNECTION_FAILED at https://www.linkedin.com/messaging/"
+    for _ in range(5):
+        db.record_account_poll(target.id, ok=False, error=proxy_err)
+
+    # 1) 8 hours after last OK -> within 36h grace -> NO alert, standby_note recorded
+    state = db.get_account_poll_health(target.id)
+    assert state is not None
+    state["last_ok_at"] = (base_now - timedelta(hours=8)).isoformat()
+    state["last_poll_at"] = base_now.isoformat()
+    state["consecutive_errors"] = 85
+    db.set_state(f"account_health:{target.id}", json.dumps(state))
+
+    rep_grace = evaluate_monitoring_health(
+        sample_config,
+        db,
+        adapters,
+        proxy_offline_grace_hours=36.0,
+        now=base_now,
+    )
+    assert rep_grace["ok"] is True
+    assert rep_grace["issues"] == []
+    target_rep = next(a for a in rep_grace["accounts"] if a["account_id"] == target.id)
+    assert "proxy offline" in target_rep["standby_note"]
+
+    # 2) 40 hours after last OK -> exceeds 36h grace -> MUST alert!
+    state["last_ok_at"] = (base_now - timedelta(hours=40)).isoformat()
+    db.set_state(f"account_health:{target.id}", json.dumps(state))
+    rep_expired = evaluate_monitoring_health(
+        sample_config,
+        db,
+        adapters,
+        proxy_offline_grace_hours=36.0,
+        now=base_now,
+    )
+    assert rep_expired["ok"] is False
+    assert len(rep_expired["issues"]) == 1
+    assert "proxy offline for 40.0h" in rep_expired["issues"][0]["reasons"][0]
+
+    # 3) Real session dropout (not proxy error) MUST alert immediately even if last OK was 10 min ago
+    state["last_ok_at"] = (base_now - timedelta(minutes=10)).isoformat()
+    state["last_error"] = "LinkedIn security challenge or logged-out page detected"
+    db.set_state(f"account_health:{target.id}", json.dumps(state))
+    rep_session = evaluate_monitoring_health(
+        sample_config,
+        db,
+        adapters,
+        proxy_offline_grace_hours=36.0,
+        now=base_now,
+    )
+    assert rep_session["ok"] is False
+    assert "security challenge" in rep_session["issues"][0]["reasons"][0]
+
+    # 4) Never-succeeded proxy account (last_ok_at empty) MUST alert immediately
+    state["last_ok_at"] = ""
+    state["last_error"] = proxy_err
+    db.set_state(f"account_health:{target.id}", json.dumps(state))
+    rep_never_ok = evaluate_monitoring_health(
+        sample_config,
+        db,
+        adapters,
+        proxy_offline_grace_hours=36.0,
+        now=base_now,
+    )
+    assert rep_never_ok["ok"] is False
+
+    # 5) LinkedInCDPAdapter defaults to 60s page timeout and respects override
+    li_ad = LinkedInCDPAdapter(target, db, standard)
+    assert li_ad._page_timeout_ms() == 60000
+    target.settings["page_timeout_ms"] = 45000
+    assert li_ad._page_timeout_ms() == 45000

@@ -27,6 +27,18 @@ from .notifications.signal_alert import SignalAlertNotifier
 
 log = logging.getLogger(__name__)
 
+_PROXY_OFFLINE_MARKERS = (
+    "ERR_PROXY_CONNECTION_FAILED",
+    "ERR_SOCKS_CONNECTION_FAILED",
+    "ERR_TUNNEL_CONNECTION_FAILED",
+)
+
+
+def is_proxy_offline_error(error_text: str) -> bool:
+    """Return True when an error clearly indicates an unreachable client-side proxy."""
+    upper = (error_text or "").upper()
+    return any(marker in upper for marker in _PROXY_OFFLINE_MARKERS)
+
 
 def _parse_iso(ts: str) -> datetime | None:
     raw = (ts or "").strip()
@@ -62,6 +74,7 @@ def evaluate_monitoring_health(
     *,
     stale_minutes: int = 45,
     min_consecutive_errors: int = 2,
+    proxy_offline_grace_hours: float = 36.0,
     systemd_units: Sequence[str] = (),
     now: datetime | None = None,
 ) -> dict[str, Any]:
@@ -75,6 +88,7 @@ def evaluate_monitoring_health(
             continue
 
         reasons: list[str] = []
+        standby_note = ""
         ad = adapters.get(acc.id)
         live_health: dict[str, Any] = {}
         if ad is None:
@@ -86,6 +100,12 @@ def evaluate_monitoring_health(
                     reasons.append(str(live_health.get("error") or "adapter health check failed"))
             except Exception as exc:
                 reasons.append(f"health check exception: {exc}")
+
+        raw_grace = acc.settings.get("proxy_offline_grace_hours", proxy_offline_grace_hours)
+        try:
+            acct_proxy_grace = max(0.0, float(raw_grace))
+        except (TypeError, ValueError):
+            acct_proxy_grace = max(0.0, float(proxy_offline_grace_hours))
 
         poll_state = db.get_account_poll_health(acc.id)
         if poll_state is None:
@@ -103,12 +123,28 @@ def evaluate_monitoring_health(
                 if age_min > stale_minutes:
                     reasons.append(f"not polled for {int(age_min)} min (threshold {stale_minutes} min)")
 
-            if consec >= min_consecutive_errors:
-                detail = f": {last_err}" if last_err else ""
-                reasons.append(f"{consec} consecutive poll errors{detail}")
-            elif not poll_state.get("ok") and last_ok_dt is not None:
-                ok_age_min = (current - last_ok_dt).total_seconds() / 60.0
-                if ok_age_min > stale_minutes:
+            is_failing = (consec >= min_consecutive_errors) or (
+                not poll_state.get("ok")
+                and last_ok_dt is not None
+                and ((current - last_ok_dt).total_seconds() / 60.0) > stale_minutes
+            )
+            if is_failing:
+                if acct_proxy_grace > 0 and is_proxy_offline_error(last_err) and last_ok_dt is not None:
+                    offline_hours = max(0.0, (current - last_ok_dt).total_seconds() / 3600.0)
+                    if offline_hours <= acct_proxy_grace:
+                        standby_note = (
+                            f"proxy offline ({offline_hours:.1f}h since last OK <= {acct_proxy_grace:g}h grace)"
+                        )
+                    else:
+                        reasons.append(
+                            f"proxy offline for {offline_hours:.1f}h (threshold {acct_proxy_grace:g}h); "
+                            f"{consec} consecutive poll errors: {last_err}"
+                        )
+                elif consec >= min_consecutive_errors:
+                    detail = f": {last_err}" if last_err else ""
+                    reasons.append(f"{consec} consecutive poll errors{detail}")
+                elif last_ok_dt is not None:
+                    ok_age_min = (current - last_ok_dt).total_seconds() / 60.0
                     detail = f": {last_err}" if last_err else ""
                     reasons.append(f"failing for {int(ok_age_min)} min{detail}")
 
@@ -118,6 +154,7 @@ def evaluate_monitoring_health(
             "platform": acc.platform,
             "ok": len(reasons) == 0,
             "reasons": reasons,
+            "standby_note": standby_note,
             "live_health": live_health,
             "poll_state": poll_state,
         }

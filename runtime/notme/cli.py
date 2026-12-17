@@ -359,6 +359,7 @@ def cmd_check_health(args: argparse.Namespace) -> int:
             rt["adapters"],
             stale_minutes=int(args.stale_minutes),
             min_consecutive_errors=int(args.min_errors),
+            proxy_offline_grace_hours=float(args.proxy_grace_hours),
             systemd_units=list(args.systemd_unit or []),
         )
         if args.alert:
@@ -443,6 +444,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_hc.add_argument("--also-email", action="store_true", help="Send alert via both Signal and email")
     p_hc.add_argument("--stale-minutes", type=int, default=45, help="Flag account if not polled within N minutes")
     p_hc.add_argument("--min-errors", type=int, default=2, help="Consecutive poll errors required to alert")
+    p_hc.add_argument(
+        "--proxy-grace-hours",
+        type=float,
+        default=36.0,
+        help="Suppress proxy-offline errors (e.g. sleeping laptop proxy) if last OK poll was within N hours; 0 disables",
+    )
     p_hc.add_argument(
         "--systemd-unit",
         action="append",
