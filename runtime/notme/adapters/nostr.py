@@ -274,9 +274,11 @@ class NostrAdapter(BaseChannelAdapter):
         return str(self.account.settings.get("pubkey_hex") or "").strip()
 
     def poll(self) -> list[InboundMessage]:
+        self._clear_error()
         privkey = self._resolve_privkey()
         pubkey = self._pubkey_hex(privkey)
         if not pubkey:
+            self._record_error("Missing Nostr pubkey/nsec")
             log.warning("NostrAdapter %s missing pubkey/nsec", self.account.id)
             return []
 
@@ -287,6 +289,7 @@ class NostrAdapter(BaseChannelAdapter):
         try:
             events = asyncio.run(self._fetch_events(pubkey, since_ts))
         except Exception as exc:
+            self._record_error(f"Nostr poll failed: {exc}")
             log.warning("Nostr poll failed (%s): %s", self.account.id, exc)
             return []
 

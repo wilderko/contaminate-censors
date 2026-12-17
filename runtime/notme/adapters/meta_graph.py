@@ -48,8 +48,10 @@ class FacebookPageAdapter(_BaseMetaGraphAdapter):
     """Monitors Facebook Page post comments, replies text-only, and hides/blocks abusers."""
 
     def poll(self) -> list[InboundMessage]:
+        self._clear_error()
         token, page_id = self._resolve_token_and_id()
         if not token or not page_id:
+            self._record_error("Missing Facebook Page access token or page_id")
             log.warning("FacebookPageAdapter %s missing token or page_id", self.account.id)
             return []
 
@@ -71,7 +73,8 @@ class FacebookPageAdapter(_BaseMetaGraphAdapter):
                 resp.raise_for_status()
                 posts = resp.json().get("data") or []
         except Exception as exc:
-            log.warning("FB poll failed for %s: %s", self.account.id, exc)
+            self._record_error(f"FB Graph API poll failed: {exc}")
+            log.warning("FB poll failed for %s: %s", self.account.id, self.last_error)
             return []
 
         for post in posts:
@@ -235,8 +238,10 @@ class InstagramGraphAdapter(_BaseMetaGraphAdapter):
     """Monitors Instagram Business post comments, replies text-only, and hides abusive comments."""
 
     def poll(self) -> list[InboundMessage]:
+        self._clear_error()
         token, ig_id = self._resolve_token_and_id()
         if not token or not ig_id:
+            self._record_error("Missing Instagram access token or ig_user_id")
             log.warning("InstagramGraphAdapter %s missing token or ig_user_id", self.account.id)
             return []
 
@@ -258,7 +263,8 @@ class InstagramGraphAdapter(_BaseMetaGraphAdapter):
                 resp.raise_for_status()
                 media_items = resp.json().get("data") or []
         except Exception as exc:
-            log.warning("IG poll failed for %s: %s", self.account.id, exc)
+            self._record_error(f"IG Graph API poll failed: {exc}")
+            log.warning("IG poll failed for %s: %s", self.account.id, self.last_error)
             return []
 
         for media in media_items:

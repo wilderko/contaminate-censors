@@ -24,9 +24,11 @@ import pyotp
 import uvicorn
 
 from .adapters import PostizCredentialLoader, build_adapter
+from .adapters.base import sanitize_error_text
 from .config import NotMeConfig, load_config
 from .db import NotMeDB
 from .guardrails import GuardrailEngine
+from .healthcheck import dispatch_health_alert, evaluate_monitoring_health
 from .knowledge import KnowledgeIndexer, KnowledgeRetriever
 from .llm import LLMRouter
 from .models import RuntimeMode
@@ -39,6 +41,9 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s %(levelname)s [%(name)s] %(message)s",
 )
+# Avoid leaking query-string credentials (e.g. Meta Graph ?access_token=...) into system logs
+logging.getLogger("httpx").setLevel(logging.WARNING)
+logging.getLogger("httpcore").setLevel(logging.WARNING)
 log = logging.getLogger("notme.cli")
 
 
@@ -166,11 +171,27 @@ def run_poll_once(
                                 cfg.runtime.reply_delay_max_seconds,
                             )
                             time.sleep(min(delay, 30.0))
-                results[acc.id] = {"fetched": len(msgs), "processed": processed}
-                log.info("Polled %s (%s): fetched=%d processed=%d", acc.id, acc.platform, len(msgs), processed)
+                if getattr(ad, "last_error", ""):
+                    err_text = sanitize_error_text(ad.last_error)
+                    db.record_account_poll(acc.id, ok=False, error=err_text)
+                    results[acc.id] = {"fetched": len(msgs), "processed": processed, "error": err_text}
+                    log.warning(
+                        "Polled %s (%s) with error: %s (fetched=%d processed=%d)",
+                        acc.id,
+                        acc.platform,
+                        err_text,
+                        len(msgs),
+                        processed,
+                    )
+                else:
+                    db.record_account_poll(acc.id, ok=True)
+                    results[acc.id] = {"fetched": len(msgs), "processed": processed}
+                    log.info("Polled %s (%s): fetched=%d processed=%d", acc.id, acc.platform, len(msgs), processed)
             except Exception as exc:
+                err_text = sanitize_error_text(str(exc))
+                db.record_account_poll(acc.id, ok=False, error=err_text)
                 log.exception("Poll failed for account %s", acc.id)
-                results[acc.id] = {"error": str(exc)}
+                results[acc.id] = {"error": err_text}
         return results
 
 
@@ -317,10 +338,42 @@ def cmd_status(args: argparse.Namespace) -> int:
             "llm_calls_today": db.count_llm_calls_today(),
             "status_counts": db.status_counts(),
             "kb_stats": db.kb_stats(),
-            "accounts": [ad.health() for ad in rt["adapters"].values()],
+            "accounts": [
+                {**ad.health(), "poll_health": db.get_account_poll_health(acc_id)}
+                for acc_id, ad in rt["adapters"].items()
+            ],
         }
         print(json.dumps(out, indent=2, ensure_ascii=False))
         return 0
+    finally:
+        rt["db"].close()
+
+
+def cmd_check_health(args: argparse.Namespace) -> int:
+    cfg = load_config(args.config)
+    rt = _build_runtime(cfg)
+    try:
+        report = evaluate_monitoring_health(
+            cfg,
+            rt["db"],
+            rt["adapters"],
+            stale_minutes=int(args.stale_minutes),
+            min_consecutive_errors=int(args.min_errors),
+            systemd_units=list(args.systemd_unit or []),
+        )
+        if args.alert:
+            report["notification"] = dispatch_health_alert(
+                cfg,
+                rt["db"],
+                report,
+                signal_notifier=rt["signal"],
+                notify_ok=bool(args.notify_ok),
+                also_email=bool(args.also_email),
+            )
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+        if report["ok"] or args.exit_zero:
+            return 0
+        return 1
     finally:
         rt["db"].close()
 
@@ -383,6 +436,21 @@ def build_parser() -> argparse.ArgumentParser:
     p_mode.set_defaults(func=cmd_set_mode)
 
     sub.add_parser("status", help="Print runtime health and queue status").set_defaults(func=cmd_status)
+
+    p_hc = sub.add_parser("check-health", help="Check all monitored accounts/services and alert on dropouts")
+    p_hc.add_argument("--alert", action="store_true", help="Send Signal/email alert if any monitored channel dropped")
+    p_hc.add_argument("--notify-ok", action="store_true", help="Also send notification when all channels are healthy")
+    p_hc.add_argument("--also-email", action="store_true", help="Send alert via both Signal and email")
+    p_hc.add_argument("--stale-minutes", type=int, default=45, help="Flag account if not polled within N minutes")
+    p_hc.add_argument("--min-errors", type=int, default=2, help="Consecutive poll errors required to alert")
+    p_hc.add_argument(
+        "--systemd-unit",
+        action="append",
+        default=[],
+        help="Optional systemd unit name to assert active (repeatable)",
+    )
+    p_hc.add_argument("--exit-zero", action="store_true", help="Return exit code 0 even when alerts are sent")
+    p_hc.set_defaults(func=cmd_check_health)
 
     p_ts = sub.add_parser("test-signal", help="Send a test urgent Signal notification to operator")
     p_ts.add_argument("--message", default="🧪 NOT ME v0.2 test alert — Signal notifikácie fungujú.")

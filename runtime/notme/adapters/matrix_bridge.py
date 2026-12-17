@@ -127,8 +127,10 @@ class MatrixBridgeAdapter(BaseChannelAdapter):
         }
 
     def poll(self) -> list[InboundMessage]:
+        self._clear_error()
         token = self._access_token()
         if not token:
+            self._record_error("Missing MATRIX_ACCESS_TOKEN")
             log.debug("MatrixBridgeAdapter %s skipped: MATRIX_ACCESS_TOKEN not configured", self.account.id)
             return []
 
@@ -307,6 +309,7 @@ class MatrixBridgeAdapter(BaseChannelAdapter):
                         )
                     )
         except Exception as exc:
+            self._record_error(f"Matrix sync failed: {exc}")
             log.warning("Matrix sync failed for %s: %s", self.account.id, exc)
             return []
 

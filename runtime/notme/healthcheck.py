@@ -1,0 +1,265 @@
+"""Daily & on-demand monitoring health check detecting dropped social networks.
+
+Catches BOTH:
+1. Immediate adapter health failures (missing tokens/cookies, unreachable Chrome CDP,
+   Matrix homeserver error, broken WP wrapper).
+2. Silent session dropouts observed during live polling (LinkedIn logged-out/challenge,
+   expired X cookies HTTP 401/403, expired Meta Graph token, repeated timeouts, or
+   stale polling when `notme-worker` stops updating an account).
+3. Optional systemd unit checks (e.g. `notme-worker`, `notme-tuwunel`, `notme-mautrix-*`,
+   `notme-x-bridge@*`).
+"""
+
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from email.message import EmailMessage
+import logging
+import os
+import smtplib
+import subprocess
+from typing import Any, Sequence
+
+from .adapters.base import BaseChannelAdapter
+from .config import NotMeConfig
+from .db import NotMeDB
+from .notifications.signal_alert import SignalAlertNotifier
+
+log = logging.getLogger(__name__)
+
+
+def _parse_iso(ts: str) -> datetime | None:
+    raw = (ts or "").strip()
+    if not raw:
+        return None
+    try:
+        dt = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc)
+    except ValueError:
+        return None
+
+
+def _check_systemd_unit(unit: str) -> dict[str, Any]:
+    try:
+        proc = subprocess.run(
+            ["systemctl", "is-active", unit],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        state = (proc.stdout or proc.stderr or "").strip() or f"exit-{proc.returncode}"
+        return {"unit": unit, "ok": proc.returncode == 0 and state == "active", "state": state}
+    except Exception as exc:
+        return {"unit": unit, "ok": False, "state": str(exc)[:120]}
+
+
+def evaluate_monitoring_health(
+    cfg: NotMeConfig,
+    db: NotMeDB,
+    adapters: dict[str, BaseChannelAdapter],
+    *,
+    stale_minutes: int = 45,
+    min_consecutive_errors: int = 2,
+    systemd_units: Sequence[str] = (),
+    now: datetime | None = None,
+) -> dict[str, Any]:
+    """Evaluate all enabled social accounts and optional systemd services."""
+    current = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    account_reports: list[dict[str, Any]] = []
+    issues: list[dict[str, Any]] = []
+
+    for acc in cfg.accounts:
+        if not acc.enabled:
+            continue
+
+        reasons: list[str] = []
+        ad = adapters.get(acc.id)
+        live_health: dict[str, Any] = {}
+        if ad is None:
+            reasons.append("adapter not initialized")
+        else:
+            try:
+                live_health = ad.health()
+                if not live_health.get("ok"):
+                    reasons.append(str(live_health.get("error") or "adapter health check failed"))
+            except Exception as exc:
+                reasons.append(f"health check exception: {exc}")
+
+        poll_state = db.get_account_poll_health(acc.id)
+        if poll_state is None:
+            reasons.append("no poll recorded yet")
+        else:
+            last_poll_dt = _parse_iso(str(poll_state.get("last_poll_at") or ""))
+            last_ok_dt = _parse_iso(str(poll_state.get("last_ok_at") or ""))
+            consec = int(poll_state.get("consecutive_errors") or 0)
+            last_err = str(poll_state.get("last_error") or "").strip()
+
+            if last_poll_dt is None:
+                reasons.append("missing last_poll_at timestamp")
+            else:
+                age_min = (current - last_poll_dt).total_seconds() / 60.0
+                if age_min > stale_minutes:
+                    reasons.append(f"not polled for {int(age_min)} min (threshold {stale_minutes} min)")
+
+            if consec >= min_consecutive_errors:
+                detail = f": {last_err}" if last_err else ""
+                reasons.append(f"{consec} consecutive poll errors{detail}")
+            elif not poll_state.get("ok") and last_ok_dt is not None:
+                ok_age_min = (current - last_ok_dt).total_seconds() / 60.0
+                if ok_age_min > stale_minutes:
+                    detail = f": {last_err}" if last_err else ""
+                    reasons.append(f"failing for {int(ok_age_min)} min{detail}")
+
+        entry = {
+            "account_id": acc.id,
+            "name": acc.name,
+            "platform": acc.platform,
+            "ok": len(reasons) == 0,
+            "reasons": reasons,
+            "live_health": live_health,
+            "poll_state": poll_state,
+        }
+        account_reports.append(entry)
+        if reasons:
+            issues.append(
+                {
+                    "kind": "account",
+                    "id": acc.id,
+                    "label": f"{acc.id} ({acc.platform})",
+                    "reasons": reasons,
+                }
+            )
+
+    service_reports: list[dict[str, Any]] = []
+    for unit in systemd_units:
+        u = unit.strip()
+        if not u:
+            continue
+        res = _check_systemd_unit(u)
+        service_reports.append(res)
+        if not res["ok"]:
+            issues.append(
+                {
+                    "kind": "service",
+                    "id": u,
+                    "label": u,
+                    "reasons": [f"systemd state={res['state']}"],
+                }
+            )
+
+    ok_accounts = sum(1 for a in account_reports if a["ok"])
+    return {
+        "checked_at": current.isoformat(),
+        "ok": len(issues) == 0,
+        "accounts_ok": ok_accounts,
+        "accounts_total": len(account_reports),
+        "accounts": account_reports,
+        "services": service_reports,
+        "issues": issues,
+    }
+
+
+def format_health_alert(cfg: NotMeConfig, report: dict[str, Any]) -> str:
+    """Format a concise, actionable Signal/email notification when monitoring degrades."""
+    issues = report.get("issues") or []
+    review_url = cfg.notifications.email.review_url.rstrip("/")
+    audit_url = f"{review_url}/audit" if review_url else ""
+
+    if not issues:
+        return (
+            f"✅ NOT ME Health Check OK: "
+            f"{report['accounts_ok']}/{report['accounts_total']} monitorovaných účtov funguje bez problémov."
+        )
+
+    lines = [
+        f"⚠️ NOT ME MONITORING ALERT ({report['accounts_ok']}/{report['accounts_total']} účtov OK)",
+        "Nasledujúce sociálne siete / služby vypadli alebo hlásia chybu:",
+        "",
+    ]
+    for issue in issues:
+        reason_str = "; ".join(issue.get("reasons") or [])
+        lines.append(f"• {issue['label']}: {reason_str}")
+
+    if audit_url:
+        lines.extend(["", f"Detail a stav účtov: {audit_url}"])
+    return "\n".join(lines)
+
+
+def _send_email_alert(cfg: NotMeConfig, subject: str, body: str) -> bool:
+    mail_cfg = cfg.notifications.email
+    if not mail_cfg.enabled or not mail_cfg.to_address:
+        return False
+    msg = EmailMessage()
+    msg["Subject"] = subject
+    msg["From"] = mail_cfg.from_address
+    msg["To"] = mail_cfg.to_address
+    msg.set_content(body)
+
+    smtp_host = os.environ.get("SMTP_HOST", "127.0.0.1").strip() or "127.0.0.1"
+    smtp_port = int(os.environ.get("SMTP_PORT", "25") or "25")
+    smtp_user = os.environ.get("SMTP_USERNAME", "").strip()
+    smtp_pass = os.environ.get("SMTP_PASSWORD", "").strip()
+    use_tls = os.environ.get("SMTP_USE_TLS", "false").lower() in ("1", "true", "yes")
+    try:
+        with smtplib.SMTP(smtp_host, smtp_port, timeout=20) as server:
+            if use_tls:
+                server.starttls()
+            if smtp_user and smtp_pass:
+                server.login(smtp_user, smtp_pass)
+            server.send_message(msg)
+        return True
+    except Exception as exc:
+        log.error("Healthcheck email alert failed: %s", exc)
+        return False
+
+
+def dispatch_health_alert(
+    cfg: NotMeConfig,
+    db: NotMeDB,
+    report: dict[str, Any],
+    *,
+    signal_notifier: SignalAlertNotifier | None = None,
+    notify_ok: bool = False,
+    also_email: bool = False,
+) -> dict[str, Any]:
+    """Send Signal (and optional/fallback email) notification if any channel dropped out."""
+    has_issues = not report.get("ok", True)
+    if not has_issues and not notify_ok:
+        db.log_audit(
+            "system",
+            "healthcheck_ok",
+            summary=f"Healthcheck OK ({report['accounts_ok']}/{report['accounts_total']} accounts healthy)",
+        )
+        return {"notified": False, "signal_sent": False, "email_sent": False}
+
+    text = format_health_alert(cfg, report)
+    sig = signal_notifier or SignalAlertNotifier(cfg)
+    sig_sent = sig.send_operator_text(text)
+
+    email_sent = False
+    if also_email or (has_issues and not sig_sent):
+        subj = (
+            f"{cfg.notifications.email.subject_prefix} Monitoring ALERT "
+            f"({report['accounts_ok']}/{report['accounts_total']} OK)"
+            if has_issues
+            else f"{cfg.notifications.email.subject_prefix} Monitoring OK"
+        )
+        email_sent = _send_email_alert(cfg, subj, text)
+
+    db.log_audit(
+        "system",
+        "healthcheck_alert" if has_issues else "healthcheck_ok",
+        summary=text.splitlines()[0][:180],
+        details={
+            "issues": report.get("issues") or [],
+            "signal_sent": sig_sent,
+            "email_sent": email_sent,
+        },
+    )
+    return {
+        "notified": sig_sent or email_sent,
+        "signal_sent": sig_sent,
+        "email_sent": email_sent,
+    }

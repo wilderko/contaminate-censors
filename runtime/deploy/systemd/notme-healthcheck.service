@@ -1,0 +1,23 @@
+[Unit]
+Description=NOT ME v0.2 Daily Monitored Channels Health Check
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=notme-agent
+Group=notme-agent
+EnvironmentFile=/etc/notme-agent/env
+ExecStart=/opt/notme-agent/.venv/bin/notme-agent check-health --alert --exit-zero --systemd-unit notme-worker.service --systemd-unit notme-web.service
+
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/notme-agent
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+RestrictNamespaces=true
+RestrictRealtime=true
+LockPersonality=true
+UMask=0077

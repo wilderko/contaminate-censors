@@ -8,12 +8,20 @@ verifies every configured platform against standard/tiers.json.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+import re
 from typing import Any
 
 from ..config import AccountConfig
 from ..db import NotMeDB
 from ..models import InboundMessage, OutboundTextOnly
 from ..standard import NotMeStandard
+
+_SECRET_QS_RE = re.compile(r"(access_token|api_key|token|password|secret)=([^&\s\"']+)", re.I)
+
+
+def sanitize_error_text(text: str, max_len: int = 240) -> str:
+    cleaned = _SECRET_QS_RE.sub(r"\1=[REDACTED]", str(text or "")).strip()
+    return cleaned[:max_len]
 
 
 class BaseChannelAdapter(ABC):
@@ -31,6 +39,12 @@ class BaseChannelAdapter(ABC):
         self.db = db
         self.standard = standard
         self.last_error: str = ""
+
+    def _clear_error(self) -> None:
+        self.last_error = ""
+
+    def _record_error(self, message: str) -> None:
+        self.last_error = sanitize_error_text(message)
 
     @abstractmethod
     def poll(self) -> list[InboundMessage]:

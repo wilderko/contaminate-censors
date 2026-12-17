@@ -35,6 +35,7 @@ class SocialCrabsXAdapter(BaseChannelAdapter):
         return headers
 
     def poll(self) -> list[InboundMessage]:
+        self._clear_error()
         own_handle = self.account.handle.lstrip("@").lower()
         messages: list[InboundMessage] = []
 
@@ -73,7 +74,10 @@ class SocialCrabsXAdapter(BaseChannelAdapter):
                                 meta={"tweet_url": str(item.get("url") or "")},
                             )
                         )
+                else:
+                    self._record_error(f"SocialCrabs X mentions HTTP {resp.status_code}")
             except Exception as exc:
+                self._record_error(f"SocialCrabs X mentions poll failed: {exc}")
                 log.warning("SocialCrabs X mentions poll failed (%s): %s", self.account.id, exc)
 
             # 2. X Direct Messages (non-E2EE Tier 2)
@@ -122,7 +126,10 @@ class SocialCrabsXAdapter(BaseChannelAdapter):
                                     },
                                 )
                             )
+                    else:
+                        self._record_error(f"SocialCrabs X DMs HTTP {resp.status_code}")
                 except Exception as exc:
+                    self._record_error(f"SocialCrabs X DMs poll failed: {exc}")
                     log.warning("SocialCrabs X DMs poll failed (%s): %s", self.account.id, exc)
 
         return messages

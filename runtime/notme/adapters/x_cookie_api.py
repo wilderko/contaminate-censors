@@ -86,8 +86,10 @@ class XCookieAPIAdapter(BaseChannelAdapter):
         }
 
     def poll(self) -> list[InboundMessage]:
+        self._clear_error()
         cookies = self._load_cookies()
         if not cookies:
+            self._record_error("Missing X auth_token/ct0 cookies")
             log.warning("XCookieAPIAdapter %s missing auth_token/ct0 cookies", self.account.id)
             return []
 
@@ -115,10 +117,12 @@ class XCookieAPIAdapter(BaseChannelAdapter):
                 params={"count": "20", "tweet_mode": "extended"},
             )
             if resp.status_code != 200:
+                self._record_error(f"X mentions HTTP {resp.status_code}")
                 log.warning("X mentions HTTP %d for %s", resp.status_code, self.account.id)
                 return []
             data = resp.json()
         except Exception as exc:
+            self._record_error(f"X mentions poll failed: {exc}")
             log.warning("X mentions poll failed (%s): %s", self.account.id, exc)
             return []
 
@@ -201,10 +205,12 @@ class XCookieAPIAdapter(BaseChannelAdapter):
                 },
             )
             if resp.status_code != 200:
+                self._record_error(f"X DM inbox HTTP {resp.status_code}")
                 log.warning("X DM inbox HTTP %d for %s", resp.status_code, self.account.id)
                 return []
             inbox = (resp.json().get("inbox_initial_state") or {})
         except Exception as exc:
+            self._record_error(f"X DM inbox poll failed: {exc}")
             log.warning("X DM inbox poll failed (%s): %s", self.account.id, exc)
             return []
 

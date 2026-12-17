@@ -405,10 +405,12 @@ class LinkedInCDPAdapter(BaseChannelAdapter):
         return False
 
     def poll(self) -> list[InboundMessage]:
+        self._clear_error()
         messages: list[InboundMessage] = []
         try:
             pw, _browser, page = self._open_page()
         except Exception as exc:
+            self._record_error(f"LinkedIn CDP unreachable: {exc}")
             log.warning("LinkedIn CDP unreachable (%s): %s", self._cdp_url(), exc)
             return []
 
@@ -438,6 +440,7 @@ class LinkedInCDPAdapter(BaseChannelAdapter):
         page.goto(_MESSAGING_URL, wait_until="domcontentloaded", timeout=30000)
         page.wait_for_timeout(3000)
         if self._has_security_challenge(page):
+            self._record_error("LinkedIn security challenge or logged-out page detected")
             log.error("LinkedIn security challenge or logged-out page detected — aborting DM poll")
             return []
 
@@ -557,6 +560,7 @@ class LinkedInCDPAdapter(BaseChannelAdapter):
         page.goto(_NOTIFICATIONS_URL, wait_until="domcontentloaded", timeout=30000)
         page.wait_for_timeout(3000)
         if self._has_security_challenge(page):
+            self._record_error("LinkedIn security challenge or logged-out page detected")
             return []
 
         cards = page.locator("article.nt-card, div.nt-card")
@@ -683,6 +687,7 @@ class LinkedInCDPAdapter(BaseChannelAdapter):
         page.goto(_INVITATIONS_URL, wait_until="domcontentloaded", timeout=30000)
         page.wait_for_timeout(3000)
         if self._has_security_challenge(page):
+            self._record_error("LinkedIn security challenge detected on invitations page")
             log.error("LinkedIn security challenge detected on invitations page — aborting auto-accept")
             return 0
 

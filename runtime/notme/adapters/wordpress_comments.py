@@ -62,6 +62,7 @@ class WordPressCommentsAdapter(BaseChannelAdapter):
         return [wrapper]
 
     def poll(self) -> list[InboundMessage]:
+        self._clear_error()
         if self._mode() == "wp_cli":
             return self._poll_wp_cli()
         return self._poll_rest_api()
@@ -75,10 +76,12 @@ class WordPressCommentsAdapter(BaseChannelAdapter):
                 timeout=25,
             )
             if proc.returncode != 0:
+                self._record_error(f"WP CLI exit {proc.returncode}: {proc.stderr[:180]}")
                 log.warning("WP CLI comments list failed (%s): %s", self.account.id, proc.stderr[:300])
                 return []
             raw_items = json.loads(proc.stdout or "[]")
         except Exception as exc:
+            self._record_error(f"WP CLI poll error: {exc}")
             log.warning("WP CLI comments poll error (%s): %s", self.account.id, exc)
             return []
 
@@ -87,6 +90,7 @@ class WordPressCommentsAdapter(BaseChannelAdapter):
     def _poll_rest_api(self) -> list[InboundMessage]:
         base = self._base_url()
         if not base:
+            self._record_error("Missing WordPress base_url")
             return []
         headers = self._rest_headers()
         statuses = "hold,approve" if "Authorization" in headers else "approve"
@@ -100,6 +104,7 @@ class WordPressCommentsAdapter(BaseChannelAdapter):
                 resp.raise_for_status()
                 items = resp.json()
         except Exception as exc:
+            self._record_error(f"WP REST poll failed: {exc}")
             log.warning("WP REST comments poll failed (%s): %s", self.account.id, exc)
             return []
 

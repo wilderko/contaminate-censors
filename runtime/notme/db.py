@@ -305,6 +305,49 @@ class NotMeDB:
         self.set_state("runtime_mode", mode.value)
         self.log_audit(actor, "mode_change", summary=f"Runtime mode switched to {mode.value}")
 
+    def record_account_poll(
+        self,
+        account_id: str,
+        *,
+        ok: bool,
+        error: str = "",
+    ) -> dict[str, Any]:
+        """Persist per-account poll telemetry in `kv_state` for dropout detection."""
+        now = utcnow_iso()
+        prev = self.get_account_poll_health(account_id) or {}
+        if ok:
+            state = {
+                "account_id": account_id,
+                "ok": True,
+                "last_poll_at": now,
+                "last_ok_at": now,
+                "last_error": "",
+                "last_error_at": prev.get("last_error_at", ""),
+                "consecutive_errors": 0,
+            }
+        else:
+            state = {
+                "account_id": account_id,
+                "ok": False,
+                "last_poll_at": now,
+                "last_ok_at": prev.get("last_ok_at", ""),
+                "last_error": str(error or "poll failed")[:240],
+                "last_error_at": now,
+                "consecutive_errors": int(prev.get("consecutive_errors") or 0) + 1,
+            }
+        self.set_state(f"account_health:{account_id}", json.dumps(state, ensure_ascii=False))
+        return state
+
+    def get_account_poll_health(self, account_id: str) -> dict[str, Any] | None:
+        raw = self.get_state(f"account_health:{account_id}", "")
+        if not raw:
+            return None
+        try:
+            data = json.loads(raw)
+            return data if isinstance(data, dict) else None
+        except Exception:
+            return None
+
     # ------------------------------------------------------------------
     # Items (comments & DMs)
     # ------------------------------------------------------------------
