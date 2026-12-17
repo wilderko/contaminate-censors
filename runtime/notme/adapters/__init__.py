@@ -6,6 +6,7 @@ from ..config import AccountConfig
 from ..db import NotMeDB
 from ..standard import NotMeStandard
 from .base import BaseChannelAdapter
+from .facebook_cdp import FacebookProfileCDPAdapter
 from .linkedin_cdp import LinkedInCDPAdapter
 from .matrix_bridge import MatrixBridgeAdapter
 from .meta_graph import FacebookPageAdapter, InstagramGraphAdapter
@@ -17,6 +18,7 @@ from .x_cookie_api import XCookieAPIAdapter
 
 ADAPTER_REGISTRY: dict[str, type[BaseChannelAdapter]] = {
     "facebook_page": FacebookPageAdapter,
+    "facebook_cdp": FacebookProfileCDPAdapter,
     "instagram": InstagramGraphAdapter,
     "matrix_meta": MatrixBridgeAdapter,
     "x_socialcrabs": SocialCrabsXAdapter,
@@ -50,6 +52,7 @@ __all__ = [
     "ADAPTER_REGISTRY",
     "BaseChannelAdapter",
     "FacebookPageAdapter",
+    "FacebookProfileCDPAdapter",
     "InstagramGraphAdapter",
     "LinkedInCDPAdapter",
     "MatrixBridgeAdapter",

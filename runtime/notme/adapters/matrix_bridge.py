@@ -7,9 +7,11 @@ Strictly sends `msgtype: "m.text"` (structural `no-media` guardrail).
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 import secrets
+import time
 import unicodedata
 from datetime import datetime, timezone
 from typing import Any
@@ -24,6 +26,21 @@ from ..standard import NotMeStandard
 from .base import BaseChannelAdapter
 
 log = logging.getLogger(__name__)
+
+_INVITE_ONLY_SYNC_FILTER = json.dumps(
+    {
+        "presence": {"types": []},
+        "account_data": {"types": []},
+        "room": {
+            "account_data": {"types": []},
+            "ephemeral": {"types": []},
+            "state": {"types": []},
+            "timeline": {"limit": 0},
+            "include_leave": False,
+        },
+    },
+    separators=(",", ":"),
+)
 
 
 def _fold_name(text: str) -> str:
@@ -158,23 +175,30 @@ class MatrixBridgeAdapter(BaseChannelAdapter):
 
                 # Auto-join invited rooms from local bridge ghosts (e.g. mautrix-meta Messenger & IG portals)
                 # Bounded per poll cycle so large initial backlogs join smoothly without stalling.
+                max_joins_per_poll = max(1, int(self.account.settings.get("max_auto_joins_per_poll", 50)))
                 invited_rooms = (data.get("rooms") or {}).get("invite") or {}
+                joined_ids: set[str] = set()
+                more_invites_key = f"matrix_invites_more:{self.account.id}"
+                sweep_at_key = f"matrix_invite_sweep_at:{self.account.id}"
+
                 if invited_rooms:
-                    joined_now = 0
-                    max_joins_per_poll = int(self.account.settings.get("max_auto_joins_per_poll", 50))
-                    for inv_room_id in list(invited_rooms.keys())[:max_joins_per_poll]:
-                        try:
-                            r_join = client.post(
-                                f"{self._homeserver()}/_matrix/client/v3/rooms/{quote(inv_room_id, safe='')}/join",
-                                headers=self._headers(),
-                                json={},
-                            )
-                            if r_join.status_code < 300:
-                                joined_now += 1
-                        except Exception as exc:
-                            log.debug("Matrix auto-join failed for %s: %s", inv_room_id, exc)
+                    joined_now = self._join_invited_rooms(client, list(invited_rooms.keys()), max_joins_per_poll, joined_ids)
                     if joined_now:
                         log.info("MatrixBridgeAdapter %s auto-joined %d portal room(s)", self.account.id, joined_now)
+                    if len(invited_rooms) > max_joins_per_poll:
+                        self.db.set_state(more_invites_key, "1")
+
+                # Incremental /sync?since=... only delivers NEW invites created after `since`.
+                # Periodically (or while draining a large backlog > max_joins_per_poll), run a
+                # lightweight invite-only sync without `since` so earlier invites are never stranded.
+                if since:
+                    self._maybe_sweep_pending_invites(
+                        client,
+                        max_joins_per_poll=max_joins_per_poll,
+                        already_joined=joined_ids,
+                        more_invites_key=more_invites_key,
+                        sweep_at_key=sweep_at_key,
+                    )
 
                 # Skip old historical backlog (>24h) on initial sync OR newly joined bridge portals
                 cutoff_ms = int((datetime.now(timezone.utc).timestamp() - 86400) * 1000)
@@ -316,6 +340,86 @@ class MatrixBridgeAdapter(BaseChannelAdapter):
         if next_batch:
             self.db.set_state(cursor_key, next_batch)
         return messages
+
+    def _join_invited_rooms(
+        self,
+        client: httpx.Client,
+        room_ids: list[str],
+        limit: int,
+        joined_ids: set[str],
+    ) -> int:
+        joined_now = 0
+        for inv_room_id in room_ids:
+            if joined_now >= limit:
+                break
+            if inv_room_id in joined_ids:
+                continue
+            try:
+                r_join = client.post(
+                    f"{self._homeserver()}/_matrix/client/v3/rooms/{quote(inv_room_id, safe='')}/join",
+                    headers=self._headers(),
+                    json={},
+                )
+                if r_join.status_code < 300:
+                    joined_ids.add(inv_room_id)
+                    joined_now += 1
+            except Exception as exc:
+                log.debug("Matrix auto-join failed for %s: %s", inv_room_id, exc)
+        return joined_now
+
+    def _maybe_sweep_pending_invites(
+        self,
+        client: httpx.Client,
+        *,
+        max_joins_per_poll: int,
+        already_joined: set[str],
+        more_invites_key: str,
+        sweep_at_key: str,
+    ) -> int:
+        sweep_interval = max(60, int(self.account.settings.get("invite_sweep_interval_seconds", 600)))
+        has_more = self.db.get_state(more_invites_key, "") == "1"
+        last_sweep_raw = self.db.get_state(sweep_at_key, "")
+        now_ts = time.time()
+        try:
+            last_sweep = float(last_sweep_raw) if last_sweep_raw else 0.0
+        except ValueError:
+            last_sweep = 0.0
+        if not has_more and (now_ts - last_sweep) < sweep_interval:
+            return 0
+        remaining_budget = max(0, max_joins_per_poll - len(already_joined))
+        if remaining_budget <= 0:
+            self.db.set_state(more_invites_key, "1")
+            return 0
+        try:
+            resp = client.get(
+                f"{self._homeserver()}/_matrix/client/v3/sync",
+                headers=self._headers(),
+                params={"timeout": "0", "filter": _INVITE_ONLY_SYNC_FILTER},
+            )
+            resp.raise_for_status()
+            sweep_data = resp.json() or {}
+        except Exception as exc:
+            log.debug("Matrix invite sweep failed for %s: %s", self.account.id, exc)
+            return 0
+        pending = [
+            rid
+            for rid in ((sweep_data.get("rooms") or {}).get("invite") or {}).keys()
+            if rid not in already_joined
+        ]
+        joined_now = self._join_invited_rooms(client, pending, remaining_budget, already_joined)
+        if joined_now:
+            log.info(
+                "MatrixBridgeAdapter %s drained %d pending portal invite(s) (%d remaining)",
+                self.account.id,
+                joined_now,
+                max(0, len(pending) - joined_now),
+            )
+        if len(pending) > joined_now:
+            self.db.set_state(more_invites_key, "1")
+        else:
+            self.db.set_state(more_invites_key, "")
+            self.db.set_state(sweep_at_key, str(int(now_ts)))
+        return joined_now
 
     def send_reply(self, msg: InboundMessage, payload: OutboundTextOnly) -> bool:
         token = self._access_token()

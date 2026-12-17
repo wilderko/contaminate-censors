@@ -213,7 +213,7 @@ class AccountConfig(BaseModel):
     id: str
     name: str
     group: str = "personal"  # personal | business | community | custom
-    platform: str  # facebook_page | instagram | x_socialcrabs | linkedin_cdp | nostr | matrix_meta
+    platform: str  # facebook_page | facebook_cdp | instagram | x_cookie_api | x_socialcrabs | linkedin_cdp | nostr | matrix_meta | wordpress_comments
     tier: ChannelTier = ChannelTier.TIER_2_READ
     enabled: bool = True
     handle: str = ""

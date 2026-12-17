@@ -392,6 +392,82 @@ def test_matrix_adapter_ignores_own_ghost_mxid_owner_displayname_live_replies_an
     assert msgs[0].text == "Ahoj\nMám otázku k rezidencii."
 
 
+def test_matrix_adapter_drains_large_pending_invite_backlog(monkeypatch, db, standard) -> None:
+    from notme.adapters.matrix_bridge import MatrixBridgeAdapter
+    from notme.config import AccountConfig
+
+    monkeypatch.setenv("MATRIX_ACCESS_TOKEN", "test-tok")
+    acc = AccountConfig(
+        id="matrix-meta",
+        name="Messenger & IG DM",
+        group="personal",
+        platform="matrix_meta",
+        settings={
+            "homeserver_url": "http://127.0.0.1:6167",
+            "user_id": "@notme:notme.local",
+            "max_auto_joins_per_poll": 2,
+        },
+    )
+    ad = MatrixBridgeAdapter(acc, db, standard)
+
+    pending_invites = {f"!room{i}:notme.local": {} for i in range(5)}
+    joined: list[str] = []
+
+    class FakeResp:
+        def __init__(self, status_code=200, data=None):
+            self.status_code = status_code
+            self._data = data or {}
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return self._data
+
+    class FakeClient:
+        def __init__(self, *a, **kw):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def get(self, url, params=None, **kw):
+            params = params or {}
+            if "since" in params:
+                # Incremental sync omits previously pending invites!
+                return FakeResp(200, {"next_batch": "s2", "rooms": {"invite": {}, "join": {}}})
+            # Initial sync or invite-only sweep returns all remaining unjoined invites
+            return FakeResp(200, {"next_batch": "s1", "rooms": {"invite": dict(pending_invites), "join": {}}})
+
+        def post(self, url, **kw):
+            from urllib.parse import unquote
+            rid = unquote(url.split("/rooms/", 1)[1].split("/join", 1)[0])
+            pending_invites.pop(rid, None)
+            joined.append(rid)
+            return FakeResp(200, {"room_id": rid})
+
+    monkeypatch.setattr("notme.adapters.matrix_bridge.httpx.Client", FakeClient)
+
+    # Poll 1 (initial): joins 2, marks more pending
+    ad.poll()
+    assert len(joined) == 2
+    assert len(pending_invites) == 3
+
+    # Poll 2 (incremental with `since`): invite sweep drains 2 more
+    ad.poll()
+    assert len(joined) == 4
+    assert len(pending_invites) == 1
+
+    # Poll 3 (incremental with `since`): invite sweep drains final 1 and clears backlog flag
+    ad.poll()
+    assert len(joined) == 5
+    assert len(pending_invites) == 0
+    assert db.get_state("matrix_invites_more:matrix-meta", "") == ""
+
+
 def test_x_cookie_api_parses_mentions_and_dms(monkeypatch, db, standard) -> None:
     import time
     from email.utils import format_datetime
@@ -898,6 +974,158 @@ def test_wordpress_comments_skips_own_author_ignoring_diacritics(db, standard) -
     )
     assert len(msgs) == 1
     assert msgs[0].external_id == "wp-cmt-202"
+
+
+def test_facebook_cdp_notification_filtering_and_comment_threading(db, standard) -> None:
+    from notme.adapters import build_adapter
+    from notme.adapters.facebook_cdp import (
+        FacebookProfileCDPAdapter,
+        _extract_notification_targets,
+        _parse_relative_age_hours,
+    )
+    from notme.config import AccountConfig
+
+    # 1. Relative timestamp parsing
+    assert _parse_relative_age_hours("Just now") == 0.0
+    assert abs((_parse_relative_age_hours("30m") or 0) - 0.5) < 0.01
+    assert _parse_relative_age_hours("3h, 3 hours ago, view comment") == 3.0
+    assert _parse_relative_age_hours("about an hour ago") == 1.0
+    assert _parse_relative_age_hours("2d") == 48.0
+
+    # 2. Notification target filtering: keeps own profile comment notifications, skips reactions/friends/groups/inbox
+    raw_notifs = [
+        {
+            "href": "https://www.facebook.com/friends/requests/?profile_id=123&notif_t=friend",
+            "text": "Alex sent you a friend request. 10m",
+        },
+        {
+            "href": "https://www.facebook.com/jananovakova/posts/pfbid0AAA?notif_t=feedback_reaction_generic",
+            "text": "Bob and 10 others reacted to your post. 5m",
+        },
+        {
+            "href": "https://www.facebook.com/groups/999/posts/888/?comment_id=777&notif_t=feed_comment",
+            "text": "Bob commented on a post in Some Group. 5m",
+        },
+        {
+            "href": "https://www.facebook.com/jananovakova/posts/pfbid0AAA?comment_id=1001&reply_comment_id=1002&notif_t=feed_comment&ref=notif",
+            "text": "Alice and 3 others commented on your post. 5m",
+        },
+        {
+            "href": "https://www.facebook.com/jananovakova/posts/pfbid0AAA?comment_id=1003&notif_t=feed_comment&ref=notif",
+            "text": "Charlie commented on your post. 2m",
+        },
+        {
+            "href": "https://www.facebook.com/jananovakova/posts/pfbid0BBB?comment_id=2001&notif_t=feed_comment",
+            "text": "Dana commented on the post that you shared. 9m",
+        },
+    ]
+    targets = _extract_notification_targets(raw_notifs, profile_handle="jananovakova", max_posts=8)
+    assert len(targets) == 2
+    assert targets[0]["post_url"] == "https://www.facebook.com/jananovakova/posts/pfbid0AAA"
+    assert targets[0]["post_token"] == "pfbid0AAA"
+    assert targets[1]["post_url"] == "https://www.facebook.com/jananovakova/posts/pfbid0BBB"
+
+    # 3. Adapter instantiation via registry + comment filtering rules
+    acc = AccountConfig(
+        id="fb-jana",
+        name="Jana Nováková (FB Profile)",
+        group="personal",
+        platform="facebook_cdp",
+        handle="jananovakova",
+        settings={
+            "owner_name": "Jana Nováková",
+            "owner_uid": "555000111",
+            "max_comment_age_hours": 24,
+        },
+    )
+    ad = build_adapter(acc, db, standard)
+    assert isinstance(ad, FacebookProfileCDPAdapter)
+
+    raw_comments = [
+        # Stray background-feed comment from DIFFERENT post -> MUST be ignored!
+        {
+            "aria": "Comment by Stray User 1 hour ago",
+            "permalink": "https://www.facebook.com/jananovakova/posts/pfbid0OTHER?comment_id=9999",
+            "age_text": "1h",
+            "author_name": "Stray User",
+            "author_url": "https://www.facebook.com/stray.user",
+            "body": "Comment on unrelated post",
+        },
+        # Thread 1: Top-level comment by Alice (3h) + peer reply by Bob to Alice (1h) -> only Alice emitted!
+        {
+            "aria": "Comment by Alice Tester 3 hours ago",
+            "permalink": "https://www.facebook.com/jananovakova/posts/pfbid0AAA?comment_id=1001",
+            "age_text": "3h",
+            "author_name": "Alice Tester",
+            "author_url": "https://www.facebook.com/alice.tester",
+            "body": "Zaujímavý pohľad na súkromie!",
+        },
+        {
+            "aria": "Reply by Bob Peer to Alice Tester's comment 1 hour ago",
+            "permalink": "https://www.facebook.com/jananovakova/posts/pfbid0AAA?comment_id=1001&reply_comment_id=1002",
+            "age_text": "1h",
+            "author_name": "Bob Peer",
+            "author_url": "https://www.facebook.com/profile.php?id=777111",
+            "body": "Alice Tester nesúhlasím s tebou.",
+        },
+        # Thread 2: Already answered by owner (diacritic-folded match), THEN user replied back to owner -> ONLY follow-up emitted!
+        {
+            "aria": "Comment by Charlie Fan 4 hours ago",
+            "permalink": "https://www.facebook.com/jananovakova/posts/pfbid0AAA?comment_id=2001",
+            "age_text": "4h",
+            "author_name": "Charlie Fan",
+            "author_url": "https://www.facebook.com/charlie.fan",
+            "body": "Ako to funguje?",
+        },
+        {
+            "aria": "Reply by Jana Novakova to Charlie Fan's comment 2 hours ago",
+            "permalink": "https://www.facebook.com/jananovakova/posts/pfbid0AAA?comment_id=2001&reply_comment_id=2002",
+            "age_text": "2h",
+            "author_name": "Jana Novakova",
+            "author_url": "https://www.facebook.com/jananovakova",
+            "body": "Pozri notme.chat.",
+        },
+        {
+            "aria": "Reply by Charlie Fan to Jana Novakova's reply 20 minutes ago",
+            "permalink": "https://www.facebook.com/jananovakova/posts/pfbid0AAA?comment_id=2001&reply_comment_id=2003",
+            "age_text": "20m",
+            "author_name": "Charlie Fan",
+            "author_url": "https://www.facebook.com/charlie.fan",
+            "body": "Super, vďaka! A podporuje to aj Nostr?",
+        },
+        # Thread 3: Ancient comment (3 days old) -> skipped by 24h age guardrail
+        {
+            "aria": "Comment by Old Reader 3 days ago",
+            "permalink": "https://www.facebook.com/jananovakova/posts/pfbid0AAA?comment_id=3001",
+            "age_text": "3d",
+            "author_name": "Old Reader",
+            "author_url": "https://www.facebook.com/old.reader",
+            "body": "Starý komentár",
+        },
+    ]
+
+    msgs = ad._build_messages_from_post_comments(
+        post_url="https://www.facebook.com/jananovakova/posts/pfbid0AAA",
+        post_token="pfbid0AAA",
+        post_text="Manifest NOT ME o súkromí.",
+        raw_comments=raw_comments,
+        owner_names=ad._owner_names(),
+        owner_handle="jananovakova",
+        owner_uid="555000111",
+        max_age_hours=24.0,
+        reply_to_peer_replies=False,
+    )
+    assert [m.external_id for m in msgs] == ["fb-cdp-1001", "fb-cdp-2003"]
+    assert msgs[0].author_name == "Alice Tester"
+    assert msgs[0].parent_post_text == "Manifest NOT ME o súkromí."
+    assert msgs[0].meta["comment_id"] == "1001"
+    assert msgs[0].meta["reply_comment_id"] == ""
+    assert msgs[1].author_name == "Charlie Fan"
+    assert msgs[1].meta["comment_id"] == "2001"
+    assert msgs[1].meta["reply_comment_id"] == "2003"
+    assert len(msgs[1].thread_history) == 2
+    assert msgs[1].thread_history[1].is_from_owner is True
+
 
 
 
