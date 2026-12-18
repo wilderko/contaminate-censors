@@ -1006,21 +1006,32 @@ class XHttpClient:
         conv = (conversation_id or "").strip()
         if not conv or not (text or "").strip():
             raise XHttpError("conversation_id and non-empty text are required for DM")
-        body = {
-            "conversation_id": conv,
-            "text": text.strip(),
-            "request_id": str(uuid.uuid4()),
-            "cards_platform": "Web-12",
-            "include_cards": 1,
-            "include_quote_count": True,
-            "dm_users": False,
-        }
-        with httpx.Client(timeout=self.timeout) as client:
-            resp = client.post(
+
+        def _post(client: httpx.Client) -> httpx.Response:
+            body = {
+                "conversation_id": conv,
+                "text": text.strip(),
+                "request_id": str(uuid.uuid4()),
+                "cards_platform": "Web-12",
+                "include_cards": 1,
+                "include_quote_count": True,
+                "dm_users": False,
+            }
+            return client.post(
                 "https://x.com/i/api/1.1/dm/new2.json",
-                headers=self._headers(cookies, referer=f"https://x.com/messages/{conv}", json_body=True),
+                headers=self._headers(cookies, referer=f"https://x.com/messages/{conv}", json_body=True, same_origin=True),
                 json=body,
             )
+
+        with httpx.Client(timeout=self.timeout) as client:
+            resp = _post(client)
+            if resp.status_code == 403:
+                acc_resp = client.post(
+                    f"https://x.com/i/api/1.1/dm/conversation/{conv}/accept.json",
+                    headers=self._headers(cookies, referer=f"https://x.com/messages/{conv}", same_origin=True),
+                )
+                if acc_resp.status_code in (200, 204):
+                    resp = _post(client)
         self._persist_rotated_ct0(resp, cookies["ct0"])
         if resp.status_code != 200:
             raise XHttpError(f"X DM send failed (HTTP {resp.status_code}): {resp.text[:300]}", status_code=resp.status_code)

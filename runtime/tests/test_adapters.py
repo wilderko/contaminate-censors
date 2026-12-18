@@ -1127,6 +1127,92 @@ def test_facebook_cdp_notification_filtering_and_comment_threading(db, standard)
     assert msgs[1].thread_history[1].is_from_owner is True
 
 
+def test_x_cookie_api_auto_accepts_untrusted_dm_request_and_formats_349(monkeypatch, db, standard) -> None:
+    from notme.adapters.x_cookie_api import XCookieAPIAdapter
+    from notme.config import AccountConfig
+    from notme.models import ChannelTier, InboundMessage, MessageKind, OutboundTextOnly
+
+    monkeypatch.setenv("X_AUTH_DM", "auth-dm")
+    monkeypatch.setenv("X_CT0_DM", "ct0-dm")
+    acc = AccountConfig(
+        id="x-personal",
+        name="Jana (@jana)",
+        group="personal",
+        platform="x_cookie_api",
+        handle="jana",
+        settings={"auth_token_env": "X_AUTH_DM", "ct0_env": "X_CT0_DM", "user_id": "100"},
+    )
+    ad = XCookieAPIAdapter(acc, db, standard)
+    msg = InboundMessage(
+        account_id="x-personal",
+        account_name="Jana",
+        account_group="personal",
+        platform="x_cookie_api",
+        tier=ChannelTier.TIER_2_READ,
+        kind=MessageKind.DM,
+        external_id="x-dm-999",
+        thread_id="100-200",
+        author_id="200",
+        author_handle="peer",
+        author_name="Peer",
+        text="Hello!",
+        meta={"conversation_id": "100-200", "user_id": "200", "username": "peer"},
+    )
+    payload = OutboundTextOnly(text="Hi there!")
+
+    calls: list[str] = []
+    mode = {"fail_after_accept": False}
+
+    class FakeResp:
+        def __init__(self, status_code: int, data=None, text: str = ""):
+            self.status_code = status_code
+            self._data = data
+            self.text = text
+
+        def json(self):
+            return self._data
+
+    class FakeClient:
+        def __init__(self, *a, **kw):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def post(self, url, **kw):
+            calls.append(url)
+            if url.endswith("/accept.json"):
+                return FakeResp(204)
+            if url.endswith("/dm/new2.json"):
+                if mode["fail_after_accept"]:
+                    return FakeResp(403, {"errors": [{"code": 349, "message": "You cannot send messages to this user."}]})
+                # First attempt before accept -> 403; retry after accept -> 200!
+                if not any(u.endswith("/accept.json") for u in calls):
+                    return FakeResp(403, {"errors": [{"code": 349, "message": "You cannot send messages to this user."}]})
+                return FakeResp(200, {"entries": []})
+            return FakeResp(404)
+
+    monkeypatch.setattr("notme.adapters.x_cookie_api.httpx.Client", FakeClient)
+
+    # Case 1: Initial 403 on untrusted DM -> auto-accepts conversation -> retry succeeds!
+    assert ad.send_reply(msg, payload) is True
+    assert len(calls) == 3
+    assert calls[0].endswith("/dm/new2.json")
+    assert calls[1].endswith("/100-200/accept.json")
+    assert calls[2].endswith("/dm/new2.json")
+
+    # Case 2: Recipient still refuses DM (349) after accept -> clear actionable error in last_error!
+    calls.clear()
+    mode["fail_after_accept"] = True
+    assert ad.send_reply(msg, payload) is False
+    assert "[349]" in ad.last_error
+    assert "You cannot send messages to this user." in ad.last_error
+
+
+
 
 
 

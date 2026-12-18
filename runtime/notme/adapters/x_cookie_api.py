@@ -81,6 +81,10 @@ class XCookieAPIAdapter(BaseChannelAdapter):
             "x-csrf-token": cookies.get("ct0", ""),
             "x-twitter-auth-type": "OAuth2Session",
             "x-twitter-active-user": "yes",
+            "origin": "https://x.com",
+            "sec-fetch-dest": "empty",
+            "sec-fetch-mode": "cors",
+            "sec-fetch-site": "same-origin",
             "user-agent": _USER_AGENT,
             "referer": referer,
         }
@@ -215,6 +219,7 @@ class XCookieAPIAdapter(BaseChannelAdapter):
             return []
 
         users: dict[str, Any] = inbox.get("users") or {}
+        conversations: dict[str, Any] = inbox.get("conversations") or {}
         if not own_uid and own_handle:
             for uid, u in users.items():
                 if str((u or {}).get("screen_name") or "").lower() == own_handle:
@@ -308,10 +313,52 @@ class XCookieAPIAdapter(BaseChannelAdapter):
                         "conversation_id": conv_id,
                         "user_id": sender_uid,
                         "username": handle,
+                        "trusted": bool((conversations.get(conv_id) or {}).get("trusted", True)),
                     },
                 )
             )
         return out
+
+    @staticmethod
+    def _parse_x_error(resp: httpx.Response) -> tuple[list[int], str]:
+        codes: list[int] = []
+        parts: list[str] = []
+        try:
+            data = resp.json()
+            errors = data.get("errors") or []
+            if isinstance(errors, list):
+                for err in errors:
+                    if not isinstance(err, dict):
+                        continue
+                    code_raw = err.get("code")
+                    msg_raw = str(err.get("message") or "").strip()
+                    if str(code_raw).isdigit():
+                        codes.append(int(code_raw))
+                        parts.append(f"[{code_raw}] {msg_raw}")
+                    elif msg_raw:
+                        parts.append(msg_raw)
+        except Exception:
+            pass
+        detail = "; ".join(parts) if parts else (resp.text or "").strip()[:240]
+        return codes, detail
+
+    def _accept_dm_request(
+        self, client: httpx.Client, cookies: dict[str, str], conv_id: str
+    ) -> bool:
+        """Accept an untrusted X Message Request conversation so replies are permitted."""
+        try:
+            resp = client.post(
+                f"https://x.com/i/api/1.1/dm/conversation/{conv_id}/accept.json",
+                headers=self._headers(cookies, referer=f"https://x.com/messages/{conv_id}"),
+            )
+            if resp.status_code in (200, 204):
+                log.info("Accepted X DM message request conversation %s for %s", conv_id, self.account.id)
+                return True
+            log.debug("X DM accept returned HTTP %d for %s: %s", resp.status_code, conv_id, resp.text[:200])
+            return False
+        except Exception as exc:
+            log.debug("X DM accept failed for %s: %s", conv_id, exc)
+            return False
 
     def send_reply(self, msg: InboundMessage, payload: OutboundTextOnly) -> bool:
         self.last_error = ""
@@ -330,22 +377,52 @@ class XCookieAPIAdapter(BaseChannelAdapter):
                 with httpx.Client(cookies=cookies, timeout=20.0) as client:
                     headers = self._headers(cookies, referer=f"https://x.com/messages/{conv_id}")
                     headers["content-type"] = "application/json"
-                    body = {
-                        "conversation_id": conv_id,
-                        "text": payload.text,
-                        "request_id": str(uuid.uuid4()),
-                        "cards_platform": "Web-12",
-                        "include_cards": 1,
-                        "include_quote_count": True,
-                        "dm_users": False,
-                    }
-                    resp = client.post(
-                        "https://x.com/i/api/1.1/dm/new2.json",
-                        headers=headers,
-                        json=body,
-                    )
-                    resp.raise_for_status()
-                    return True
+
+                    accepted = False
+                    if msg.meta.get("trusted") is False:
+                        accepted = self._accept_dm_request(client, cookies, conv_id)
+
+                    def _post_dm() -> httpx.Response:
+                        body = {
+                            "conversation_id": conv_id,
+                            "text": payload.text,
+                            "request_id": str(uuid.uuid4()),
+                            "cards_platform": "Web-12",
+                            "include_cards": 1,
+                            "include_quote_count": True,
+                            "dm_users": False,
+                        }
+                        return client.post(
+                            "https://x.com/i/api/1.1/dm/new2.json",
+                            headers=headers,
+                            json=body,
+                        )
+
+                    resp = _post_dm()
+                    if resp.status_code == 403 and not accepted:
+                        # Untrusted Message Request (e.g. older queued item without meta['trusted']) ->
+                        # accept conversation first and retry once!
+                        if self._accept_dm_request(client, cookies, conv_id):
+                            resp = _post_dm()
+
+                    if 200 <= resp.status_code < 300:
+                        return True
+
+                    codes, detail = self._parse_x_error(resp)
+                    if 349 in codes:
+                        self.last_error = (
+                            f"X.com nepovolil odoslať DM tomuto používateľovi ({detail}) — "
+                            f"druhá strana má pravdepodobne zakázané odpovede od ľudí, ktorých nesleduje, "
+                            f"alebo uzavrela konverzáciu."
+                        )
+                    elif any(c in (226, 344) for c in codes):
+                        self.last_error = (
+                            f"Dočasný anti-spam / rate limit zo strany X.com ({detail}) — skús o chvíľu."
+                        )
+                    else:
+                        self.last_error = f"X DM zlyhalo (HTTP {resp.status_code}): {detail}"
+                    log.warning("X native DM send failed (%s -> %s): %s", self.account.id, conv_id, self.last_error)
+                    return False
             except Exception as exc:
                 self.last_error = f"X DM zlyhalo: {exc}"
                 log.warning("X native DM send failed (%s -> %s): %s", self.account.id, conv_id, exc)
