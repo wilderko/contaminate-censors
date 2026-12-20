@@ -1489,15 +1489,18 @@ def test_x_cookie_api_xchat_cdp_helpers_and_fallback_on_349(monkeypatch, db, sta
 
     turns = _classify_xchat_messages(
         [
-            {"id": "u1", "text": "čau", "rel_center": 6, "has_status": False},
-            {"id": "u2", "text": "ahoj", "rel_center": 94, "has_status": True},
+            {"id": "u1", "text": "čau", "rel_center": 6, "row_justify_start": True, "row_justify_end": False, "bubble_is_own": False},
+            {"id": "u2", "text": "ahoj", "rel_center": 94, "row_justify_start": False, "row_justify_end": True, "bubble_is_own": True},
+            # Edited peer message has status line ("Edited") but is left-aligned (justify-start) -> MUST be peer!
+            {"id": "u3", "text": "edited peer reply", "rel_center": 28, "has_status": True, "row_justify_start": True, "row_justify_end": False, "bubble_is_own": False},
         ],
         peer_name="Alice",
         owner_name="Jana",
     )
-    assert len(turns) == 2
+    assert len(turns) == 3
     assert turns[0][0].is_from_owner is False and turns[0][0].sender == "Alice"
     assert turns[1][0].is_from_owner is True and turns[1][0].sender == "Jana"
+    assert turns[2][0].is_from_owner is False and turns[2][0].sender == "Alice"
 
     # Verify automatic fallback to _send_dm_via_xchat_cdp when 1.1/dm/new2.json fails with 349 (XChat E2EE)
     monkeypatch.setenv("X_AUTH_FB", "auth-fb")

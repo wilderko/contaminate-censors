@@ -88,8 +88,19 @@ _EXTRACT_XCHAT_MESSAGES_JS = """() => {
             const text = txtEl ? (txtEl.innerText || '').trim() : '';
             const bRect = (txtEl || r).getBoundingClientRect();
             const relCenter = Math.round(((bRect.left + bRect.width / 2 - panelRect.left) / Math.max(1, panelRect.width)) * 100);
-            const hasStatus = Boolean(r.querySelector('[data-testid="message-status-line"]'));
-            return {id, text, rel_center: relCenter, has_status: hasStatus};
+            const rowClasses = (r.className || '').toString().split(/\\s+/);
+            const txtClasses = txtEl ? (txtEl.className || '').toString().split(/\\s+/) : [];
+            const rowJustifyEnd = rowClasses.includes('justify-end');
+            const rowJustifyStart = rowClasses.includes('justify-start');
+            const bubbleIsOwn = txtClasses.includes('bg-chat-accent');
+            return {
+                id,
+                text,
+                rel_center: relCenter,
+                row_justify_end: rowJustifyEnd,
+                row_justify_start: rowJustifyStart,
+                bubble_is_own: bubbleIsOwn,
+            };
         }),
     };
 }"""
@@ -148,16 +159,24 @@ def _classify_xchat_messages(
     peer_name: str,
     owner_name: str,
 ) -> list[tuple[ThreadTurn, str]]:
-    """Classify scraped XChat Shadow DOM message rows into `(ThreadTurn, message_uuid)`."""
+    """Classify scraped XChat Shadow DOM message rows into `(ThreadTurn, message_uuid)`.
+
+    Note: Do NOT use `message-status-line` for ownership — XChat renders `Edited` inside
+    `message-status-line` on peer messages as well. Use row flex alignment (`justify-end` vs
+    `justify-start`), sent bubble class (`bg-chat-accent`), and horizontal center fallback.
+    """
     turns: list[tuple[ThreadTurn, str]] = []
     for row in raw_rows:
         msg_id = str(row.get("id") or "").strip()
         text = str(row.get("text") or "").strip()
         if not text:
             continue
-        has_status = bool(row.get("has_status"))
-        rel_center = int(row.get("rel_center") or 0)
-        is_owner = has_status or rel_center > 50
+        if row.get("row_justify_end") or row.get("bubble_is_own"):
+            is_owner = True
+        elif row.get("row_justify_start"):
+            is_owner = False
+        else:
+            is_owner = int(row.get("rel_center") or 0) > 50
         sender = (owner_name or "You") if is_owner else (peer_name or "X User")
         turns.append(
             (
