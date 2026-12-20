@@ -74,7 +74,7 @@ Si quieres adoptar el estándar de inmediato sin administrar un servidor:
 
 - Un VPS Linux o servidor doméstico (Ubuntu 22.04/24.04 o Debian 12+) con systemd
 - Python **3.11+** (`python3`, `python3-venv`, `git`)
-- RAM: ~512 MB–1 GB para canales HTTP/API/Matrix; 2 GB si además conectas una sesión Chrome CDP para LinkedIn
+- RAM: ~512 MB–1 GB para canales HTTP/API/Matrix; 2 GB si además conectas una sesión Chrome CDP para LinkedIn o un perfil personal de Facebook
 - Un dominio con HTTPS (p. ej. `https://example.com/socials`) para la consola de revisión endurecida
 - Una clave API de al menos un proveedor de LLM: **Google Gemini** (`GEMINI_API_KEY`), **Venice E2EE** (`VENICE_E2EE_API_KEY`), cualquier API compatible con OpenAI o una instancia local de **Ollama** (`http://127.0.0.1:11434/v1`)
 
@@ -99,7 +99,7 @@ python3 -m venv /opt/notme-agent/.venv
 /opt/notme-agent/.venv/bin/pip install --upgrade pip
 /opt/notme-agent/.venv/bin/pip install -e /opt/notme-agent/repo/runtime
 
-# Opcional: instala Playwright solo si quieres automatizar LinkedIn mediante Chrome CDP
+# Opcional: instala Playwright solo si quieres automatizar LinkedIn o un perfil personal de Facebook mediante Chrome CDP
 /opt/notme-agent/.venv/bin/pip install -e '/opt/notme-agent/repo/runtime[cdp]'
 ```
 
@@ -163,7 +163,7 @@ Añade solo las cuentas que utilices bajo `accounts:` en `/etc/notme-agent/confi
 
 ### 6.1 Páginas de Facebook y comentarios de Instagram Business (`facebook_page`, `instagram`)
 
-Utiliza Meta Graph API v20.0 para supervisar comentarios y respuestas anidadas, enviar respuestas solo de texto y ocultar/bloquear cuentas abusivas.
+Utiliza Meta Graph API v20.0 para supervisar comentarios y respuestas anidadas, enviar respuestas solo de texto y ocultar/bloquear cuentas abusivas. Meta Graph API solo admite **Páginas de Facebook** — para un perfil personal de Facebook, usa `facebook_cdp` en la sección 6.2 más abajo.
 
 1. Obtén un **Page Access Token** de larga duración (permisos: `pages_read_engagement`, `pages_manage_engagement`, `instagram_basic`, `instagram_manage_comments`) desde Meta for Developers, o reutiliza los tokens de una base de datos PostgreSQL de Postiz existente mediante `postiz_integration_id` (usando un rol de base de datos de solo lectura con mínimo privilegio).
 2. Guarda los tokens en `/etc/notme-agent/env` (`FB_PAGE_ACCESS_TOKEN=...`, `IG_ACCESS_TOKEN=...`).
@@ -193,7 +193,35 @@ Utiliza Meta Graph API v20.0 para supervisar comentarios y respuestas anidadas, 
       ig_user_id: "17841400000000000"
 ```
 
-### 6.2 Instagram DM y Facebook Messenger (`matrix_meta` mediante Tuwunel local + `mautrix-meta`)
+### 6.2 Comentarios en perfil personal de Facebook (`facebook_cdp`)
+
+Meta Graph API no admite perfiles personales de Facebook. `facebook_cdp` reutiliza una sesión autenticada de Chrome DevTools Protocol (CDP) (recomendado a través de una IP residencial / túnel inverso SSH hacia `127.0.0.1:9222` — puede compartir exactamente la misma instancia de Chrome que `linkedin_cdp`) para supervisar notificaciones de comentarios en tus publicaciones mediante `facebook.com/notifications/`, leer el contexto completo del hilo, enviar respuestas solo de texto (`OutboundTextOnly`) y ocultar comentarios abusivos. Si Facebook muestra una página de inicio de sesión, un control de seguridad o un CAPTCHA, el adaptador aborta de inmediato y nunca intenta eludirlo.
+
+1. Inicia Chromium/Chrome en tu equipo residencial con `--remote-debugging-port=9222 --remote-debugging-address=127.0.0.1`, inicia sesión en Facebook con normalidad y reenvía el puerto `9222` a tu servidor mediante SSH o WireGuard (`127.0.0.1:9222`).
+2. Añade la cuenta en `/etc/notme-agent/config.yaml`:
+
+```yaml
+  - id: "fb-profile"
+    name: "Perfil personal de Facebook"
+    group: "personal"
+    platform: "facebook_cdp"
+    tier: 2
+    enabled: true
+    handle: "yourhandle"
+    settings:
+      cdp_url: "http://127.0.0.1:9222"
+      owner_name: "Tu Nombre"
+      owner_names: ["Tu Nombre"]
+      profile_handle: "yourhandle"
+      # Opcional: si se deja vacío, se detecta automáticamente desde la cookie c_user de Facebook
+      owner_uid: ""
+      max_notification_posts: 8
+      max_comments_per_post: 20
+      max_comment_age_hours: 24
+      reply_to_nested_peer_replies: false
+```
+
+### 6.3 Instagram DM y Facebook Messenger (`matrix_meta` mediante Tuwunel local + `mautrix-meta`)
 
 Para automatizar los mensajes directos privados en Instagram (Tier 2) y Facebook Messenger (Tier 1 chats personales / Tier 2 chats grupales) **sin exponer nada a internet**, ejecuta un servidor local exclusivo de Matrix en Rust (**Tuwunel**) vinculado únicamente a `127.0.0.1:6167` con la federación y el registro abierto deshabilitados, junto con [mautrix-meta](https://github.com/mautrix/meta):
 
@@ -237,7 +265,7 @@ Para automatizar los mensajes directos privados en Instagram (Tier 2) y Facebook
       bridge_bot_prefix: "@metabot:"
 ```
 
-### 6.3 Menciones, respuestas y DMs en X / Twitter (`x_cookie_api` + `notme-x-bridge` opcional)
+### 6.4 Menciones, respuestas y DMs en X / Twitter (`x_cookie_api` + `notme-x-bridge` opcional)
 
 Utiliza una API ligera de sesión HTTP sin navegador (~20 MB de RAM, latencia <400 ms — cero cierres inesperados de Chromium):
 
@@ -261,9 +289,9 @@ Utiliza una API ligera de sesión HTTP sin navegador (~20 MB de RAM, latencia <4
 
 4. **Bridge de publicación opcional (`notme-x-bridge`):** Si además quieres un bridge HTTP local (compatible con SocialCrabs/Postiz) para publicar entradas, respuestas, multimedia o mantener la sesión activa en varias cuentas de X, copia `runtime/deploy/systemd/notme-x-bridge@.service`, crea `/etc/notme-x-bridge/<cuenta>.env` y ejecuta `systemctl enable --now notme-x-bridge@<cuenta>`.
 
-### 6.4 Mensajes directos, comentarios e invitaciones de LinkedIn (`linkedin_cdp`)
+### 6.5 Mensajes directos, comentarios e invitaciones de LinkedIn (`linkedin_cdp`)
 
-Supervisa los mensajes privados de LinkedIn y las notificaciones de comentarios en publicaciones mediante una sesión autenticada de Chrome DevTools Protocol (CDP) (recomendado a través de una IP residencial / túnel inverso SSH hacia `127.0.0.1:9222`). Si LinkedIn muestra un desafío de seguridad o un CAPTCHA, el adaptador aborta de inmediato y nunca intenta eludirlo.
+Supervisa los mensajes privados de LinkedIn y las notificaciones de comentarios en publicaciones mediante una sesión autenticada de Chrome DevTools Protocol (CDP) (recomendado a través de una IP residencial / túnel inverso SSH hacia `127.0.0.1:9222`; puede compartir la misma instancia de Chrome que `facebook_cdp`). Si LinkedIn muestra un desafío de seguridad o un CAPTCHA, el adaptador aborta de inmediato y nunca intenta eludirlo.
 
 1. Inicia Chromium/Chrome en tu equipo residencial con `--remote-debugging-port=9222 --remote-debugging-address=127.0.0.1`, inicia sesión en LinkedIn con normalidad y reenvía el puerto `9222` a tu servidor mediante SSH o WireGuard (`127.0.0.1:9222`).
 2. Añade la cuenta en `/etc/notme-agent/config.yaml`:
@@ -282,7 +310,7 @@ Supervisa los mensajes privados de LinkedIn y las notificaciones de comentarios 
       auto_accept_connections: false
 ```
 
-### 6.5 Menciones en Nostr y DMs NIP-04 (`nostr`)
+### 6.6 Menciones en Nostr y DMs NIP-04 (`nostr`)
 
 Firma Schnorr BIP-340 en Python puro y cifrado NIP-04 sobre WebSockets de relays (con silenciamiento NIP-51 `kind:10000` para cuentas abusivas):
 
@@ -305,7 +333,7 @@ Firma Schnorr BIP-340 en Python puro y cifrado NIP-04 sobre WebSockets de relays
         - "wss://relay.primal.net"
 ```
 
-### 6.6 Comentarios en blogs de WordPress (`wordpress_comments`)
+### 6.7 Comentarios en blogs de WordPress (`wordpress_comments`)
 
 Supervisa los comentarios aprobados y pendientes en tu blog de WordPress, responde únicamente en texto y marca como spam las cuentas abusivas:
 
@@ -328,7 +356,7 @@ Supervisa los comentarios aprobados y pendientes en tu blog de WordPress, respon
       own_authors: ["Tu Nombre"]
 ```
 
-### 6.7 Ampliar a otras plataformas de mensajería de Tier 2 / Tier 1: Telegram (cloud chats), Discord, Bluesky, etc.
+### 6.8 Ampliar a otras plataformas de mensajería de Tier 2 / Tier 1: Telegram (cloud chats), Discord, Bluesky, etc.
 
 Como `matrix_meta` utiliza la API estándar Matrix Client-Server frente a tu servidor Tuwunel local, puedes conectar cualquier otro bridge de [mautrix](https://github.com/mautrix) — como `mautrix-telegram` para **Telegram (cloud chats)** o `mautrix-discord` para **Discord** — siguiendo exactamente el mismo patrón solo local (`allow_federation = false`).
 
@@ -388,7 +416,7 @@ cp /opt/notme-agent/repo/runtime/deploy/systemd/notme-*.timer /etc/systemd/syste
 systemctl daemon-reload
 
 systemctl enable --now notme-web.service notme-worker.service
-systemctl enable --now notme-digest.timer notme-kb-sync.timer
+systemctl enable --now notme-digest.timer notme-kb-sync.timer notme-healthcheck.timer
 ```
 
 Verifica que todo funciona correctamente con una única ejecución de prueba y comprobación de estado:

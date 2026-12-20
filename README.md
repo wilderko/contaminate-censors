@@ -25,7 +25,7 @@ encrypted messenger.
 ## Adopt it in twenty minutes — or automate it 24/7
 
 1. **Zero-install Prompt Pack (20 minutes):** Nothing to install. See [`promptpack/QUICKSTART.md`](promptpack/QUICKSTART.md).
-2. **Full self-hosted automation (`notme-agent` v0.2):** Follow the step-by-step manual in your language ([`docs/MANUAL.md`](docs/MANUAL.md) or [notme.chat/manual/](https://notme.chat/manual/)) to automate Facebook Pages, Instagram Business, Instagram DM & Facebook Messenger (localhost-only Tuwunel + `mautrix-meta`), X/Twitter (zero-browser HTTP session API + `notme-x-bridge`), LinkedIn (Chrome CDP), Nostr, and WordPress comments — with deterministic guardrails outside the LLM, local FTS5 RAG, urgent Signal alerts, daily email digest, and a hardened `/socials` review console with Passkeys and feedback learning.
+2. **Full self-hosted automation (`notme-agent` v0.2):** Follow the step-by-step manual in your language ([`docs/MANUAL.md`](docs/MANUAL.md) or [notme.chat/manual/](https://notme.chat/manual/)) to automate Facebook Pages, personal Facebook profiles (Chrome CDP), Instagram Business, Instagram DM & Facebook Messenger (localhost-only Tuwunel + `mautrix-meta`), X/Twitter (zero-browser HTTP session API + `notme-x-bridge`), LinkedIn (Chrome CDP), Nostr, and WordPress comments — with deterministic guardrails outside the LLM, local FTS5 RAG, urgent Signal alerts, daily email digest, and a hardened `/socials` review console with Passkeys and feedback learning.
 
 The standard speaks English, Slovak, German, French, Spanish, Italian, Polish
 and Czech. Some of those inflect personal names. `persona.md` and `config.example.yaml`
@@ -50,7 +50,7 @@ Then put this in your bio on every Tier 2 network:
 | `site/` | The `contaminatecensors.org` website, one page per language — English at `site/index.html`, every other locale at `site/<lang>/index.html`. Generated and committed: static, no build step, no external requests, opens straight from `file://` |
 | `site/copy/` | The pages' own words, one JSON file per language. Adding a language to the site is adding one of these |
 | `tools/` | Generates the prompt pack, `contaminatecensors.org`, and `notme.chat` (including all 8 HTML manual pages) |
-| `runtime/` | The **v0.2** runtime (`notme-agent`): deterministic guardrails, channel adapters (Facebook, Instagram, X, LinkedIn, Nostr, WordPress comments, Matrix/`mautrix-meta`), FTS5 knowledge base RAG, feedback learning, Signal urgent alerts, daily email digest, and hardened `/socials` review console |
+| `runtime/` | The **v0.2** runtime (`notme-agent`): deterministic guardrails, channel adapters (Facebook Pages & Personal Profile CDP, Instagram, X, LinkedIn CDP, Nostr, WordPress comments, Matrix/`mautrix-meta`), FTS5 knowledge base RAG, feedback learning, Signal urgent alerts, daily email digest, and hardened `/socials` review console |
 | `docs/SECURITY-AUDIT-v0.2.md` | Deep security audit report for the v0.2 runtime |
 
 ## The three tiers

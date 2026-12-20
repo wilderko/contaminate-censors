@@ -74,7 +74,7 @@ Ak chceš štandard prijať okamžite bez vlastného servera:
 
 - Linux VPS alebo domáci server (Ubuntu 22.04/24.04 alebo Debian 12+) so systemd
 - Python **3.11+** (`python3`, `python3-venv`, `git`)
-- RAM: ~512 MB–1 GB pre HTTP/API/Matrix kanály; 2 GB, ak pripojíš aj Chrome CDP session pre LinkedIn
+- RAM: ~512 MB–1 GB pre HTTP/API/Matrix kanály; 2 GB, ak pripojíš aj Chrome CDP session pre LinkedIn alebo osobný Facebook profil
 - Doména s HTTPS (napr. `https://example.com/socials`) pre zabezpečenú review konzolu
 - API kľúč aspoň pre jedného LLM poskytovateľa: **Google Gemini** (`GEMINI_API_KEY`), **Venice E2EE** (`VENICE_E2EE_API_KEY`), ľubovoľné OpenAI-kompatibilné API alebo lokálna **Ollama** (`http://127.0.0.1:11434/v1`)
 
@@ -99,7 +99,7 @@ python3 -m venv /opt/notme-agent/.venv
 /opt/notme-agent/.venv/bin/pip install --upgrade pip
 /opt/notme-agent/.venv/bin/pip install -e /opt/notme-agent/repo/runtime
 
-# Voliteľné: nainštaluj Playwright iba ak chceš automatizovať LinkedIn cez Chrome CDP
+# Voliteľné: nainštaluj Playwright iba ak chceš automatizovať LinkedIn alebo osobný Facebook profil cez Chrome CDP
 /opt/notme-agent/.venv/bin/pip install -e '/opt/notme-agent/repo/runtime[cdp]'
 ```
 
@@ -164,7 +164,7 @@ Pridaj pod `accounts:` v `/etc/notme-agent/config.yaml` iba účty, ktoré chce�
 
 ### 6.1 Facebook stránky a Instagram Business komentáre (`facebook_page`, `instagram`)
 
-Používa Meta Graph API v20.0 na čítanie komentárov aj vnorených odpovedí, textové odpovede a skrývanie/blokovanie vulgárnych účtov.
+Používa Meta Graph API v20.0 na čítanie komentárov aj vnorených odpovedí, textové odpovede a skrývanie/blokovanie vulgárnych účtov. Meta Graph API podporuje **len Facebook stránky (Pages)** — pre osobný Facebook profil použi adaptér `facebook_cdp` v sekcii 6.2 nižšie.
 
 1. Získaj dlhodobý **Page Access Token** (oprávnenia: `pages_read_engagement`, `pages_manage_engagement`, `instagram_basic`, `instagram_manage_comments`) cez Meta for Developers, alebo zrecykluj tokeny z existujúcej PostgreSQL databázy Postizu cez `postiz_integration_id` (s read-only DB rolou s minimálnymi právami).
 2. Ulož tokeny do `/etc/notme-agent/env` (`FB_PAGE_ACCESS_TOKEN=...`, `IG_ACCESS_TOKEN=...`).
@@ -194,7 +194,35 @@ Používa Meta Graph API v20.0 na čítanie komentárov aj vnorených odpovedí,
       ig_user_id: "17841400000000000"
 ```
 
-### 6.2 Instagram DM a Facebook Messenger (`matrix_meta` cez lokálny Tuwunel + `mautrix-meta`)
+### 6.2 Komentáre na osobnom Facebook profile (`facebook_cdp`)
+
+Meta Graph API nepodporuje osobné Facebook profily. Adaptér `facebook_cdp` využíva prihlásenú Chrome DevTools Protocol (CDP) session (odporúčané cez rezidenčnú IP / SSH reverzný tunel na `127.0.0.1:9222` — môže zdieľať rovnaký prehliadač ako `linkedin_cdp`) na sledovanie notifikácií komentárov k tvojim príspevkom cez `facebook.com/notifications/`, čítanie kontextu celého vlákna komentárov, odosielanie čisto textových odpovedí (`OutboundTextOnly`) a skrývanie vulgárnych komentárov. Ak Facebook zobrazí prihlasovaciu stránku, bezpečnostnú kontrolu alebo CAPTCHA, adaptér sa okamžite zastaví a nikdy ju neobchádza.
+
+1. Spusti Chromium/Chrome na svojom rezidenčnom stroji s parametrami `--remote-debugging-port=9222 --remote-debugging-address=127.0.0.1`, prihlás sa štandardne na Facebook a pretuneluj port `9222` na server cez SSH alebo WireGuard (`127.0.0.1:9222`).
+2. Pridaj účet do `/etc/notme-agent/config.yaml`:
+
+```yaml
+  - id: "fb-profile"
+    name: "Osobný Facebook profil"
+    group: "personal"
+    platform: "facebook_cdp"
+    tier: 2
+    enabled: true
+    handle: "yourhandle"
+    settings:
+      cdp_url: "http://127.0.0.1:9222"
+      owner_name: "Tvoje Meno"
+      owner_names: ["Tvoje Meno"]
+      profile_handle: "yourhandle"
+      # Voliteľné: ak zostane prázdne, automaticky sa načíta z Facebook cookie c_user
+      owner_uid: ""
+      max_notification_posts: 8
+      max_comments_per_post: 20
+      max_comment_age_hours: 24
+      reply_to_nested_peer_replies: false
+```
+
+### 6.3 Instagram DM a Facebook Messenger (`matrix_meta` cez lokálny Tuwunel + `mautrix-meta`)
 
 Na automatizáciu súkromných správ na Instagrame (Tier 2) a Facebook Messengeri (Tier 1 osobné / Tier 2 skupinové chaty) **bez akéhokoľvek vystavenia do internetu** spusti lokálny Rust Matrix homeserver (**Tuwunel**) naviazaný výlučne na `127.0.0.1:6167` s vypnutou federáciou a registráciou spolu s [mautrix-meta](https://github.com/mautrix/meta):
 
@@ -238,7 +266,7 @@ Na automatizáciu súkromných správ na Instagrame (Tier 2) a Facebook Messenge
       bridge_bot_prefix: "@metabot:"
 ```
 
-### 6.3 X / Twitter zmienky, odpovede a DM (`x_cookie_api` + voliteľný `notme-x-bridge`)
+### 6.4 X / Twitter zmienky, odpovede a DM (`x_cookie_api` + voliteľný `notme-x-bridge`)
 
 Používa ultraľahké natívne HTTP session API bez prehliadača (~20 MB RAM, odozva <400 ms, nulové pády Chromia):
 
@@ -262,9 +290,9 @@ Používa ultraľahké natívne HTTP session API bez prehliadača (~20 MB RAM, o
 
 4. **Voliteľný publikačný bridge (`notme-x-bridge`):** Ak potrebuješ aj lokálny HTTP bridge (kompatibilný so SocialCrabs/Postiz) na publikovanie príspevkov, odpovedí, médií alebo keepalive pre viac X účtov, skopíruj `runtime/deploy/systemd/notme-x-bridge@.service`, vytvor `/etc/notme-x-bridge/<ucet>.env` a spusti `systemctl enable --now notme-x-bridge@<ucet>`.
 
-### 6.4 LinkedIn DM, komentáre a pozvánky (`linkedin_cdp`)
+### 6.5 LinkedIn DM, komentáre a pozvánky (`linkedin_cdp`)
 
-Sleduje súkromné správy aj notifikácie komentárov na LinkedIne cez prihlásenú Chrome DevTools Protocol (CDP) session (odporúčané cez rezidenčnú IP / SSH reverzný tunel na `127.0.0.1:9222`). Ak LinkedIn zobrazí bezpečnostnú výzvu alebo CAPTCHA, adaptér sa okamžite zastaví a nikdy ju neobchádza.
+Sleduje súkromné správy aj notifikácie komentárov na LinkedIne cez prihlásenú Chrome DevTools Protocol (CDP) session (odporúčané cez rezidenčnú IP / SSH reverzný tunel na `127.0.0.1:9222`; môže zdieľať rovnakú Chrome inštanciu ako `facebook_cdp`). Ak LinkedIn zobrazí bezpečnostnú výzvu alebo CAPTCHA, adaptér sa okamžite zastaví a nikdy ju neobchádza.
 
 1. Spusti Chromium/Chrome na svojom rezidenčnom stroji s parametrami `--remote-debugging-port=9222 --remote-debugging-address=127.0.0.1`, prihlás sa štandardne na LinkedIn a pretuneluj port `9222` na server cez SSH alebo WireGuard (`127.0.0.1:9222`).
 2. Pridaj účet do `/etc/notme-agent/config.yaml`:
@@ -283,7 +311,7 @@ Sleduje súkromné správy aj notifikácie komentárov na LinkedIne cez prihlás
       auto_accept_connections: false
 ```
 
-### 6.5 Nostr zmienky a NIP-04 DM (`nostr`)
+### 6.6 Nostr zmienky a NIP-04 DM (`nostr`)
 
 Čisto Python implementácia BIP-340 Schnorr podpisovania a NIP-04 šifrovania cez relay WebSockety (s NIP-51 `kind:10000` mutovaním vulgárnych účtov):
 
@@ -306,7 +334,7 @@ Sleduje súkromné správy aj notifikácie komentárov na LinkedIne cez prihlás
         - "wss://relay.primal.net"
 ```
 
-### 6.6 Komentáre na WordPress blogu (`wordpress_comments`)
+### 6.7 Komentáre na WordPress blogu (`wordpress_comments`)
 
 Sleduje schválené aj čakajúce komentáre na tvojom WordPress blogu, odpovedá čisto textovo a označuje vulgárne účty ako spam:
 
@@ -329,7 +357,7 @@ Sleduje schválené aj čakajúce komentáre na tvojom WordPress blogu, odpoved�
       own_authors: ["Tvoje Meno"]
 ```
 
-### 6.7 Rozšírenie na ďalšie Tier 2 / Tier 1 chaty (Telegram cloud chats, Discord, Bluesky atď.)
+### 6.8 Rozšírenie na ďalšie Tier 2 / Tier 1 chaty (Telegram cloud chats, Discord, Bluesky atď.)
 
 Keďže `matrix_meta` komunikuje štandardným Matrix Client-Server API s tvojím lokálnym Tuwunel serverom, rovnakým spôsobom (`allow_federation = false`) vieš pripojiť aj ďalšie [mautrix](https://github.com/mautrix) bridge — napríklad `mautrix-telegram` pre **Telegram (cloud chats)** alebo `mautrix-discord` pre **Discord**.
 
@@ -389,7 +417,7 @@ cp /opt/notme-agent/repo/runtime/deploy/systemd/notme-*.timer /etc/systemd/syste
 systemctl daemon-reload
 
 systemctl enable --now notme-web.service notme-worker.service
-systemctl enable --now notme-digest.timer notme-kb-sync.timer
+systemctl enable --now notme-digest.timer notme-kb-sync.timer notme-healthcheck.timer
 ```
 
 Over funkčnosť jednorazovým cyklom a kontrolou stavu:

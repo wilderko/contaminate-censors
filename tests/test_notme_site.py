@@ -56,6 +56,7 @@ def test_every_manual_has_all_nine_sections_and_normative_strings(code: str) -> 
         "tuwunel",
         "mautrix-meta",
         "x_cookie_api",
+        "facebook_cdp",
         "linkedin_cdp",
         "wordpress_comments",
         "nostr",

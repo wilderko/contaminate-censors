@@ -159,7 +159,7 @@ web:
 # Configured Tier 2 (and optional Tier 1) channels.
 # Tier 0 (Signal, SimpleX, Threema) is structurally rejected at config load & runtime.
 accounts:
-  # 1) Facebook Page comments (Meta Graph API)
+  # 1) Facebook Page comments (Meta Graph API — Pages only)
   - id: "fb-page-example"
     name: "Example Facebook Page"
     group: "business"
@@ -173,7 +173,28 @@ accounts:
       posts_limit: 12
       comments_limit: 25
 
-  # 2) Instagram Business comments (Meta Graph API)
+  # 2) Personal Facebook Profile comments (Chrome CDP — can share 127.0.0.1:9222 with linkedin_cdp)
+  - id: "fb-profile-example"
+    name: "Personal Facebook Profile"
+    group: "personal"
+    platform: "facebook_cdp"
+    tier: 2
+    enabled: false
+    handle: "yourhandle"
+    settings:
+      cdp_url: "http://127.0.0.1:9222"
+      owner_name: "Your Name"
+      owner_names:
+        - "Your Name"
+      profile_handle: "yourhandle"
+      # Optional: auto-detected from Facebook's c_user cookie if omitted
+      owner_uid: ""
+      max_notification_posts: 8
+      max_comments_per_post: 20
+      max_comment_age_hours: 24
+      reply_to_nested_peer_replies: false
+
+  # 3) Instagram Business comments (Meta Graph API)
   - id: "ig-business-example"
     name: "Example Instagram Business"
     group: "business"
@@ -187,7 +208,7 @@ accounts:
       media_limit: 12
       comments_limit: 25
 
-  # 3) Instagram DM via local-only Tuwunel + mautrix-meta (Tier 2 — operator reads plaintext)
+  # 4) Instagram DM via local-only Tuwunel + mautrix-meta (Tier 2 — operator reads plaintext)
   - id: "ig-dm-matrix"
     name: "Instagram DM"
     group: "personal"
@@ -203,7 +224,7 @@ accounts:
         - "Your Name"
       bridge_bot_prefix: "@instagrambot:"
 
-  # 4) Facebook Messenger via local-only Tuwunel + mautrix-meta (Tier 1 for personal chats; Tier 2 for group chats)
+  # 5) Facebook Messenger via local-only Tuwunel + mautrix-meta (Tier 1 for personal chats; Tier 2 for group chats)
   - id: "fb-messenger-matrix"
     name: "Facebook Messenger"
     group: "personal"
@@ -219,7 +240,7 @@ accounts:
         - "Your Name"
       bridge_bot_prefix: "@metabot:"
 
-  # 5) X / Twitter mentions, replies & DMs (zero-browser native HTTP cookie API)
+  # 6) X / Twitter mentions, replies & DMs (zero-browser native HTTP cookie API)
   - id: "x-personal-example"
     name: "Personal X (@yourhandle)"
     group: "personal"
@@ -237,7 +258,7 @@ accounts:
       # bridge_url: "http://127.0.0.1:3847"
       # bridge_api_key_env: "NOTME_X_BRIDGE_KEY"
 
-  # 6) LinkedIn DMs, comment notifications & optional connection auto-accept (Chrome CDP)
+  # 7) LinkedIn DMs, comment notifications & optional connection auto-accept (Chrome CDP)
   - id: "linkedin-personal-example"
     name: "LinkedIn"
     group: "personal"
@@ -250,7 +271,7 @@ accounts:
       owner_name: "Your Name"
       auto_accept_connections: false
 
-  # 7) Nostr kind:1 mentions & NIP-04 kind:4 DMs
+  # 8) Nostr kind:1 mentions & NIP-04 kind:4 DMs
   - id: "nostr-example"
     name: "Example Nostr"
     group: "personal"
@@ -265,7 +286,7 @@ accounts:
         - "wss://nos.lol"
         - "wss://relay.primal.net"
 
-  # 8) WordPress blog comments (REST API with Application Password or self-hosted wp-cli wrapper)
+  # 9) WordPress blog comments (REST API with Application Password or self-hosted wp-cli wrapper)
   - id: "wordpress-blog-example"
     name: "Example Blog Comments"
     group: "personal"

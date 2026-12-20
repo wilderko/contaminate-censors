@@ -46,6 +46,7 @@ NOTME_CONFIG=config.local.yaml .venv/bin/notme-agent serve-ui
 | Platform | Adapter | Capabilities |
 |---|---|---|
 | Facebook Pages | `facebook_page` (Meta Graph API) | Read comments & replies, text-only reply, hide comment & block user |
+| Facebook Personal Profile | `facebook_cdp` (Chrome CDP over residential IP) | Read profile post comment notifications & full comment thread context, text-only reply, hide abusive comment (immediate abort on security checkpoint/CAPTCHA) |
 | Instagram Business | `instagram` (Meta Graph API) | Read comments & replies, text-only reply, hide abusive comment |
 | FB Messenger & IG DM | `matrix_meta` (local Tuwunel + `mautrix-meta`) | Read & reply text-only DMs (`m.text`), ban/leave abusive rooms |
 | X / Twitter | `x_cookie_api` (zero-browser native HTTP session API) + `notme-x-bridge` | Read mentions/replies & DMs (<400 ms, zero Chromium), direct GraphQL `CreateTweet`/`createTweetNoteTweetMutation` replies, native HTTP block, plus drop-in SocialCrabs-compatible HTTP publishing bridge (images, GIFs, chunked MP4 video, long posts, dedup, auto-refreshing GraphQL queryIds) |
