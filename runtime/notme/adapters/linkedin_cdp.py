@@ -17,7 +17,7 @@ import re
 import time
 import unicodedata
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, unquote, urlencode, urlparse
 
 from ..config import AccountConfig
 from ..db import NotMeDB
@@ -29,7 +29,96 @@ log = logging.getLogger(__name__)
 
 _MESSAGING_URL = "https://www.linkedin.com/messaging/"
 _NOTIFICATIONS_URL = "https://www.linkedin.com/notifications/"
+_MY_POSTS_NOTIFICATIONS_URL = "https://www.linkedin.com/notifications/?filter=my_posts_all"
 _INVITATIONS_URL = "https://www.linkedin.com/mynetwork/invitation-manager/received/"
+_COMMENT_NOTIF_RE = re.compile(
+    r"(commented\s+on|replied\s+to|mentioned\s+you"
+    r"|komentoval|okomentoval|odpovedal|odpověděl|zmienil|zmínil)",
+    re.I,
+)
+_REACTION_ONLY_NOTIF_RE = re.compile(
+    r"(reacted\s+to|liked\s+your|loves\s+your|celebrates\s+your|supports\s+your"
+    r"|reposted\s+your|páči\s+sa|zareagoval|olajkoval)",
+    re.I,
+)
+_LI_ACTIVITY_URN_RE = re.compile(r"(urn:li:(?:activity|ugcPost|share):\d+)")
+_LI_COMMENT_COMPKEY_RE = re.compile(r"replaceableComment_(urn:li:comment:\(([^,]+),(\d+)\))")
+_LI_SUBMIT_TEXT_RE = re.compile(r"^(reply|comment|post|odpovedať|odpovědět|komentovať|komentovat|odoslať)$", re.I)
+_LI_AUTHOR_BADGE_RE = re.compile(r"(\bauthor\b|\bautor\b|•\s*you\b)", re.I)
+_LI_AGE_TOKEN_RE = re.compile(r"(?:^|\s)(\d+)\s*(s|m|h|d|w|mo|yr|y)(?:\s|•|$)", re.I)
+_LI_REPLY_ARIA_SELECTOR = (
+    'button[aria-label="Reply"], button[aria-label="Odpovedať"], '
+    'button[aria-label="Odpovědět"], button[aria-label="Antworten"], '
+    'button[aria-label="Répondre"], button[aria-label="Responder"]'
+)
+
+_EXTRACT_LI_NOTIF_CARDS_JS = """() => {
+    const main = document.querySelector('main') || document.body;
+    const anchors = Array.from(main.querySelectorAll('a[href*="/feed/update/"], a[href*="/posts/"]'));
+    const cards = [];
+    const seen = new Set();
+    for (const a of anchors) {
+        let el = a;
+        let best = a;
+        for (let d = 0; d < 8 && el && el.parentElement && el.parentElement !== main; d++) {
+            const r = el.getBoundingClientRect();
+            if (r.width > 280 && r.height > 36 && r.height < 460) best = el;
+            el = el.parentElement;
+        }
+        if (seen.has(best)) continue;
+        seen.add(best);
+        const hrefs = Array.from(best.querySelectorAll('a[href]')).map(x => (x.getAttribute('href') || '').trim());
+        cards.push({
+            text: (best.innerText || '').trim().replace(/\\s+/g, ' ').slice(0, 600),
+            hrefs: [...new Set(hrefs)].slice(0, 8),
+        });
+    }
+    return cards.slice(0, 40);
+}"""
+
+_EXTRACT_LI_POST_COMMENTS_JS = """() => {
+    const main = document.querySelector('main') || document.body;
+    let postText = '';
+    for (const box of Array.from(main.querySelectorAll('[data-testid="expandable-text-box"]'))) {
+        if (box.closest('[componentkey^="replaceableComment_"]')) continue;
+        const t = (box.innerText || '').trim();
+        if (t.length > postText.length) postText = t;
+    }
+
+    const nodes = Array.from(document.querySelectorAll('[componentkey^="replaceableComment_"]'));
+    const comments = [];
+    for (const el of nodes) {
+        const key = (el.getAttribute('componentkey') || '').trim();
+        const bodyEl =
+            el.querySelector('[componentkey*="translatable-commentary"]') ||
+            el.querySelector('[data-testid="expandable-text-box"]');
+        const body = bodyEl ? (bodyEl.innerText || '').replace(/\\s*…\\s*more\\s*$/i, '').trim() : '';
+
+        // Author link: first /in/ link OUTSIDE the comment body (excludes @mentions inside body)
+        const inLinks = Array.from(el.querySelectorAll('a[href*="/in/"]')).filter(a => !bodyEl || !bodyEl.contains(a));
+        const authorLink = inLinks.find(a => (a.innerText || '').trim().length > 0) || inLinks[0] || null;
+        const authorUrl = authorLink ? (authorLink.getAttribute('href') || '').trim() : '';
+        const authorRaw = authorLink ? (authorLink.innerText || '').trim() : '';
+
+        const fullText = (el.innerText || '').trim();
+        const bodyIdx = body ? fullText.indexOf(body.slice(0, 40)) : -1;
+        const headerText = (bodyIdx > 0 ? fullText.slice(0, bodyIdx) : fullText.slice(0, 260)).replace(/\\s+/g, ' ').trim();
+        const rect = (bodyEl || el).getBoundingClientRect();
+
+        comments.push({
+            component_key: key,
+            author_name: authorRaw,
+            author_url: authorUrl,
+            header_text: headerText,
+            body,
+            body_x: Math.round(rect.x),
+        });
+    }
+    return {
+        post_text: postText.slice(0, 1500),
+        comments,
+    };
+}"""
 _OWN_PREFIXES = ("you:", "vy:", "ty:")
 _DELETED_MESSAGE_TEXTS = frozenset(
     {
@@ -369,6 +458,160 @@ def _is_person_connection_invitation(card: dict[str, Any]) -> tuple[bool, str, s
     return True, sender_name, profile_url, profile_slug, headline
 
 
+def _clean_linkedin_author_name(raw_name: str) -> str:
+    """Clean LinkedIn SDUI author link text (stripping 1st/2nd/3rd+/You/Author badges)."""
+    first_line = ""
+    for ln in (raw_name or "").splitlines():
+        s = ln.strip()
+        if s:
+            first_line = s
+            break
+    if not first_line:
+        return ""
+    cleaned = re.split(r"\s*•\s*", first_line, maxsplit=1)[0].strip()
+    cleaned = re.sub(r"\s+(?:1st|2nd|3rd\+?|author|autor|you)\b.*$", "", cleaned, flags=re.I).strip()
+    return cleaned[:120]
+
+
+def _parse_linkedin_age_hours(text: str) -> float | None:
+    """Parse LinkedIn compact relative timestamp (`13h`, `2d`, `1w`, `5m`, `now`) into hours."""
+    raw = (text or "").strip()
+    if not raw:
+        return None
+    if re.search(r"(?:^|\s|•)(?:now|just\s+now|práve\s+teraz)(?:\s|•|$)", raw, re.I):
+        return 0.0
+    m = _LI_AGE_TOKEN_RE.search(raw)
+    if not m:
+        return None
+    val = float(m.group(1))
+    unit = m.group(2).lower()
+    if unit == "s":
+        return val / 3600.0
+    if unit == "m":
+        return val / 60.0
+    if unit == "h":
+        return val
+    if unit == "d":
+        return val * 24.0
+    if unit == "w":
+        return val * 24.0 * 7.0
+    if unit == "mo":
+        return val * 24.0 * 30.0
+    if unit in ("y", "yr"):
+        return val * 24.0 * 365.0
+    return None
+
+
+def _extract_digits_from_urn(raw: str) -> str:
+    val = unquote((raw or "").strip())
+    if not val:
+        return ""
+    if val.isdigit():
+        return val
+    # e.g. urn:li:comment:7540194916237414400 or urn:li:fsd_comment:(7540194916237414400,urn:li:activity:...)
+    m_fsd = re.search(r"fsd_comment:\((\d+)", val)
+    if m_fsd:
+        return m_fsd.group(1)
+    m_cmt = re.search(r"comment:(?:\([^,]+,)?(\d+)", val)
+    if m_cmt:
+        return m_cmt.group(1)
+    m_last = re.search(r"(\d{10,})$", val)
+    return m_last.group(1) if m_last else ""
+
+
+def _parse_linkedin_notification_url(href: str) -> tuple[str, str, str, str, str]:
+    """Return `(clean_post_url, focus_url, activity_urn, comment_id, reply_id)`."""
+    raw = (href or "").strip()
+    if not raw:
+        return "", "", "", "", ""
+    if raw.startswith("/"):
+        raw = f"https://www.linkedin.com{raw}"
+    parsed = urlparse(raw)
+    host = (parsed.netloc or "").lower()
+    if not host.endswith("linkedin.com"):
+        return "", "", "", "", ""
+
+    path = unquote(parsed.path or "")
+    qs = parse_qs(parsed.query)
+
+    m_act = _LI_ACTIVITY_URN_RE.search(path)
+    activity_urn = m_act.group(1) if m_act else ""
+
+    comment_id = _extract_digits_from_urn((qs.get("commentUrn") or [""])[0])
+    if not comment_id:
+        comment_id = _extract_digits_from_urn((qs.get("dashCommentUrn") or [""])[0])
+    reply_id = _extract_digits_from_urn((qs.get("replyUrn") or [""])[0])
+    if not reply_id:
+        reply_id = _extract_digits_from_urn((qs.get("dashReplyUrn") or [""])[0])
+
+    if activity_urn:
+        clean_post_url = f"https://www.linkedin.com/feed/update/{activity_urn}/"
+    elif "/posts/" in path or "/feed/update/" in path:
+        clean_post_url = f"https://www.linkedin.com{parsed.path.rstrip('/')}/"
+    else:
+        return "", "", "", "", ""
+
+    focus_params: dict[str, str] = {}
+    if comment_id:
+        focus_params["commentUrn"] = f"urn:li:comment:{comment_id}"
+    if reply_id:
+        focus_params["replyUrn"] = reply_id
+    focus_url = f"{clean_post_url}?{urlencode(focus_params)}" if focus_params else clean_post_url
+    return clean_post_url, focus_url, activity_urn, comment_id, reply_id
+
+
+def _extract_linkedin_comment_targets(
+    raw_cards: list[dict[str, Any]],
+    *,
+    max_posts: int = 8,
+) -> list[dict[str, str]]:
+    """Filter scraped LinkedIn notification cards down to distinct comment/reply targets."""
+    targets: list[dict[str, str]] = []
+    seen_keys: set[str] = set()
+
+    for card in raw_cards:
+        text = str(card.get("text") or "").strip()
+        hrefs = card.get("hrefs") or []
+        if not text:
+            continue
+
+        is_comment_text = bool(_COMMENT_NOTIF_RE.search(text))
+        is_reaction_only = bool(_REACTION_ONLY_NOTIF_RE.search(text)) and not is_comment_text
+        if is_reaction_only or not is_comment_text:
+            continue
+
+        best_post = ("", "", "", "", "")
+        for h in hrefs:
+            parsed = _parse_linkedin_notification_url(str(h or ""))
+            if parsed[0]:
+                # Prefer a link carrying commentUrn/replyUrn over a bare /posts/ link
+                if parsed[3] or not best_post[0]:
+                    best_post = parsed
+                    if parsed[3]:
+                        break
+        clean_post_url, focus_url, activity_urn, comment_id, reply_id = best_post
+        if not clean_post_url:
+            continue
+
+        dedup_key = f"{activity_urn or clean_post_url}|{comment_id}"
+        if dedup_key in seen_keys:
+            continue
+        seen_keys.add(dedup_key)
+        targets.append(
+            {
+                "post_url": clean_post_url,
+                "focus_url": focus_url,
+                "activity_urn": activity_urn,
+                "comment_id": comment_id,
+                "reply_id": reply_id,
+                "notif_text": text[:300],
+            }
+        )
+        if len(targets) >= max_posts:
+            break
+    return targets
+
+
 class LinkedInCDPAdapter(BaseChannelAdapter):
     """LinkedIn comments + DMs adapter connected to an existing Chrome CDP session."""
 
@@ -568,67 +811,246 @@ class LinkedInCDPAdapter(BaseChannelAdapter):
         )
 
     def _poll_comment_notifications(self, page: Any) -> list[InboundMessage]:
-        """Scan LinkedIn notifications for comments on owner's posts."""
+        """Scan LinkedIn 2026 SDUI notifications (`My posts`) and inspect actual post comment threads."""
         out: list[InboundMessage] = []
-        max_notifs = int(self.account.settings.get("max_comment_notifications", 12))
-        page.goto(_NOTIFICATIONS_URL, wait_until="domcontentloaded", timeout=self._page_timeout_ms())
-        page.wait_for_timeout(3000)
+        max_notifs = max(1, min(int(self.account.settings.get("max_comment_notifications", 8)), 25))
+        max_comments_per_post = max(1, min(int(self.account.settings.get("max_comments_per_post", 20)), 50))
+        max_age_hours = float(self.account.settings.get("max_comment_age_hours", 48.0))
+        reply_to_peer_replies = bool(self.account.settings.get("reply_to_nested_peer_replies", False))
+
+        page.goto(_MY_POSTS_NOTIFICATIONS_URL, wait_until="domcontentloaded", timeout=self._page_timeout_ms())
+        page.wait_for_timeout(3500)
         if self._has_security_challenge(page):
             self._record_error("LinkedIn security challenge or logged-out page detected")
             return []
 
-        cards = page.locator("article.nt-card, div.nt-card")
-        count = min(cards.count(), max_notifs)
-        comment_re = re.compile(r"(commented\s+on|replied\s+to|komentoval|odpovedal|mentioned\s+you)", re.I)
+        raw_cards = page.evaluate(_EXTRACT_LI_NOTIF_CARDS_JS) or []
+        targets = _extract_linkedin_comment_targets(raw_cards, max_posts=max_notifs)
+        if not targets:
+            # Fallback scan of general /notifications/ (e.g. mentions on others' posts)
+            page.goto(_NOTIFICATIONS_URL, wait_until="domcontentloaded", timeout=self._page_timeout_ms())
+            page.wait_for_timeout(3000)
+            if self._has_security_challenge(page):
+                self._record_error("LinkedIn security challenge or logged-out page detected")
+                return []
+            raw_cards = page.evaluate(_EXTRACT_LI_NOTIF_CARDS_JS) or []
+            targets = _extract_linkedin_comment_targets(raw_cards, max_posts=max_notifs)
 
-        for i in range(count):
-            card = cards.nth(i)
-            try:
-                txt = card.inner_text(timeout=2000).strip()
-            except Exception:
-                continue
-            if not txt or not comment_re.search(txt):
-                continue
+        owner_name = self._owner_name()
+        owner_handle = (self.account.handle or "").strip().lstrip("@").casefold()
 
-            href = ""
+        for target in targets:
+            nav_url = target["focus_url"] or target["post_url"]
             try:
-                a = card.locator("a[href*='/feed/update/'], a[href*='/posts/']").first
-                if a.count() > 0:
-                    href = a.get_attribute("href") or ""
-                    if href.startswith("/"):
-                        href = f"https://www.linkedin.com{href}"
+                page.goto(nav_url, wait_until="domcontentloaded", timeout=self._page_timeout_ms())
+                page.wait_for_timeout(random.randint(3000, 4200))
+            except Exception as exc:
+                log.warning("LinkedIn post navigation failed (%s): %s", nav_url, exc)
+                continue
+            if self._has_security_challenge(page):
+                self._record_error("LinkedIn security challenge or logged-out page detected")
+                return out
+
+            # Expand truncated comments ("… more") so we read full comment text
+            try:
+                more_btns = page.locator('[componentkey^="replaceableComment_"] [data-testid="expandable-text-button"]')
+                for idx in range(min(more_btns.count(), 12)):
+                    try:
+                        more_btns.nth(idx).click(timeout=1500)
+                    except Exception:
+                        pass
+                if more_btns.count() > 0:
+                    page.wait_for_timeout(400)
             except Exception:
                 pass
 
-            lines = [ln.strip() for ln in txt.splitlines() if ln.strip()]
-            headline = lines[0] if lines else txt[:140]
-            comment_snippet = " ".join(lines[1:3]) if len(lines) > 1 else headline
-            author_name = headline.split(" commented")[0].split(" replied")[0].split(" mentioned")[0].strip()[:80]
-            if _is_owner_name(author_name, self._owner_name()):
-                continue
-            ext_id = f"li-cmt-{_fingerprint(href or headline, comment_snippet[:140])}"
-            if self.db.item_exists(self.account.id, ext_id):
+            try:
+                extracted = page.evaluate(_EXTRACT_LI_POST_COMMENTS_JS) or {}
+            except Exception as exc:
+                log.warning("LinkedIn post comments extraction failed (%s): %s", nav_url, exc)
                 continue
 
-            out.append(
-                InboundMessage(
-                    account_id=self.account.id,
-                    account_name=self.account.name,
-                    account_group=self.account.group,
-                    platform=self.account.platform,
-                    tier=ChannelTier.TIER_2_READ,
-                    kind=MessageKind.COMMENT,
-                    external_id=ext_id,
-                    thread_id=href or ext_id,
-                    author_id=author_name or ext_id,
-                    author_handle=author_name,
-                    author_name=author_name,
-                    text=comment_snippet,
-                    parent_post_url=href,
-                    permalink=href or _NOTIFICATIONS_URL,
-                    meta={"post_url": href, "notification_headline": headline},
+            post_text = str(extracted.get("post_text") or "").strip()[:1000]
+            raw_comments = (extracted.get("comments") or [])[:max_comments_per_post]
+            out.extend(
+                self._build_messages_from_post_comments(
+                    post_url=target["post_url"],
+                    activity_urn=target["activity_urn"],
+                    post_text=post_text,
+                    raw_comments=raw_comments,
+                    owner_name=owner_name,
+                    owner_handle=owner_handle,
+                    max_age_hours=max_age_hours,
+                    reply_to_peer_replies=reply_to_peer_replies,
                 )
             )
+        return out
+
+    def _build_messages_from_post_comments(
+        self,
+        *,
+        post_url: str,
+        activity_urn: str,
+        post_text: str,
+        raw_comments: list[dict[str, Any]],
+        owner_name: str,
+        owner_handle: str,
+        max_age_hours: float,
+        reply_to_peer_replies: bool,
+    ) -> list[InboundMessage]:
+        """Convert scraped 2026 LinkedIn SDUI comment DOM records into deduplicated `InboundMessage` objects."""
+        parsed: list[dict[str, Any]] = []
+        seen_ids: set[str] = set()
+
+        for raw in raw_comments:
+            ck = str(raw.get("component_key") or "").strip()
+            body = str(raw.get("body") or "").strip()
+            if not ck or not body:
+                continue
+            m_ck = _LI_COMMENT_COMPKEY_RE.search(ck)
+            if not m_ck:
+                continue
+            comment_urn = m_ck.group(1)
+            thread_urn_part = m_ck.group(2)
+            comment_id = m_ck.group(3)
+            if comment_id in seen_ids:
+                continue
+            seen_ids.add(comment_id)
+
+            author_url_raw = str(raw.get("author_url") or "").strip()
+            author_profile_url, author_slug = _normalize_linkedin_profile_url(author_url_raw)
+            author_name = _clean_linkedin_author_name(str(raw.get("author_name") or "")) or author_slug or "LinkedIn User"
+            header_text = str(raw.get("header_text") or "").strip()
+
+            is_author_badge = bool(_LI_AUTHOR_BADGE_RE.search(header_text))
+            is_owner = (
+                (bool(owner_handle) and bool(author_slug) and author_slug.casefold() == owner_handle.casefold())
+                or is_author_badge
+                or _is_owner_name(author_name, owner_name)
+            )
+
+            age_hours = _parse_linkedin_age_hours(header_text)
+            m_age = _LI_AGE_TOKEN_RE.search(header_text)
+            age_text = f"{m_age.group(1)}{m_age.group(2)}" if m_age else ""
+            body_x = int(raw.get("body_x") or 0)
+
+            parsed.append(
+                {
+                    "comment_id": comment_id,
+                    "comment_urn": comment_urn,
+                    "thread_urn_part": thread_urn_part,
+                    "author_name": author_name,
+                    "author_slug": author_slug,
+                    "author_url": author_profile_url or author_url_raw,
+                    "body": body,
+                    "header_text": header_text,
+                    "is_owner": is_owner,
+                    "age_hours": age_hours,
+                    "age_text": age_text,
+                    "body_x": body_x,
+                }
+            )
+
+        if not parsed:
+            return []
+
+        valid_xs = [c["body_x"] for c in parsed if c["body_x"] > 0]
+        min_body_x = min(valid_xs) if valid_xs else 0
+
+        # Group top-level comments and their indented replies into threads
+        threads: list[list[dict[str, Any]]] = []
+        for item in parsed:
+            is_reply = bool(valid_xs and item["body_x"] > (min_body_x + 15) and threads)
+            item["is_reply"] = is_reply
+            if is_reply:
+                threads[-1].append(item)
+            else:
+                threads.append([item])
+
+        out: list[InboundMessage] = []
+        for items in threads:
+            root_cid = items[0]["comment_id"]
+            last_owner_idx = -1
+            for idx, it in enumerate(items):
+                if it["is_owner"]:
+                    last_owner_idx = idx
+
+            history: list[ThreadTurn] = []
+            for idx, it in enumerate(items):
+                turn = ThreadTurn(
+                    sender=it["author_name"],
+                    text=it["body"],
+                    is_from_owner=it["is_owner"],
+                    timestamp=it["age_text"],
+                )
+                if it["is_owner"]:
+                    history.append(turn)
+                    continue
+
+                # Owner already answered later in this comment thread -> skip!
+                if idx < last_owner_idx:
+                    history.append(turn)
+                    continue
+
+                # Age guardrail (avoid spamming old historical comments)
+                if max_age_hours > 0 and it["age_hours"] is not None and it["age_hours"] > max_age_hours:
+                    history.append(turn)
+                    continue
+
+                # Avoid interrupting peer-to-peer sub-arguments unless owner is involved/mentioned
+                if it["is_reply"] and not reply_to_peer_replies:
+                    prev_was_owner = bool(history and history[-1].is_from_owner)
+                    mentions_owner = _is_owner_name(it["body"], owner_name)
+                    if not (prev_was_owner or mentions_owner):
+                        history.append(turn)
+                        continue
+
+                ext_id = f"li-cmt-{it['comment_id']}"
+                thread_id = f"{post_url}#c-{root_cid}"
+                if self.db.item_exists(self.account.id, ext_id) or self.db.thread_has_message_text(
+                    self.account.id, thread_id, it["body"]
+                ):
+                    history.append(turn)
+                    continue
+
+                params = {"commentUrn": f"urn:li:comment:{root_cid}"}
+                if it["is_reply"] and it["comment_id"] != root_cid:
+                    params["replyUrn"] = it["comment_id"]
+                focus_url = f"{post_url}?{urlencode(params)}" if post_url else _NOTIFICATIONS_URL
+
+                out.append(
+                    InboundMessage(
+                        account_id=self.account.id,
+                        account_name=self.account.name,
+                        account_group=self.account.group,
+                        platform=self.account.platform,
+                        tier=ChannelTier.TIER_2_READ,
+                        kind=MessageKind.COMMENT,
+                        external_id=ext_id,
+                        thread_id=thread_id,
+                        author_id=it["author_slug"] or it["author_url"] or it["author_name"],
+                        author_handle=it["author_name"],
+                        author_name=it["author_name"],
+                        text=it["body"],
+                        parent_post_id=activity_urn or post_url,
+                        parent_post_text=post_text,
+                        parent_post_url=post_url,
+                        permalink=focus_url,
+                        timestamp=it["age_text"],
+                        thread_history=list(history[-10:]),
+                        meta={
+                            "post_url": post_url,
+                            "focus_url": focus_url,
+                            "activity_urn": activity_urn,
+                            "comment_urn": it["comment_urn"],
+                            "comment_id": it["comment_id"],
+                            "root_comment_id": root_cid,
+                            "author_name": it["author_name"],
+                            "profile_url": it["author_url"],
+                        },
+                    )
+                )
+                history.append(turn)
         return out
 
     def _is_invitation_sender_blocked(
@@ -858,30 +1280,103 @@ class LinkedInCDPAdapter(BaseChannelAdapter):
                 page.wait_for_timeout(2000)
                 return True
 
-            # Comment reply on a post permalink
-            post_url = str(msg.meta.get("post_url") or msg.parent_post_url or "")
-            if not post_url:
+            # Comment reply on a post permalink (2026 LinkedIn SDUI inline reply with top-level fallback)
+            focus_url = str(msg.meta.get("focus_url") or msg.permalink or msg.meta.get("post_url") or msg.parent_post_url or "").strip()
+            if not focus_url:
                 self.last_error = "Chýba URL príspevku pre LinkedIn komentár"
                 return False
-            page.goto(post_url, wait_until="domcontentloaded", timeout=self._page_timeout_ms())
+            page.goto(focus_url, wait_until="domcontentloaded", timeout=self._page_timeout_ms())
+            page.wait_for_timeout(4000)
             if self._has_security_challenge(page):
                 self.last_error = "LinkedIn zobrazil bezpečnostnú kontrolu (checkpoint/CAPTCHA)"
                 return False
-            comment_box = page.locator('div.ql-editor[contenteditable="true"], div[role="textbox"][aria-label*="comment" i]').first
+
+            target_cid = str(msg.meta.get("comment_id") or "").strip()
+            root_cid = str(msg.meta.get("root_comment_id") or "").strip()
+            opened_inline_reply = False
+
+            for cid_cand in (target_cid, root_cid):
+                if not cid_cand or not cid_cand.isdigit():
+                    continue
+                cmt_loc = page.locator(f'[componentkey^="replaceableComment_"][componentkey$=",{cid_cand})"]').first
+                if cmt_loc.count() == 0:
+                    continue
+                rep_btn = cmt_loc.locator(_LI_REPLY_ARIA_SELECTOR).first
+                if rep_btn.count() > 0:
+                    rep_btn.click(timeout=10000)
+                    page.wait_for_timeout(1200)
+                    opened_inline_reply = True
+                    break
+
+            editors = page.locator('div[role="textbox"][contenteditable="true"]')
+            if opened_inline_reply:
+                # LinkedIn focuses the newly opened inline reply box (usually the last textbox on page)
+                active_idx = page.evaluate("""() => {
+                    const boxes = Array.from(document.querySelectorAll('div[role="textbox"][contenteditable="true"]'));
+                    const act = document.activeElement;
+                    const idx = boxes.findIndex(b => b === act || b.contains(act));
+                    return idx >= 0 ? idx : Math.max(0, boxes.length - 1);
+                }""")
+                comment_box = editors.nth(int(active_idx))
+            else:
+                comment_box = page.locator(
+                    'div[role="textbox"][contenteditable="true"][aria-label*="comment" i], '
+                    'div.ql-editor[contenteditable="true"]'
+                ).first
+
             comment_box.wait_for(state="visible", timeout=30000)
+            existing = ""
+            try:
+                existing = (comment_box.inner_text(timeout=2000) or "").strip()
+            except Exception:
+                pass
             comment_box.click(timeout=10000)
-            page.wait_for_timeout(400)
+            page.keyboard.press("End")
+            page.wait_for_timeout(300)
+            if existing:
+                page.keyboard.insert_text(" ")
+
             lines = payload.text.split("\n")
             for idx, line in enumerate(lines):
                 if line:
                     page.keyboard.insert_text(line)
                 if idx < len(lines) - 1:
                     page.keyboard.press("Shift+Enter")
-            page.wait_for_timeout(random.randint(1000, 2000))
-            submit = page.locator('button.comments-comment-box__submit-button, button:has-text("Post"), button:has-text("Comment")').first
-            submit.wait_for(state="visible", timeout=8000)
-            submit.click(timeout=10000)
-            page.wait_for_timeout(2000)
+            page.wait_for_timeout(random.randint(900, 1700))
+
+            # Locate the enabled submit button directly below the active editor (with visible non-empty text!)
+            box_bb = comment_box.bounding_box()
+            submit_clicked = False
+            if box_bb:
+                btn_candidates = page.locator("button").filter(has_text=_LI_SUBMIT_TEXT_RE)
+                best_btn = None
+                best_dist = 999999.0
+                for idx in range(min(btn_candidates.count(), 25)):
+                    cand = btn_candidates.nth(idx)
+                    try:
+                        if not cand.is_visible() or not cand.is_enabled():
+                            continue
+                        bb = cand.bounding_box()
+                        if not bb:
+                            continue
+                        dy = bb["y"] - box_bb["y"]
+                        if -20 <= dy <= 180 and abs(dy) < best_dist:
+                            best_dist = abs(dy)
+                            best_btn = cand
+                    except Exception:
+                        continue
+                if best_btn is not None:
+                    best_btn.click(timeout=10000)
+                    submit_clicked = True
+
+            if not submit_clicked:
+                fallback_submit = page.locator(
+                    'button.comments-comment-box__submit-button, button:has-text("Reply"), button:has-text("Comment"), button:has-text("Post")'
+                ).last
+                fallback_submit.wait_for(state="visible", timeout=8000)
+                fallback_submit.click(timeout=10000)
+
+            page.wait_for_timeout(2500)
             return True
         except Exception as exc:
             self.last_error = f"LinkedIn odoslanie zlyhalo: {exc}"

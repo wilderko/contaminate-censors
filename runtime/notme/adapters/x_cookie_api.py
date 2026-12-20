@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import random
 import re
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -29,7 +30,7 @@ from ..db import NotMeDB
 from ..models import ChannelTier, InboundMessage, MessageKind, OutboundTextOnly, ThreadTurn
 from ..standard import NotMeStandard
 from ..x_bridge.client import XHttpClient
-from .base import BaseChannelAdapter
+from .base import BaseChannelAdapter, check_proxy_reachable
 
 log = logging.getLogger(__name__)
 
@@ -43,6 +44,133 @@ _USER_AGENT = (
     "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 )
 _XCHAT_GET_PUBLIC_KEYS_URL = "https://x.com/i/api/graphql/HIwyQ-9IDLYpr4GBCvbU2w/GetPublicKeysQuery"
+_XCHAT_AGE_RE = re.compile(r"(?:^|\s)(\d+)\s*(s|m|h|d|w|y)(?:\s|$)", re.I)
+_XCHAT_SKIP_PREVIEW_RE = re.compile(
+    r"(?:^|\s)(?:you:|vy:|ty:|you\s+accepted\s+this\s+message\s+request|you\s+sent\b)",
+    re.I,
+)
+
+_EXTRACT_XCHAT_INBOX_JS = """() => {
+    function qAll(root, sel) {
+        let out = Array.from(root.querySelectorAll(sel));
+        for (const el of root.querySelectorAll('*')) {
+            if (el.shadowRoot) out.push(...qAll(el.shadowRoot, sel));
+        }
+        return out;
+    }
+    const items = qAll(document, '[data-testid^="dm-conversation-item-"]');
+    return items.slice(0, 25).map(el => {
+        const tid = el.getAttribute('data-testid') || '';
+        const convId = tid.replace(/^dm-conversation-item-/, '').trim();
+        const rawText = (el.innerText || '').trim().replace(/\\s+/g, ' ').slice(0, 320);
+        return {conv_id: convId, raw_text: rawText};
+    });
+}"""
+
+_EXTRACT_XCHAT_MESSAGES_JS = """() => {
+    function qAll(root, sel) {
+        let out = Array.from(root.querySelectorAll(sel));
+        for (const el of root.querySelectorAll('*')) {
+            if (el.shadowRoot) out.push(...qAll(el.shadowRoot, sel));
+        }
+        return out;
+    }
+    const panel = qAll(document, '[data-testid="dm-conversation-panel"]')[0];
+    const panelRect = panel ? panel.getBoundingClientRect() : {left: 0, width: 1000};
+    const nameEl = qAll(document, '[data-testid="dm-conversation-username"]')[0];
+    const peerName = nameEl ? (nameEl.innerText || '').trim() : '';
+    const rows = qAll(document, '[data-dm-message-row]').slice(-15);
+    return {
+        peer_name: peerName,
+        rows: rows.map(r => {
+            const id = (r.getAttribute('data-dm-message-row') || '').trim();
+            const txtEl = id ? r.querySelector(`[data-testid="message-text-${id}"]`) : null;
+            const text = txtEl ? (txtEl.innerText || '').trim() : '';
+            const bRect = (txtEl || r).getBoundingClientRect();
+            const relCenter = Math.round(((bRect.left + bRect.width / 2 - panelRect.left) / Math.max(1, panelRect.width)) * 100);
+            const hasStatus = Boolean(r.querySelector('[data-testid="message-status-line"]'));
+            return {id, text, rel_center: relCenter, has_status: hasStatus};
+        }),
+    };
+}"""
+
+
+def _normalize_xchat_conv_id(conv_id: str) -> tuple[str, str]:
+    """Return `(hyphen_conv_id, colon_conv_id)` for a 1:1 X DM conversation ID."""
+    raw = (conv_id or "").strip()
+    if ":" in raw:
+        return raw.replace(":", "-"), raw
+    if "-" in raw:
+        parts = raw.split("-")
+        if len(parts) == 2 and all(p.isdigit() for p in parts):
+            return raw, f"{parts[0]}:{parts[1]}"
+    return raw, raw
+
+
+def _is_xchat_self_conv(conv_id: str) -> bool:
+    parts = [p for p in re.split(r"[:\-]", (conv_id or "").strip()) if p]
+    return len(parts) == 2 and parts[0] == parts[1]
+
+
+def _parse_xchat_age_hours(text: str) -> float | None:
+    raw = (text or "").strip()
+    if not raw:
+        return None
+    if re.search(r"(?:^|\s)(?:now|just\s+now)(?:\s|$)", raw, re.I):
+        return 0.0
+    m = _XCHAT_AGE_RE.search(raw)
+    if not m:
+        return None
+    val = float(m.group(1))
+    unit = m.group(2).lower()
+    if unit == "s":
+        return val / 3600.0
+    if unit == "m":
+        return val / 60.0
+    if unit == "h":
+        return val
+    if unit == "d":
+        return val * 24.0
+    if unit == "w":
+        return val * 24.0 * 7.0
+    if unit == "y":
+        return val * 24.0 * 365.0
+    return None
+
+
+def _is_xchat_preview_skip(preview_text: str) -> bool:
+    return bool(_XCHAT_SKIP_PREVIEW_RE.search(preview_text or ""))
+
+
+def _classify_xchat_messages(
+    raw_rows: list[dict[str, Any]],
+    *,
+    peer_name: str,
+    owner_name: str,
+) -> list[tuple[ThreadTurn, str]]:
+    """Classify scraped XChat Shadow DOM message rows into `(ThreadTurn, message_uuid)`."""
+    turns: list[tuple[ThreadTurn, str]] = []
+    for row in raw_rows:
+        msg_id = str(row.get("id") or "").strip()
+        text = str(row.get("text") or "").strip()
+        if not text:
+            continue
+        has_status = bool(row.get("has_status"))
+        rel_center = int(row.get("rel_center") or 0)
+        is_owner = has_status or rel_center > 50
+        sender = (owner_name or "You") if is_owner else (peer_name or "X User")
+        turns.append(
+            (
+                ThreadTurn(
+                    sender=sender,
+                    text=text,
+                    is_from_owner=is_owner,
+                    timestamp="",
+                ),
+                msg_id,
+            )
+        )
+    return turns
 
 
 class XCookieAPIAdapter(BaseChannelAdapter):
@@ -109,7 +237,277 @@ class XCookieAPIAdapter(BaseChannelAdapter):
             if self.account.settings.get("poll_dms", True):
                 messages.extend(self._poll_dms(client, cookies, cutoff))
 
+        if (
+            self.account.settings.get("poll_dms", True)
+            and self._xchat_cdp_url()
+            and self.account.settings.get("poll_xchat_cdp_dms", True)
+        ):
+            messages.extend(self._poll_dms_cdp(cookies, max_age_hours))
+
         return messages
+
+    def _xchat_cdp_url(self) -> str:
+        return str(
+            self.account.settings.get("xchat_cdp_url")
+            or self.account.settings.get("cdp_url")
+            or ""
+        ).strip().rstrip("/")
+
+    def _xchat_timeout_ms(self) -> int:
+        raw = self.account.settings.get("xchat_page_timeout_ms", 45000)
+        try:
+            return max(10000, int(raw))
+        except (TypeError, ValueError):
+            return 45000
+
+    def _open_xchat_page(self):
+        from playwright.sync_api import sync_playwright
+
+        pw = sync_playwright().start()
+        try:
+            browser = pw.chromium.connect_over_cdp(self._xchat_cdp_url(), timeout=15000)
+            ctx = browser.contexts[0] if browser.contexts else browser.new_context()
+            page = ctx.new_page()
+            return pw, browser, page
+        except Exception:
+            pw.stop()
+            raise
+
+    @staticmethod
+    def _xchat_needs_auth_or_pin(page: Any) -> bool:
+        url = (page.url or "").lower()
+        return any(tok in url for tok in ("/i/chat/pin", "/i/flow/login", "/login", "/account/access"))
+
+    def _poll_dms_cdp(self, cookies: dict[str, str], max_age_hours: int) -> list[InboundMessage]:
+        """Poll decrypted E2EE XChat DMs via an authenticated Chrome CDP session (with PIN unlocked)."""
+        cdp_url = self._xchat_cdp_url()
+        if not cdp_url:
+            return []
+
+        proxy_url = str(self.account.settings.get("proxy_url") or "").strip()
+        if proxy_url:
+            ok_proxy, proxy_err = check_proxy_reachable(proxy_url)
+            if not ok_proxy:
+                # Non-fatal: HTTP mentions/legacy DMs continue 24/7 while client proxy sleeps
+                log.info("XChat CDP DM poll skipped (%s): %s", self.account.id, proxy_err)
+                return []
+
+        try:
+            pw, _browser, page = self._open_xchat_page()
+        except Exception as exc:
+            log.warning("XChat CDP unreachable (%s): %s", cdp_url, exc)
+            return []
+
+        out: list[InboundMessage] = []
+        own_uid = self._resolve_own_uid(cookies)
+        owner_name = str(self.account.settings.get("owner_name") or self.account.name or "You")
+        max_threads = max(1, min(int(self.account.settings.get("max_xchat_threads", 10)), 25))
+
+        try:
+            page.goto("https://x.com/i/chat", wait_until="domcontentloaded", timeout=self._xchat_timeout_ms())
+            page.wait_for_timeout(4500)
+            if self._xchat_needs_auth_or_pin(page):
+                self._record_error("XChat CDP requires login or XChat PIN unlock")
+                log.warning("XChat CDP poll aborted (%s): login or PIN recovery detected (%s)", self.account.id, page.url)
+                return []
+
+            raw_items = page.evaluate(_EXTRACT_XCHAT_INBOX_JS) or []
+            candidates: list[tuple[str, str, str]] = []
+            for item in raw_items[:max_threads]:
+                raw_cid = str(item.get("conv_id") or "").strip()
+                preview = str(item.get("raw_text") or "").strip()
+                if not raw_cid or _is_xchat_self_conv(raw_cid):
+                    continue
+                if _is_xchat_preview_skip(preview):
+                    continue
+                age_h = _parse_xchat_age_hours(preview)
+                if max_age_hours > 0 and age_h is not None and age_h > float(max_age_hours):
+                    continue
+                hyphen_id, colon_id = _normalize_xchat_conv_id(raw_cid)
+                candidates.append((hyphen_id, colon_id, preview))
+
+            for hyphen_id, colon_id, _preview in candidates:
+                try:
+                    row_loc = page.locator(f'[data-testid="dm-conversation-item-{colon_id}"]').first
+                    if row_loc.count() > 0:
+                        row_loc.click(timeout=5000)
+                        page.wait_for_timeout(2000)
+                    else:
+                        page.goto(f"https://x.com/i/chat/{hyphen_id}", wait_until="domcontentloaded", timeout=self._xchat_timeout_ms())
+                        page.wait_for_timeout(3500)
+                    if self._xchat_needs_auth_or_pin(page):
+                        self._record_error("XChat CDP requires login or XChat PIN unlock")
+                        return out
+
+                    conv_data = page.evaluate(_EXTRACT_XCHAT_MESSAGES_JS) or {}
+                except Exception as exc:
+                    log.debug("XChat CDP conversation read failed (%s): %s", colon_id, exc)
+                    continue
+
+                peer_name = str(conv_data.get("peer_name") or "").strip() or hyphen_id
+                turns_with_id = _classify_xchat_messages(
+                    conv_data.get("rows") or [],
+                    peer_name=peer_name,
+                    owner_name=owner_name,
+                )
+                if not turns_with_id:
+                    continue
+                last_turn, last_msg_id = turns_with_id[-1]
+                if last_turn.is_from_owner:
+                    continue
+
+                ext_id = f"x-xchat-{last_msg_id}" if last_msg_id else f"x-xchat-{hyphen_id}-{abs(hash(last_turn.text))}"
+                if (
+                    self.db.item_exists(self.account.id, ext_id)
+                    or (last_msg_id and self.db.item_exists(self.account.id, f"x-dm-{last_msg_id}"))
+                    or self.db.thread_has_message_text(self.account.id, hyphen_id, last_turn.text)
+                    or self.db.thread_has_message_text(self.account.id, colon_id, last_turn.text)
+                ):
+                    continue
+
+                peer_uid = ""
+                parts = [p for p in hyphen_id.split("-") if p.isdigit()]
+                other = [p for p in parts if p != own_uid]
+                if other:
+                    peer_uid = other[0]
+
+                history = [t for t, _ in turns_with_id[:-1][-10:]]
+                out.append(
+                    InboundMessage(
+                        account_id=self.account.id,
+                        account_name=self.account.name,
+                        account_group=self.account.group,
+                        platform=self.account.platform,
+                        tier=ChannelTier.TIER_2_READ,
+                        kind=MessageKind.DM,
+                        external_id=ext_id,
+                        thread_id=hyphen_id,
+                        author_id=peer_uid or peer_name,
+                        author_handle=peer_name,
+                        author_name=peer_name,
+                        text=last_turn.text,
+                        permalink=f"https://x.com/i/chat/{hyphen_id}",
+                        timestamp=datetime.now(timezone.utc).isoformat(),
+                        thread_history=history,
+                        meta={
+                            "conversation_id": hyphen_id,
+                            "xchat_conversation_id": colon_id,
+                            "user_id": peer_uid,
+                            "username": peer_name,
+                            "source": "xchat_cdp",
+                            "trusted": True,
+                        },
+                    )
+                )
+        except Exception as exc:
+            log.warning("XChat CDP poll failed (%s): %s", self.account.id, exc)
+        finally:
+            try:
+                page.close()
+            except Exception:
+                pass
+            try:
+                pw.stop()
+            except Exception:
+                pass
+        return out
+
+    def _send_dm_via_xchat_cdp(self, conv_id: str, payload: OutboundTextOnly) -> bool:
+        """Send an E2EE XChat DM via the authenticated Chrome CDP session (PIN unlocked)."""
+        cdp_url = self._xchat_cdp_url()
+        if not cdp_url:
+            return False
+
+        proxy_url = str(self.account.settings.get("proxy_url") or "").strip()
+        if proxy_url:
+            ok_proxy, proxy_err = check_proxy_reachable(proxy_url)
+            if not ok_proxy:
+                self.last_error = f"XChat CDP proxy je momentálne offline ({proxy_err})"
+                return False
+
+        hyphen_id, _colon_id = _normalize_xchat_conv_id(conv_id)
+        target_url = f"https://x.com/i/chat/{hyphen_id}"
+
+        try:
+            pw, _browser, page = self._open_xchat_page()
+        except Exception as exc:
+            self.last_error = f"XChat CDP spojenie zlyhalo: {exc}"
+            log.warning("XChat CDP send connection failed (%s): %s", cdp_url, exc)
+            return False
+
+        try:
+            page.goto(target_url, wait_until="domcontentloaded", timeout=self._xchat_timeout_ms())
+            page.wait_for_timeout(4000)
+            if self._xchat_needs_auth_or_pin(page):
+                self.last_error = "XChat v serverovom Chrome vyžaduje prihlásenie alebo odomknutie XChat PIN-u"
+                log.warning("XChat CDP send aborted (%s): auth/PIN screen detected (%s)", self.account.id, page.url)
+                return False
+
+            # If conversation is an unaccepted Message Request, accept it first
+            composer = page.locator('textarea[data-testid="dm-composer-textarea"]').first
+            if composer.count() == 0:
+                accept_btn = page.locator('button:has-text("Accept")').first
+                if accept_btn.count() > 0:
+                    try:
+                        accept_btn.click(timeout=5000)
+                        page.wait_for_timeout(1500)
+                    except Exception:
+                        pass
+
+            try:
+                composer.wait_for(state="visible", timeout=15000)
+            except Exception:
+                if self._xchat_needs_auth_or_pin(page):
+                    self.last_error = "XChat v serverovom Chrome vyžaduje odomknutie XChat PIN-u"
+                else:
+                    self.last_error = "XChat pole na odpoveď sa nenačítalo do 15 s"
+                return False
+
+            composer.click(timeout=8000)
+            page.wait_for_timeout(300)
+            lines = payload.text.split("\n")
+            for idx, line in enumerate(lines):
+                if line:
+                    page.keyboard.insert_text(line)
+                if idx < len(lines) - 1:
+                    page.keyboard.press("Shift+Enter")
+            page.wait_for_timeout(random.randint(600, 1200))
+
+            send_btn = page.locator('button[data-testid="dm-composer-send-button"]').first
+            try:
+                send_btn.wait_for(state="visible", timeout=8000)
+            except Exception:
+                self.last_error = "XChat tlačidlo Send sa nenašlo"
+                return False
+
+            for _ in range(15):
+                if send_btn.is_enabled():
+                    break
+                page.wait_for_timeout(200)
+            send_btn.click(timeout=10000)
+            page.wait_for_timeout(2200)
+
+            try:
+                remaining = (composer.input_value(timeout=2000) or "").strip()
+                if remaining:
+                    self.last_error = "XChat správu neodoslal (text ostal v poli na odpoveď)"
+                    return False
+            except Exception:
+                pass
+            return True
+        except Exception as exc:
+            self.last_error = f"XChat CDP odoslanie zlyhalo: {exc}"
+            log.warning("XChat CDP send failed (%s -> %s): %s", self.account.id, hyphen_id, exc)
+            return False
+        finally:
+            try:
+                page.close()
+            except Exception:
+                pass
+            try:
+                pw.stop()
+            except Exception:
+                pass
 
     def _poll_mentions(
         self, client: httpx.Client, cookies: dict[str, str], cutoff: datetime
@@ -429,12 +827,16 @@ class XCookieAPIAdapter(BaseChannelAdapter):
             self.last_error = "Chýbajú X session cookies (auth_token/ct0)"
             return False
 
-        # 1. Direct Message reply via native X DM HTTP API (zero browser, strictly text-only!)
+        # 1. Direct Message reply:
+        # Prefer XChat CDP directly when the message came from XChat CDP, or fall back to XChat CDP
+        # automatically when legacy 1.1/dm/new2.json returns [349] because of XChat E2EE (PIN).
         if msg.kind == MessageKind.DM:
             conv_id = str(msg.meta.get("conversation_id") or msg.thread_id)
             if not conv_id:
                 self.last_error = "Chýba conversation_id pre X DM"
                 return False
+            if self._xchat_cdp_url() and msg.meta.get("source") == "xchat_cdp":
+                return self._send_dm_via_xchat_cdp(conv_id, payload)
             try:
                 with httpx.Client(cookies=cookies, timeout=20.0) as client:
                     headers = self._headers(cookies, referer=f"https://x.com/messages/{conv_id}")
@@ -482,6 +884,13 @@ class XCookieAPIAdapter(BaseChannelAdapter):
                         e2ee_blocker = self._detect_xchat_e2ee_blocker(
                             client, cookies, own_uid, recipient_uid
                         )
+                        if e2ee_blocker in ("self", "recipient") and self._xchat_cdp_url():
+                            log.info(
+                                "X legacy DM returned [349] (XChat E2EE=%s) for %s -> falling back to XChat CDP",
+                                e2ee_blocker,
+                                self.account.id,
+                            )
+                            return self._send_dm_via_xchat_cdp(conv_id, payload)
                         if e2ee_blocker == "self":
                             self.last_error = (
                                 f"X.com vyžaduje šifrovaný XChat ({detail}) — tento účet má zapnutý "

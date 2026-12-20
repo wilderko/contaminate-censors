@@ -1349,6 +1349,237 @@ def test_cdp_adapters_fail_fast_when_proxy_unreachable(monkeypatch, db, standard
     assert "ERR_PROXY_CONNECTION_FAILED" in li_ad.last_error
 
 
+def test_linkedin_2026_sdui_comment_notification_filtering_and_threading(db, standard) -> None:
+    from notme.adapters.linkedin_cdp import (
+        LinkedInCDPAdapter,
+        _clean_linkedin_author_name,
+        _extract_linkedin_comment_targets,
+        _parse_linkedin_age_hours,
+    )
+    from notme.config import AccountConfig
+
+    assert _clean_linkedin_author_name("Alice Tester  1st\nAlice Tester • 1st\nEngineer") == "Alice Tester"
+    assert _clean_linkedin_author_name("Jana Novakova Author\nCEO") == "Jana Novakova"
+    assert _parse_linkedin_age_hours("Alice Tester 13h • Edited") == 13.0
+    assert _parse_linkedin_age_hours("Bob 2d") == 48.0
+    assert _parse_linkedin_age_hours("Charlie now") == 0.0
+
+    raw_cards = [
+        # Reaction-only -> skipped!
+        {
+            "text": "Adam and 54 others reacted to your post. Offline translator...",
+            "hrefs": ["https://www.linkedin.com/posts/jananovakova_test-share-7001/"],
+        },
+        # Liked comment -> skipped!
+        {
+            "text": "Bob liked your comment. Great point!",
+            "hrefs": [
+                "https://www.linkedin.com/feed/update/urn:li:activity:7002/?commentUrn=urn%3Ali%3Acomment%3A8001&replyUrn=8002"
+            ],
+        },
+        # Real comment notification -> kept!
+        {
+            "text": "Alice Tester commented on your post. Super článok o súkromí!",
+            "hrefs": [
+                "https://www.linkedin.com/in/alice-tester/",
+                "https://www.linkedin.com/feed/update/urn:li:activity:7002/?commentUrn=urn%3Ali%3Acomment%3A8001&dashCommentUrn=urn%3Ali%3Afsd_comment%3A%288001%2Curn%3Ali%3Aactivity%3A7002%29",
+            ],
+        },
+        # Second comment on another post -> kept!
+        {
+            "text": "Charlie commented on your post. Funguje to aj na Linuxe?",
+            "hrefs": [
+                "https://www.linkedin.com/feed/update/urn:li:activity:7003/?commentUrn=urn%3Ali%3Acomment%3A8010"
+            ],
+        },
+    ]
+    targets = _extract_linkedin_comment_targets(raw_cards, max_posts=8)
+    assert len(targets) == 2
+    assert targets[0]["activity_urn"] == "urn:li:activity:7002"
+    assert targets[0]["comment_id"] == "8001"
+    assert targets[1]["activity_urn"] == "urn:li:activity:7003"
+    assert targets[1]["comment_id"] == "8010"
+
+    acc = AccountConfig(
+        id="li-jana",
+        name="Jana Nováková (LinkedIn)",
+        group="personal",
+        platform="linkedin_cdp",
+        handle="jananovakova",
+        settings={"owner_name": "Jana Nováková", "max_comment_age_hours": 48},
+    )
+    ad = LinkedInCDPAdapter(acc, db, standard)
+
+    raw_comments = [
+        # Thread 1: Alice commented (13h) AND owner ALREADY replied (9h, indented +40px) -> MUST skip!
+        {
+            "component_key": "replaceableComment_urn:li:comment:(activity:7002,8001)",
+            "author_name": "Alice Tester  1st\nAlice Tester • 1st",
+            "author_url": "https://www.linkedin.com/in/alice-tester/",
+            "header_text": "Alice Tester 1st Engineer 13h",
+            "body": "Ako riešite zálohovanie kľúčov?",
+            "body_x": 442,
+        },
+        {
+            "component_key": "replaceableComment_urn:li:comment:(activity:7002,8002)",
+            "author_name": "Jana Novakova Author",
+            "author_url": "https://www.linkedin.com/in/jananovakova/",
+            "header_text": "Jana Novakova Author CEO 9h",
+            "body": "Alice Tester všetko je v dokumentácii.",
+            "body_x": 482,
+        },
+        # Thread 2: Unanswered fresh comment by Charlie (6h) -> MUST emit!
+        {
+            "component_key": "replaceableComment_urn:li:comment:(activity:7002,8003)",
+            "author_name": "Charlie Dev • 2nd",
+            "author_url": "https://www.linkedin.com/in/charlie-dev/",
+            "header_text": "Charlie Dev 2nd Security Engineer 6h",
+            "body": "Funguje tento nástroj aj úplne offline na Linuxe?",
+            "body_x": 442,
+        },
+        # Thread 3: Old unanswered comment (5d > 48h) -> skipped by age guardrail!
+        {
+            "component_key": "replaceableComment_urn:li:comment:(activity:7002,8004)",
+            "author_name": "Dana Old",
+            "author_url": "https://www.linkedin.com/in/dana-old/",
+            "header_text": "Dana Old 5d",
+            "body": "Starší komentár spred týždňa",
+            "body_x": 442,
+        },
+    ]
+    msgs = ad._build_messages_from_post_comments(
+        post_url="https://www.linkedin.com/feed/update/urn:li:activity:7002/",
+        activity_urn="urn:li:activity:7002",
+        post_text="Predstavujem offline prekladač.",
+        raw_comments=raw_comments,
+        owner_name="Jana Nováková",
+        owner_handle="jananovakova",
+        max_age_hours=48.0,
+        reply_to_peer_replies=False,
+    )
+    assert [m.external_id for m in msgs] == ["li-cmt-8003"]
+    assert msgs[0].author_name == "Charlie Dev"
+    assert msgs[0].parent_post_text == "Predstavujem offline prekladač."
+    assert msgs[0].meta["comment_id"] == "8003"
+    assert msgs[0].meta["root_comment_id"] == "8003"
+    assert "commentUrn=urn%3Ali%3Acomment%3A8003" in msgs[0].meta["focus_url"]
+
+
+def test_x_cookie_api_xchat_cdp_helpers_and_fallback_on_349(monkeypatch, db, standard) -> None:
+    from notme.adapters.x_cookie_api import (
+        XCookieAPIAdapter,
+        _classify_xchat_messages,
+        _is_xchat_preview_skip,
+        _is_xchat_self_conv,
+        _normalize_xchat_conv_id,
+        _parse_xchat_age_hours,
+    )
+    from notme.config import AccountConfig
+    from notme.models import ChannelTier, InboundMessage, MessageKind, OutboundTextOnly
+
+    assert _normalize_xchat_conv_id("100:200") == ("100-200", "100:200")
+    assert _normalize_xchat_conv_id("100-200") == ("100-200", "100:200")
+    assert _is_xchat_self_conv("100:100") is True
+    assert _is_xchat_self_conv("100:200") is False
+    assert _parse_xchat_age_hours("Alice 14h Hello") == 14.0
+    assert _parse_xchat_age_hours("Bob 2d Hey") == 48.0
+    assert _is_xchat_preview_skip("Alice 1h You: ahoj") is True
+    assert _is_xchat_preview_skip("Bob 1h You accepted this message request") is True
+    assert _is_xchat_preview_skip("Alice 5m Ahoj ako sa máš?") is False
+
+    turns = _classify_xchat_messages(
+        [
+            {"id": "u1", "text": "čau", "rel_center": 6, "has_status": False},
+            {"id": "u2", "text": "ahoj", "rel_center": 94, "has_status": True},
+        ],
+        peer_name="Alice",
+        owner_name="Jana",
+    )
+    assert len(turns) == 2
+    assert turns[0][0].is_from_owner is False and turns[0][0].sender == "Alice"
+    assert turns[1][0].is_from_owner is True and turns[1][0].sender == "Jana"
+
+    # Verify automatic fallback to _send_dm_via_xchat_cdp when 1.1/dm/new2.json fails with 349 (XChat E2EE)
+    monkeypatch.setenv("X_AUTH_FB", "auth-fb")
+    monkeypatch.setenv("X_CT0_FB", "ct0-fb")
+    acc = AccountConfig(
+        id="x-cdp-fallback",
+        name="Jana (@jana)",
+        group="personal",
+        platform="x_cookie_api",
+        handle="jana",
+        settings={
+            "auth_token_env": "X_AUTH_FB",
+            "ct0_env": "X_CT0_FB",
+            "user_id": "100",
+            "xchat_cdp_url": "http://127.0.0.1:9222",
+        },
+    )
+    ad = XCookieAPIAdapter(acc, db, standard)
+    msg = InboundMessage(
+        account_id="x-cdp-fallback",
+        account_name="Jana",
+        account_group="personal",
+        platform="x_cookie_api",
+        tier=ChannelTier.TIER_2_READ,
+        kind=MessageKind.DM,
+        external_id="x-dm-2001",
+        thread_id="100-200",
+        author_id="200",
+        author_handle="peer",
+        author_name="Peer",
+        text="čau",
+        meta={"conversation_id": "100-200", "user_id": "200", "trusted": True},
+    )
+
+    class FakeResp:
+        def __init__(self, status_code: int, data=None):
+            self.status_code = status_code
+            self._data = data or {}
+            self.text = ""
+
+        def json(self):
+            return self._data
+
+    class FakeClient:
+        def __init__(self, *a, **kw):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def post(self, url, **kw):
+            return FakeResp(403, {"errors": [{"code": 349, "message": "You cannot send messages to this user."}]})
+
+        def get(self, url, **kw):
+            return FakeResp(
+                200,
+                {
+                    "data": {
+                        "user_results_by_rest_ids": [
+                            {
+                                "rest_id": "100",
+                                "result": {
+                                    "chat_permissions": {"can_dm": True, "can_dm_on_xchat": True},
+                                    "get_public_keys": {"public_keys_with_token_map": [{"k": 1}]},
+                                },
+                            }
+                        ]
+                    }
+                },
+            )
+
+    cdp_sent: list[tuple[str, str]] = []
+    monkeypatch.setattr("notme.adapters.x_cookie_api.httpx.Client", FakeClient)
+    monkeypatch.setattr(ad, "_send_dm_via_xchat_cdp", lambda cid, p: (cdp_sent.append((cid, p.text)) or True))
+
+    assert ad.send_reply(msg, OutboundTextOnly(text="Ahoj cez XChat!")) is True
+    assert cdp_sent == [("100-200", "Ahoj cez XChat!")]
+
+
 
 
 
