@@ -9,7 +9,9 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 import re
+import socket
 from typing import Any
+from urllib.parse import urlparse
 
 from ..config import AccountConfig
 from ..db import NotMeDB
@@ -22,6 +24,23 @@ _SECRET_QS_RE = re.compile(r"(access_token|api_key|token|password|secret)=([^&\s
 def sanitize_error_text(text: str, max_len: int = 240) -> str:
     cleaned = _SECRET_QS_RE.sub(r"\1=[REDACTED]", str(text or "")).strip()
     return cleaned[:max_len]
+
+
+def check_proxy_reachable(proxy_url: str, timeout: float = 2.5) -> tuple[bool, str]:
+    """Fast TCP probe to detect an offline client-side SOCKS/HTTP proxy before 60s timeouts."""
+    raw = (proxy_url or "").strip()
+    if not raw:
+        return True, ""
+    parsed = urlparse(raw if "://" in raw else f"socks5://{raw}")
+    host = parsed.hostname or ""
+    port = parsed.port
+    if not host or not port:
+        return True, ""
+    try:
+        with socket.create_connection((host, port), timeout=timeout):
+            return True, ""
+    except OSError as exc:
+        return False, f"proxy {host}:{port} unreachable ({exc})"
 
 
 class BaseChannelAdapter(ABC):

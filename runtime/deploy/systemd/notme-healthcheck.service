@@ -12,6 +12,8 @@ ExecStart=/opt/notme-agent/.venv/bin/notme-agent check-health --alert --exit-zer
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=read-only
+# If signal-cli runs under another user's home directory, add its data dir here too, e.g.:
+# ReadWritePaths=/var/lib/notme-agent /srv/signal-cli/.local/share/signal-cli
 ReadWritePaths=/var/lib/notme-agent
 ProtectKernelTunables=true
 ProtectKernelModules=true

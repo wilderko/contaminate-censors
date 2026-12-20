@@ -14,11 +14,13 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import uuid
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Any
+from urllib.parse import unquote
 
 import httpx
 
@@ -40,6 +42,7 @@ _USER_AGENT = (
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 )
+_XCHAT_GET_PUBLIC_KEYS_URL = "https://x.com/i/api/graphql/HIwyQ-9IDLYpr4GBCvbU2w/GetPublicKeysQuery"
 
 
 class XCookieAPIAdapter(BaseChannelAdapter):
@@ -360,6 +363,65 @@ class XCookieAPIAdapter(BaseChannelAdapter):
             log.debug("X DM accept failed for %s: %s", conv_id, exc)
             return False
 
+    def _resolve_own_uid(self, cookies: dict[str, str]) -> str:
+        uid = str(self.account.settings.get("user_id") or "").strip()
+        if uid.isdigit():
+            return uid
+        twid = unquote(str(cookies.get("twid") or ""))
+        m = re.search(r"(\d{4,})", twid)
+        return m.group(1) if m else ""
+
+    def _detect_xchat_e2ee_blocker(
+        self,
+        client: httpx.Client,
+        cookies: dict[str, str],
+        own_uid: str,
+        recipient_uid: str,
+    ) -> str:
+        """Check whether [349] is caused by XChat E2EE (PIN) rather than recipient privacy.
+
+        Returns `'self'` when the sender account has XChat E2EE keys enrolled,
+        `'recipient'` when the peer requires encrypted XChat (`can_dm: true` + public key),
+        or `''` otherwise.
+        """
+        ids = [u for u in (own_uid, recipient_uid) if u and u.isdigit()]
+        if not ids:
+            return ""
+        try:
+            resp = client.get(
+                _XCHAT_GET_PUBLIC_KEYS_URL,
+                headers=self._headers(cookies, referer="https://x.com/i/chat"),
+                params={"variables": json.dumps({"ids": ids, "include_juicebox_tokens": False})},
+            )
+            if resp.status_code != 200:
+                return ""
+            entries = ((resp.json().get("data") or {}).get("user_results_by_rest_ids")) or []
+        except Exception:
+            return ""
+
+        by_id: dict[str, dict[str, Any]] = {}
+        for item in entries:
+            if not isinstance(item, dict):
+                continue
+            rid = str(item.get("rest_id") or "").strip()
+            res = item.get("result") or {}
+            if rid and isinstance(res, dict):
+                by_id[rid] = res
+
+        def _has_xchat_keys(user_obj: dict[str, Any]) -> bool:
+            pk = user_obj.get("get_public_keys") or {}
+            pks = pk.get("public_keys_with_token_map") or []
+            return bool(pks)
+
+        if own_uid and own_uid in by_id and _has_xchat_keys(by_id[own_uid]):
+            return "self"
+        if recipient_uid and recipient_uid in by_id:
+            rec = by_id[recipient_uid]
+            perms = rec.get("chat_permissions") or {}
+            if perms.get("can_dm") and perms.get("can_dm_on_xchat") and _has_xchat_keys(rec):
+                return "recipient"
+        return ""
+
     def send_reply(self, msg: InboundMessage, payload: OutboundTextOnly) -> bool:
         self.last_error = ""
         cookies = self._load_cookies()
@@ -410,11 +472,35 @@ class XCookieAPIAdapter(BaseChannelAdapter):
 
                     codes, detail = self._parse_x_error(resp)
                     if 349 in codes:
-                        self.last_error = (
-                            f"X.com nepovolil odoslať DM tomuto používateľovi ({detail}) — "
-                            f"druhá strana má pravdepodobne zakázané odpovede od ľudí, ktorých nesleduje, "
-                            f"alebo uzavrela konverzáciu."
+                        own_uid = self._resolve_own_uid(cookies)
+                        recipient_uid = str(msg.meta.get("user_id") or "").strip()
+                        if not recipient_uid.isdigit() and "-" in conv_id:
+                            parts = [p for p in conv_id.split("-") if p.isdigit()]
+                            other = [p for p in parts if p != own_uid]
+                            if other:
+                                recipient_uid = other[0]
+                        e2ee_blocker = self._detect_xchat_e2ee_blocker(
+                            client, cookies, own_uid, recipient_uid
                         )
+                        if e2ee_blocker == "self":
+                            self.last_error = (
+                                f"X.com vyžaduje šifrovaný XChat ({detail}) — tento účet má zapnutý "
+                                f"XChat E2EE (PIN), preto X.com na serveri blokuje nešifrované "
+                                f"odosielanie DM cez HTTP API (ONLY_ENCRYPTED_MESSAGES_ALLOWED). "
+                                f"Odpovedz manuálne v aplikácii/prehliadači s odomknutým XChat PIN-om."
+                            )
+                        elif e2ee_blocker == "recipient":
+                            self.last_error = (
+                                f"X.com vyžaduje šifrovaný XChat ({detail}) — druhá strana používa "
+                                f"XChat E2EE, preto nešifrované odosielanie cez legacy HTTP API nie je "
+                                f"povolené. Odpovedz manuálne v XChat."
+                            )
+                        else:
+                            self.last_error = (
+                                f"X.com nepovolil odoslať DM tomuto používateľovi ({detail}) — "
+                                f"druhá strana má pravdepodobne zakázané odpovede od ľudí, ktorých nesleduje, "
+                                f"alebo uzavrela konverzáciu."
+                            )
                     elif any(c in (226, 344) for c in codes):
                         self.last_error = (
                             f"Dočasný anti-spam / rate limit zo strany X.com ({detail}) — skús o chvíľu."

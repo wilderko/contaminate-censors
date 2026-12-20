@@ -23,7 +23,7 @@ from ..config import AccountConfig
 from ..db import NotMeDB
 from ..models import ChannelTier, InboundMessage, MessageKind, OutboundTextOnly, ThreadTurn
 from ..standard import NotMeStandard
-from .base import BaseChannelAdapter
+from .base import BaseChannelAdapter, check_proxy_reachable
 
 log = logging.getLogger(__name__)
 
@@ -413,6 +413,13 @@ class LinkedInCDPAdapter(BaseChannelAdapter):
 
     def poll(self) -> list[InboundMessage]:
         self._clear_error()
+        proxy_url = str(self.account.settings.get("proxy_url") or "").strip()
+        if proxy_url:
+            ok_proxy, proxy_err = check_proxy_reachable(proxy_url)
+            if not ok_proxy:
+                self._record_error(f"net::ERR_PROXY_CONNECTION_FAILED: {proxy_err}")
+                log.info("LinkedIn CDP poll skipped (%s): %s", self.account.id, proxy_err)
+                return []
         messages: list[InboundMessage] = []
         try:
             pw, _browser, page = self._open_page()

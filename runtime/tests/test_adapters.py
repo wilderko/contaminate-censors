@@ -1212,6 +1212,143 @@ def test_x_cookie_api_auto_accepts_untrusted_dm_request_and_formats_349(monkeypa
     assert "You cannot send messages to this user." in ad.last_error
 
 
+def test_x_cookie_api_detects_xchat_e2ee_on_349(monkeypatch, db, standard) -> None:
+    from notme.adapters.x_cookie_api import XCookieAPIAdapter
+    from notme.config import AccountConfig
+    from notme.models import ChannelTier, InboundMessage, MessageKind, OutboundTextOnly
+
+    monkeypatch.setenv("X_AUTH_E2EE", "auth-e2ee")
+    monkeypatch.setenv("X_CT0_E2EE", "ct0-e2ee")
+    acc = AccountConfig(
+        id="x-e2ee",
+        name="Jana (@jana)",
+        group="personal",
+        platform="x_cookie_api",
+        handle="jana",
+        settings={"auth_token_env": "X_AUTH_E2EE", "ct0_env": "X_CT0_E2EE", "user_id": "100"},
+    )
+    ad = XCookieAPIAdapter(acc, db, standard)
+    msg = InboundMessage(
+        account_id="x-e2ee",
+        account_name="Jana",
+        account_group="personal",
+        platform="x_cookie_api",
+        tier=ChannelTier.TIER_2_READ,
+        kind=MessageKind.DM,
+        external_id="x-dm-1001",
+        thread_id="100-200",
+        author_id="200",
+        author_handle="peer",
+        author_name="Peer",
+        text="Ahoj",
+        meta={"conversation_id": "100-200", "user_id": "200", "username": "peer", "trusted": True},
+    )
+    payload = OutboundTextOnly(text="Čau!")
+    state = {"self_keys": True, "peer_keys": True}
+
+    class FakeResp:
+        def __init__(self, status_code: int, data=None):
+            self.status_code = status_code
+            self._data = data or {}
+            self.text = ""
+
+        def json(self):
+            return self._data
+
+    class FakeClient:
+        def __init__(self, *a, **kw):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def post(self, url, **kw):
+            if url.endswith("/dm/new2.json"):
+                return FakeResp(403, {"errors": [{"code": 349, "message": "You cannot send messages to this user."}]})
+            return FakeResp(204)
+
+        def get(self, url, **kw):
+            assert "GetPublicKeysQuery" in url
+            return FakeResp(
+                200,
+                {
+                    "data": {
+                        "user_results_by_rest_ids": [
+                            {
+                                "rest_id": "100",
+                                "result": {
+                                    "chat_permissions": {"can_dm": True, "can_dm_on_xchat": state["self_keys"]},
+                                    "get_public_keys": {
+                                        "public_keys_with_token_map": [{"k": 1}] if state["self_keys"] else []
+                                    },
+                                },
+                            },
+                            {
+                                "rest_id": "200",
+                                "result": {
+                                    "chat_permissions": {"can_dm": True, "can_dm_on_xchat": state["peer_keys"]},
+                                    "get_public_keys": {
+                                        "public_keys_with_token_map": [{"k": 1}] if state["peer_keys"] else []
+                                    },
+                                },
+                            },
+                        ]
+                    }
+                },
+            )
+
+    monkeypatch.setattr("notme.adapters.x_cookie_api.httpx.Client", FakeClient)
+
+    # 1) Own account has XChat E2EE PIN enabled -> accurate ONLY_ENCRYPTED_MESSAGES_ALLOWED message
+    assert ad.send_reply(msg, payload) is False
+    assert "ONLY_ENCRYPTED_MESSAGES_ALLOWED" in ad.last_error
+    assert "XChat E2EE (PIN)" in ad.last_error
+
+    # 2) Only recipient has XChat E2EE enabled -> explains recipient requires XChat E2EE
+    state["self_keys"] = False
+    assert ad.send_reply(msg, payload) is False
+    assert "druhá strana používa XChat E2EE" in ad.last_error
+
+
+def test_cdp_adapters_fail_fast_when_proxy_unreachable(monkeypatch, db, standard) -> None:
+    from notme.adapters.facebook_cdp import FacebookProfileCDPAdapter
+    from notme.adapters.linkedin_cdp import LinkedInCDPAdapter
+    from notme.config import AccountConfig
+
+    fb_acc = AccountConfig(
+        id="fb-proxy-test",
+        name="Jana",
+        group="personal",
+        platform="facebook_cdp",
+        settings={"cdp_url": "http://127.0.0.1:9222", "proxy_url": "socks5://192.0.2.2:1080"},
+    )
+    li_acc = AccountConfig(
+        id="li-proxy-test",
+        name="Jana",
+        group="personal",
+        platform="linkedin_cdp",
+        settings={"cdp_url": "http://127.0.0.1:9222", "proxy_url": "socks5://192.0.2.2:1080"},
+    )
+    fb_ad = FacebookProfileCDPAdapter(fb_acc, db, standard)
+    li_ad = LinkedInCDPAdapter(li_acc, db, standard)
+
+    def _boom():
+        raise AssertionError("_open_page should not be called when proxy is unreachable")
+
+    monkeypatch.setattr(fb_ad, "_open_page", _boom)
+    monkeypatch.setattr(li_ad, "_open_page", _boom)
+    monkeypatch.setattr("notme.adapters.facebook_cdp.check_proxy_reachable", lambda _u: (False, "timed out"))
+    monkeypatch.setattr("notme.adapters.linkedin_cdp.check_proxy_reachable", lambda _u: (False, "timed out"))
+
+    assert fb_ad.poll() == []
+    assert "ERR_PROXY_CONNECTION_FAILED" in fb_ad.last_error
+    assert li_ad.poll() == []
+    assert "ERR_PROXY_CONNECTION_FAILED" in li_ad.last_error
+
+
 
 
 

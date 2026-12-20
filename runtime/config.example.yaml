@@ -183,6 +183,9 @@ accounts:
     handle: "yourhandle"
     settings:
       cdp_url: "http://127.0.0.1:9222"
+      # Optional: if Chrome CDP routes through a residential SOCKS5/HTTP proxy that sleeps overnight,
+      # set proxy_url so polls fail fast (ERR_PROXY_CONNECTION_FAILED) under the 36h proxy grace window.
+      # proxy_url: "socks5://192.0.2.2:1080"
       owner_name: "Your Name"
       owner_names:
         - "Your Name"
@@ -268,6 +271,9 @@ accounts:
     handle: "your-linkedin-slug"
     settings:
       cdp_url: "http://127.0.0.1:9222"
+      # Optional: if Chrome CDP routes through a residential SOCKS5/HTTP proxy that sleeps overnight,
+      # set proxy_url so polls fail fast (ERR_PROXY_CONNECTION_FAILED) under the 36h proxy grace window.
+      # proxy_url: "socks5://192.0.2.2:1080"
       owner_name: "Your Name"
       auto_accept_connections: false
 

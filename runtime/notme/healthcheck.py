@@ -20,7 +20,7 @@ import smtplib
 import subprocess
 from typing import Any, Sequence
 
-from .adapters.base import BaseChannelAdapter
+from .adapters.base import BaseChannelAdapter, check_proxy_reachable
 from .config import NotMeConfig
 from .db import NotMeDB
 from .notifications.signal_alert import SignalAlertNotifier
@@ -32,12 +32,23 @@ _PROXY_OFFLINE_MARKERS = (
     "ERR_SOCKS_CONNECTION_FAILED",
     "ERR_TUNNEL_CONNECTION_FAILED",
 )
+_NAVIGATION_TIMEOUT_MARKERS = (
+    "PAGE.GOTO: TIMEOUT",
+    "ERR_TIMED_OUT",
+    "ERR_CONNECTION_TIMED_OUT",
+)
 
 
 def is_proxy_offline_error(error_text: str) -> bool:
     """Return True when an error clearly indicates an unreachable client-side proxy."""
     upper = (error_text or "").upper()
     return any(marker in upper for marker in _PROXY_OFFLINE_MARKERS)
+
+
+def is_navigation_timeout_error(error_text: str) -> bool:
+    """Return True when a browser CDP poll failed with a page navigation timeout."""
+    upper = (error_text or "").upper()
+    return any(marker in upper for marker in _NAVIGATION_TIMEOUT_MARKERS)
 
 
 def _parse_iso(ts: str) -> datetime | None:
@@ -83,10 +94,20 @@ def evaluate_monitoring_health(
     account_reports: list[dict[str, Any]] = []
     issues: list[dict[str, Any]] = []
 
-    for acc in cfg.accounts:
-        if not acc.enabled:
-            continue
+    enabled_accounts = [acc for acc in cfg.accounts if acc.enabled]
+    poll_states: dict[str, dict[str, Any] | None] = {
+        acc.id: db.get_account_poll_health(acc.id) for acc in enabled_accounts
+    }
+    proxy_offline_cdp_urls: set[str] = set()
+    for acc in enabled_accounts:
+        cdp_url = str(acc.settings.get("cdp_url") or "").strip().rstrip("/")
+        st = poll_states.get(acc.id)
+        if cdp_url and st and not st.get("ok") and is_proxy_offline_error(str(st.get("last_error") or "")):
+            proxy_offline_cdp_urls.add(cdp_url)
 
+    proxy_probe_cache: dict[str, bool] = {}
+
+    for acc in enabled_accounts:
         reasons: list[str] = []
         standby_note = ""
         ad = adapters.get(acc.id)
@@ -107,7 +128,7 @@ def evaluate_monitoring_health(
         except (TypeError, ValueError):
             acct_proxy_grace = max(0.0, float(proxy_offline_grace_hours))
 
-        poll_state = db.get_account_poll_health(acc.id)
+        poll_state = poll_states.get(acc.id)
         if poll_state is None:
             reasons.append("no poll recorded yet")
         else:
@@ -129,7 +150,19 @@ def evaluate_monitoring_health(
                 and ((current - last_ok_dt).total_seconds() / 60.0) > stale_minutes
             )
             if is_failing:
-                if acct_proxy_grace > 0 and is_proxy_offline_error(last_err) and last_ok_dt is not None:
+                is_proxy_issue = is_proxy_offline_error(last_err)
+                if not is_proxy_issue and is_navigation_timeout_error(last_err):
+                    cdp_url = str(acc.settings.get("cdp_url") or "").strip().rstrip("/")
+                    proxy_url = str(acc.settings.get("proxy_url") or "").strip()
+                    if cdp_url and cdp_url in proxy_offline_cdp_urls:
+                        is_proxy_issue = True
+                    elif proxy_url:
+                        if proxy_url not in proxy_probe_cache:
+                            proxy_probe_cache[proxy_url] = check_proxy_reachable(proxy_url)[0]
+                        if not proxy_probe_cache[proxy_url]:
+                            is_proxy_issue = True
+
+                if acct_proxy_grace > 0 and is_proxy_issue and last_ok_dt is not None:
                     offline_hours = max(0.0, (current - last_ok_dt).total_seconds() / 3600.0)
                     if offline_hours <= acct_proxy_grace:
                         standby_note = (

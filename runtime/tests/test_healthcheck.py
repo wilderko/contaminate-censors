@@ -187,3 +187,90 @@ def test_healthcheck_proxy_offline_grace_period(sample_config, db, standard) -> 
     assert li_ad._page_timeout_ms() == 60000
     target.settings["page_timeout_ms"] = 45000
     assert li_ad._page_timeout_ms() == 45000
+
+
+def test_healthcheck_shared_cdp_timeout_inherits_sibling_proxy_offline_grace(
+    sample_config, db, standard
+) -> None:
+    import json
+
+    assert len(sample_config.accounts) >= 2
+    li_acc = sample_config.accounts[0]
+    fb_acc = sample_config.accounts[1]
+    li_acc.settings["cdp_url"] = "http://127.0.0.1:9222"
+    fb_acc.settings["cdp_url"] = "http://127.0.0.1:9222"
+
+    adapters = {acc.id: FakeAdapter(acc, db, standard) for acc in sample_config.accounts}
+    for acc in sample_config.accounts:
+        db.record_account_poll(acc.id, ok=True)
+
+    base_now = datetime.now(timezone.utc)
+    for acc_id, err, count in (
+        (
+            li_acc.id,
+            "Page.goto: net::ERR_PROXY_CONNECTION_FAILED at https://www.linkedin.com/messaging/",
+            55,
+        ),
+        (
+            fb_acc.id,
+            'Facebook poll failed: Page.goto: Timeout 60000ms exceeded.\n  - navigating to "https://www.facebook.com/notifications/"',
+            50,
+        ),
+    ):
+        db.record_account_poll(acc_id, ok=False, error=err)
+        st = db.get_account_poll_health(acc_id)
+        assert st is not None
+        st["last_ok_at"] = (base_now - timedelta(hours=9)).isoformat()
+        st["last_poll_at"] = base_now.isoformat()
+        st["consecutive_errors"] = count
+        db.set_state(f"account_health:{acc_id}", json.dumps(st))
+
+    # 1) Sibling on same cdp_url has ERR_PROXY_CONNECTION_FAILED -> timeout inherits 36h grace!
+    rep = evaluate_monitoring_health(
+        sample_config,
+        db,
+        adapters,
+        proxy_offline_grace_hours=36.0,
+        now=base_now,
+    )
+    assert rep["ok"] is True
+    assert rep["issues"] == []
+    fb_rep = next(a for a in rep["accounts"] if a["account_id"] == fb_acc.id)
+    assert "proxy offline" in fb_rep["standby_note"]
+
+    # 2) When sibling recovers (proxy online) but fb_acc STILL times out -> MUST alert!
+    db.record_account_poll(li_acc.id, ok=True)
+    rep_real_timeout = evaluate_monitoring_health(
+        sample_config,
+        db,
+        adapters,
+        proxy_offline_grace_hours=36.0,
+        now=base_now,
+    )
+    assert rep_real_timeout["ok"] is False
+    assert [i["id"] for i in rep_real_timeout["issues"]] == [fb_acc.id]
+
+    # 3) Standalone CDP account with proxy_url unreachable -> timeout silenced under grace!
+    fb_acc.settings["proxy_url"] = "socks5://192.0.2.2:1080"
+    with patch("notme.healthcheck.check_proxy_reachable", return_value=(False, "unreachable")):
+        rep_probe_down = evaluate_monitoring_health(
+            sample_config,
+            db,
+            adapters,
+            proxy_offline_grace_hours=36.0,
+            now=base_now,
+        )
+    assert rep_probe_down["ok"] is True
+    assert rep_probe_down["issues"] == []
+
+    # 4) Standalone CDP account with proxy_url REACHABLE -> timeout MUST alert!
+    with patch("notme.healthcheck.check_proxy_reachable", return_value=(True, "")):
+        rep_probe_up = evaluate_monitoring_health(
+            sample_config,
+            db,
+            adapters,
+            proxy_offline_grace_hours=36.0,
+            now=base_now,
+        )
+    assert rep_probe_up["ok"] is False
+    assert [i["id"] for i in rep_probe_up["issues"]] == [fb_acc.id]
