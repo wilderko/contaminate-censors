@@ -1217,6 +1217,16 @@ class LinkedInCDPAdapter(BaseChannelAdapter):
 
     def send_reply(self, msg: InboundMessage, payload: OutboundTextOnly) -> bool:
         self.last_error = ""
+        proxy_url = str(self.account.settings.get("proxy_url") or "").strip()
+        if proxy_url:
+            ok_proxy, proxy_err = check_proxy_reachable(proxy_url)
+            if not ok_proxy:
+                self._record_error(
+                    f"LinkedIn CDP proxy je momentálne offline ({proxy_err}) — "
+                    f"skontroluj rezidenčný tunel / VPN"
+                )
+                log.warning("LinkedIn CDP send_reply skipped (%s): %s", self.account.id, proxy_err)
+                return False
         try:
             pw, _browser, page = self._open_page()
         except Exception as exc:
@@ -1393,12 +1403,23 @@ class LinkedInCDPAdapter(BaseChannelAdapter):
                 pass
 
     def block_user(self, msg: InboundMessage) -> bool:
+        self._clear_error()
         profile_url = str(msg.meta.get("profile_url") or "")
         if not profile_url or "/in/" not in profile_url:
             log.info("LinkedIn block_user skipped: no profile_url for %s", msg.author_name)
             return False
         if profile_url.startswith("/"):
             profile_url = f"https://www.linkedin.com{profile_url}"
+        proxy_url = str(self.account.settings.get("proxy_url") or "").strip()
+        if proxy_url:
+            ok_proxy, proxy_err = check_proxy_reachable(proxy_url)
+            if not ok_proxy:
+                self._record_error(
+                    f"LinkedIn CDP proxy je momentálne offline ({proxy_err}) — "
+                    f"skontroluj rezidenčný tunel / VPN"
+                )
+                log.warning("LinkedIn CDP block_user skipped (%s): %s", self.account.id, proxy_err)
+                return False
         try:
             pw, _browser, page = self._open_page()
         except Exception as exc:

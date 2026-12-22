@@ -1317,6 +1317,7 @@ def test_cdp_adapters_fail_fast_when_proxy_unreachable(monkeypatch, db, standard
     from notme.adapters.facebook_cdp import FacebookProfileCDPAdapter
     from notme.adapters.linkedin_cdp import LinkedInCDPAdapter
     from notme.config import AccountConfig
+    from notme.models import ChannelTier, InboundMessage, MessageKind, OutboundTextOnly
 
     fb_acc = AccountConfig(
         id="fb-proxy-test",
@@ -1347,6 +1348,50 @@ def test_cdp_adapters_fail_fast_when_proxy_unreachable(monkeypatch, db, standard
     assert "ERR_PROXY_CONNECTION_FAILED" in fb_ad.last_error
     assert li_ad.poll() == []
     assert "ERR_PROXY_CONNECTION_FAILED" in li_ad.last_error
+
+    fb_msg = InboundMessage(
+        account_id="fb-proxy-test",
+        account_name="Jana",
+        account_group="personal",
+        platform="facebook_cdp",
+        tier=ChannelTier.TIER_2_READ,
+        kind=MessageKind.COMMENT,
+        external_id="fb-cdp-1",
+        thread_id="https://www.facebook.com/jana/posts/1#c-1",
+        author_id="alice",
+        author_handle="Alice",
+        author_name="Alice",
+        text="Test",
+        permalink="https://www.facebook.com/jana/posts/1?comment_id=1",
+        meta={"post_url": "https://www.facebook.com/jana/posts/1", "comment_id": "1"},
+    )
+    li_msg = InboundMessage(
+        account_id="li-proxy-test",
+        account_name="Jana",
+        account_group="personal",
+        platform="linkedin_cdp",
+        tier=ChannelTier.TIER_2_READ,
+        kind=MessageKind.DM,
+        external_id="li-dm-1",
+        thread_id="thread-1",
+        author_id="alice",
+        author_handle="Alice",
+        author_name="Alice",
+        text="Test",
+        permalink="https://www.linkedin.com/messaging/thread/1/",
+        meta={"profile_url": "https://www.linkedin.com/in/alice/"},
+    )
+    payload = OutboundTextOnly(text="Odpoveď")
+
+    assert fb_ad.send_reply(fb_msg, payload) is False
+    assert "Facebook CDP proxy je momentálne offline" in fb_ad.last_error
+    assert fb_ad.block_user(fb_msg) is False
+    assert "Facebook CDP proxy je momentálne offline" in fb_ad.last_error
+
+    assert li_ad.send_reply(li_msg, payload) is False
+    assert "LinkedIn CDP proxy je momentálne offline" in li_ad.last_error
+    assert li_ad.block_user(li_msg) is False
+    assert "LinkedIn CDP proxy je momentálne offline" in li_ad.last_error
 
 
 def test_linkedin_2026_sdui_comment_notification_filtering_and_threading(db, standard) -> None:

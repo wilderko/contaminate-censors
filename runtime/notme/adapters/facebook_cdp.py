@@ -816,6 +816,17 @@ class FacebookProfileCDPAdapter(BaseChannelAdapter):
         comment_id = str(msg.meta.get("comment_id") or "").strip()
         reply_comment_id = str(msg.meta.get("reply_comment_id") or "").strip()
 
+        proxy_url = str(self.account.settings.get("proxy_url") or "").strip()
+        if proxy_url:
+            ok_proxy, proxy_err = check_proxy_reachable(proxy_url)
+            if not ok_proxy:
+                self._record_error(
+                    f"Facebook CDP proxy je momentálne offline ({proxy_err}) — "
+                    f"skontroluj rezidenčný tunel / VPN"
+                )
+                log.warning("Facebook CDP send_reply skipped (%s): %s", self.account.id, proxy_err)
+                return False
+
         try:
             pw, _browser, _ctx, page = self._open_page()
         except Exception as exc:
@@ -901,11 +912,24 @@ class FacebookProfileCDPAdapter(BaseChannelAdapter):
 
     def block_user(self, msg: InboundMessage) -> bool:
         """Best-effort hide the offending comment on the owner's Facebook profile."""
+        self._clear_error()
         target_url = str(msg.permalink or msg.meta.get("post_url") or msg.parent_post_url or "").strip()
         comment_id = str(msg.meta.get("comment_id") or "").strip()
         reply_comment_id = str(msg.meta.get("reply_comment_id") or "").strip()
         if not target_url or not (comment_id or reply_comment_id):
             return False
+
+        proxy_url = str(self.account.settings.get("proxy_url") or "").strip()
+        if proxy_url:
+            ok_proxy, proxy_err = check_proxy_reachable(proxy_url)
+            if not ok_proxy:
+                self._record_error(
+                    f"Facebook CDP proxy je momentálne offline ({proxy_err}) — "
+                    f"skontroluj rezidenčný tunel / VPN"
+                )
+                log.warning("Facebook CDP block_user skipped (%s): %s", self.account.id, proxy_err)
+                return False
+
         try:
             pw, _browser, _ctx, page = self._open_page()
         except Exception as exc:
