@@ -57,17 +57,30 @@ class BaseChannelAdapter(ABC):
         self.account = account
         self.db = db
         self.standard = standard
+        self.runtime_settings: Any | None = None
         self.last_error: str = ""
+        self.last_poll_skipped: bool = False
+        self.last_skip_reason: str = ""
 
     def _clear_error(self) -> None:
         self.last_error = ""
+        self.last_poll_skipped = False
+        self.last_skip_reason = ""
 
     def _record_error(self, message: str) -> None:
         self.last_error = sanitize_error_text(message)
 
+    def _mark_skipped(self, reason: str) -> None:
+        self.last_poll_skipped = True
+        self.last_skip_reason = str(reason or "").strip()[:180]
+
     @abstractmethod
     def poll(self) -> list[InboundMessage]:
         """Fetch recent unread/unprocessed comments and/or DMs."""
+
+    def poll_forced(self) -> list[InboundMessage]:
+        """Run an immediate poll bypassing per-account pacing/cooldown (used by manual triggers)."""
+        return self.poll()
 
     @abstractmethod
     def send_reply(self, msg: InboundMessage, payload: OutboundTextOnly) -> bool:

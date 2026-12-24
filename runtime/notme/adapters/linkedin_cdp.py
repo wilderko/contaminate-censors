@@ -4,20 +4,25 @@ Capabilities:
 - Reuses an authenticated residential-IP Chrome CDP session (local or tunneled)
 - Monitors BOTH LinkedIn DMs AND LinkedIn post comments/notifications
 - Optionally auto-accepts incoming person connection invitations (skipping Pages/Events/Newsletters/Groups & blocked users)
+- Polite low-traffic polling: per-account pacing with random jitter, independent comment/invitation cadences,
+  quiet-hours pause, persistent seen-card caching (avoids redundant DM clicks and post page loads),
+  and immediate abort + exponential cooldown on security challenges or HTTP 429/999 rate limits
 - Full NOT ME disclosure, RAG lookup, learning feedback, and user blocking
 - Immediately aborts on any security challenge / CAPTCHA (never attempts bypass!)
 """
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
 import hashlib
+import json
 import logging
 import random
 import re
-import time
 import unicodedata
 from typing import Any
 from urllib.parse import parse_qs, unquote, urlencode, urlparse
+from zoneinfo import ZoneInfo
 
 from ..config import AccountConfig
 from ..db import NotMeDB
@@ -31,6 +36,16 @@ _MESSAGING_URL = "https://www.linkedin.com/messaging/"
 _NOTIFICATIONS_URL = "https://www.linkedin.com/notifications/"
 _MY_POSTS_NOTIFICATIONS_URL = "https://www.linkedin.com/notifications/?filter=my_posts_all"
 _INVITATIONS_URL = "https://www.linkedin.com/mynetwork/invitation-manager/received/"
+
+_DEFAULT_POLL_INTERVAL_SECONDS = 900
+_DEFAULT_POLL_JITTER_RATIO = 0.25
+_DEFAULT_COMMENTS_POLL_INTERVAL_SECONDS = 1800
+_DEFAULT_MENTIONS_POLL_INTERVAL_SECONDS = 7200
+_DEFAULT_INVITATIONS_POLL_INTERVAL_SECONDS = 3600
+_DEFAULT_CHALLENGE_COOLDOWN_SECONDS = 14400
+_DEFAULT_MAX_CHALLENGE_COOLDOWN_SECONDS = 86400
+_MAX_SEEN_CACHE_ENTRIES = 300
+_RATE_LIMIT_HTTP_STATUSES = frozenset({429, 999})
 _COMMENT_NOTIF_RE = re.compile(
     r"(commented\s+on|replied\s+to|mentioned\s+you"
     r"|komentoval|okomentoval|odpovedal|odpověděl|zmienil|zmínil)",
@@ -46,17 +61,72 @@ _LI_COMMENT_COMPKEY_RE = re.compile(r"replaceableComment_(urn:li:comment:\(([^,]
 _LI_SUBMIT_TEXT_RE = re.compile(r"^(reply|comment|post|odpovedať|odpovědět|komentovať|komentovat|odoslať)$", re.I)
 _LI_AUTHOR_BADGE_RE = re.compile(r"(\bauthor\b|\bautor\b|•\s*you\b)", re.I)
 _LI_AGE_TOKEN_RE = re.compile(r"(?:^|\s)(\d+)\s*(s|m|h|d|w|mo|yr|y)(?:\s|•|$)", re.I)
+_GROUPED_NOTIF_RE = re.compile(
+    r"\b(others|other|ďalš|dalš|andere|autres|otros|altri|innych)\b",
+    re.I,
+)
+_COMPACT_AGE_STRIP_RE = re.compile(
+    r"(?:^|[\s•])(?:\d+(?:s|m|h|d|w|mo|yr|y)|now|just\s+now|prave\s+teraz)(?=$|[\s•.,])",
+    re.I,
+)
+_TRAILING_AGE_RE = re.compile(
+    r"(?:^|[\s•])(\d+)\s*(s|m|h|d|w|mo|yr|y)"
+    r"(?:\s*(?:•|\.{3}|more\s+options|viac\s+mo[zž]nost[ií]))?\s*$",
+    re.I,
+)
+_UNREAD_BOILERPLATE_RE = re.compile(
+    r"\b(status\s+is\s+unread|unread\s+notification|neprecitane\s+upozornenie)\b",
+    re.I,
+)
 _LI_REPLY_ARIA_SELECTOR = (
     'button[aria-label="Reply"], button[aria-label="Odpovedať"], '
     'button[aria-label="Odpovědět"], button[aria-label="Antworten"], '
     'button[aria-label="Répondre"], button[aria-label="Responder"]'
 )
 
+_EXTRACT_DM_SIDEBAR_CARDS_JS = """(maxThreads) => {
+    const items = Array.from(document.querySelectorAll('li.msg-conversation-listitem')).slice(0, maxThreads);
+    return items.map((card, idx) => {
+        const rawText = (card.innerText || '').trim();
+        const nameEl = card.querySelector(
+            '.msg-conversation-listitem__participant-names, h3.msg-conversation-listitem__participant-names'
+        );
+        const snippetEl = card.querySelector(
+            '.msg-conversation-card__message-snippet-body, .msg-conversation-card__message-snippet'
+        );
+        const timeEl = card.querySelector('time.msg-conversation-listitem__time-stamp, time');
+        const badgeEl = card.querySelector(
+            '.notification-badge__count, .msg-conversation-card__unread-count, .msg-conversation-listitem__unread-count'
+        );
+        const badgeText = badgeEl ? (badgeEl.innerText || '').trim() : '';
+        const badgeNum = parseInt(badgeText.replace(/[^0-9]/g, ''), 10);
+        const cls = (card.className || '').toString();
+        const activeEl = card.querySelector(
+            '.msg-conversations-container__convo-item-link--active, [aria-current="page"], [aria-current="true"]'
+        );
+        const isUnreadFlag =
+            cls.includes('--unread') ||
+            Boolean(card.querySelector('.msg-conversation-card--unread, .notification-badge--show')) ||
+            /\\bunread\\b|neprečítan|nepřečten/i.test(card.getAttribute('aria-label') || '');
+        const unreadCount = Number.isFinite(badgeNum) && badgeNum > 0 ? badgeNum : (isUnreadFlag ? 1 : 0);
+        return {
+            index: idx,
+            raw_text: rawText.slice(0, 600),
+            sender: nameEl ? (nameEl.innerText || '').trim() : '',
+            snippet: snippetEl ? (snippetEl.innerText || '').trim() : '',
+            time_text: timeEl ? (timeEl.innerText || '').trim() : '',
+            unread_count: unreadCount,
+            is_active: Boolean(activeEl) || cls.includes('--active'),
+        };
+    });
+}"""
+
 _EXTRACT_LI_NOTIF_CARDS_JS = """() => {
     const main = document.querySelector('main') || document.body;
     const anchors = Array.from(main.querySelectorAll('a[href*="/feed/update/"], a[href*="/posts/"]'));
     const cards = [];
     const seen = new Set();
+    const ageRe = /^(?:\\d+\\s*(?:s|m|h|d|w|mo|yr|y)|now|just\\s+now|práve\\s+teraz)$/i;
     for (const a of anchors) {
         let el = a;
         let best = a;
@@ -68,9 +138,19 @@ _EXTRACT_LI_NOTIF_CARDS_JS = """() => {
         if (seen.has(best)) continue;
         seen.add(best);
         const hrefs = Array.from(best.querySelectorAll('a[href]')).map(x => (x.getAttribute('href') || '').trim());
+        let ageText = '';
+        const ageNodes = Array.from(best.querySelectorAll('time, p, span'));
+        for (let i = ageNodes.length - 1; i >= 0; i--) {
+            const t = (ageNodes[i].innerText || '').trim();
+            if (t.length > 0 && t.length <= 20 && ageRe.test(t)) {
+                ageText = t;
+                break;
+            }
+        }
         cards.push({
             text: (best.innerText || '').trim().replace(/\\s+/g, ' ').slice(0, 600),
             hrefs: [...new Set(hrefs)].slice(0, 8),
+            age_text: ageText,
         });
     }
     return cards.slice(0, 40);
@@ -194,11 +274,24 @@ _ACCEPT_ARIA_NAME_RE = re.compile(
     r"^(?:accept|prijať|přijmout)\s+(.+?)(?:['’]s\s+invitation|\s+invitation|\s+pozvánk|\s*$)",
     re.I,
 )
+_SECURITY_CHALLENGE_URL_MARKERS = (
+    "checkpoint",
+    "challenge",
+    "/login",
+    "/authwall",
+    "/uas/login",
+    "/restriction",
+    "/restricted",
+)
 _SECURITY_CHALLENGE_SELECTORS = (
     'input[name="captchaUserResponseToken"]',
     'iframe[title*="captcha" i]',
     'h1:has-text("Let\'s do a quick security check")',
     'h1:has-text("Please verify it\'s you")',
+    'h1:has-text("Your account has been restricted")',
+    'h1:has-text("We\'ve restricted your account")',
+    'h1:has-text("Too many requests")',
+    'h1:has-text("Request denied")',
 )
 
 _EXTRACT_INVITATION_CARDS_JS = """() => {
@@ -560,6 +653,61 @@ def _parse_linkedin_notification_url(href: str) -> tuple[str, str, str, str, str
     return clean_post_url, focus_url, activity_urn, comment_id, reply_id
 
 
+def _rate_limit_status(resp: Any) -> int | None:
+    """Return HTTP status code if navigation response indicates LinkedIn rate limiting (429/999)."""
+    if resp is None:
+        return None
+    status = getattr(resp, "status", None)
+    if callable(status):
+        try:
+            status = status()
+        except Exception:
+            return None
+    try:
+        code = int(status)
+    except (TypeError, ValueError):
+        return None
+    return code if code in _RATE_LIMIT_HTTP_STATUSES else None
+
+
+def _normalize_notif_text_for_sig(text: str) -> str:
+    """Normalize a LinkedIn notification card text by removing volatile relative age tokens."""
+    folded = _fold_text(text)
+    folded = _UNREAD_BOILERPLATE_RE.sub(" ", folded)
+    folded = _COMPACT_AGE_STRIP_RE.sub(" ", folded)
+    return re.sub(r"\s+", " ", folded).strip()
+
+
+def _notification_target_signature(target: dict[str, str]) -> str:
+    """Return a stable, age-independent fingerprint for a LinkedIn comment notification target."""
+    return _fingerprint(
+        target.get("activity_urn") or target.get("post_url") or "",
+        target.get("comment_id") or "",
+        target.get("reply_id") or "",
+        _normalize_notif_text_for_sig(target.get("notif_text") or ""),
+    )
+
+
+def _extract_notification_age_hours(notif_text: str, age_text: str = "") -> float | None:
+    """Extract relative age from a notification card's dedicated age element or trailing timestamp only."""
+    if age_text:
+        parsed = _parse_linkedin_age_hours(age_text)
+        if parsed is not None:
+            return parsed
+    raw = (notif_text or "").strip()
+    if not raw:
+        return None
+    m = _TRAILING_AGE_RE.search(raw)
+    if not m:
+        return None
+    return _parse_linkedin_age_hours(f"{m.group(1)}{m.group(2)}")
+
+
+def _dm_sidebar_card_signature(sender_name: str, snippet: str, time_text: str) -> str:
+    """Return a stable fingerprint for a LinkedIn DM sidebar preview card."""
+    return _fingerprint(_fold_text(sender_name), _fold_text(snippet), _fold_text(time_text))
+
+
 def _extract_linkedin_comment_targets(
     raw_cards: list[dict[str, Any]],
     *,
@@ -572,6 +720,7 @@ def _extract_linkedin_comment_targets(
     for card in raw_cards:
         text = str(card.get("text") or "").strip()
         hrefs = card.get("hrefs") or []
+        age_text = str(card.get("age_text") or "").strip()
         if not text:
             continue
 
@@ -605,6 +754,7 @@ def _extract_linkedin_comment_targets(
                 "comment_id": comment_id,
                 "reply_id": reply_id,
                 "notif_text": text[:300],
+                "age_text": age_text[:32],
             }
         )
         if len(targets) >= max_posts:
@@ -614,6 +764,12 @@ def _extract_linkedin_comment_targets(
 
 class LinkedInCDPAdapter(BaseChannelAdapter):
     """LinkedIn comments + DMs adapter connected to an existing Chrome CDP session."""
+
+    def _now_utc(self) -> datetime:
+        return datetime.now(timezone.utc)
+
+    def _state_key(self, suffix: str) -> str:
+        return f"linkedin_cdp:{self.account.id}:{suffix}"
 
     def _cdp_url(self) -> str:
         return str(self.account.settings.get("cdp_url") or "http://127.0.0.1:9222").rstrip("/")
@@ -627,6 +783,204 @@ class LinkedInCDPAdapter(BaseChannelAdapter):
             return max(10000, int(raw))
         except (TypeError, ValueError):
             return 60000
+
+    def _int_setting(self, key: str, default: int, *, minimum: int = 0, maximum: int = 86400) -> int:
+        raw = self.account.settings.get(key, default)
+        try:
+            val = int(raw)
+        except (TypeError, ValueError):
+            val = default
+        return max(minimum, min(val, maximum))
+
+    def _float_setting(self, key: str, default: float, *, minimum: float = 0.0, maximum: float = 1000.0) -> float:
+        raw = self.account.settings.get(key, default)
+        try:
+            val = float(raw)
+        except (TypeError, ValueError):
+            val = default
+        return max(minimum, min(val, maximum))
+
+    def _poll_interval_seconds(self) -> int:
+        return self._int_setting("poll_interval_seconds", _DEFAULT_POLL_INTERVAL_SECONDS, minimum=0, maximum=86400)
+
+    def _poll_jitter_ratio(self) -> float:
+        return self._float_setting("poll_jitter_ratio", _DEFAULT_POLL_JITTER_RATIO, minimum=0.0, maximum=0.5)
+
+    def _comments_poll_interval_seconds(self) -> int:
+        return self._int_setting(
+            "comments_poll_interval_seconds",
+            _DEFAULT_COMMENTS_POLL_INTERVAL_SECONDS,
+            minimum=0,
+            maximum=86400,
+        )
+
+    def _mentions_poll_interval_seconds(self) -> int:
+        return self._int_setting(
+            "mentions_poll_interval_seconds",
+            _DEFAULT_MENTIONS_POLL_INTERVAL_SECONDS,
+            minimum=0,
+            maximum=86400,
+        )
+
+    def _invitations_poll_interval_seconds(self) -> int:
+        return self._int_setting(
+            "invitations_poll_interval_seconds",
+            _DEFAULT_INVITATIONS_POLL_INTERVAL_SECONDS,
+            minimum=0,
+            maximum=86400,
+        )
+
+    def _challenge_cooldown_seconds(self) -> int:
+        return self._int_setting(
+            "challenge_cooldown_seconds",
+            _DEFAULT_CHALLENGE_COOLDOWN_SECONDS,
+            minimum=60,
+            maximum=86400,
+        )
+
+    def _max_challenge_cooldown_seconds(self) -> int:
+        base = self._challenge_cooldown_seconds()
+        return self._int_setting(
+            "max_challenge_cooldown_seconds",
+            _DEFAULT_MAX_CHALLENGE_COOLDOWN_SECONDS,
+            minimum=base,
+            maximum=604800,
+        )
+
+    def _inter_page_delay_ms(self) -> int:
+        d_min = self._float_setting("inter_page_delay_min_seconds", 2.5, minimum=0.0, maximum=30.0)
+        d_max = self._float_setting("inter_page_delay_max_seconds", 5.5, minimum=d_min, maximum=60.0)
+        if d_max <= 0:
+            return 0
+        return int(random.uniform(d_min, d_max) * 1000)
+
+    def _load_json_state(self, suffix: str) -> dict[str, Any]:
+        raw = self.db.get_state(self._state_key(suffix), "")
+        if not raw:
+            return {}
+        try:
+            data = json.loads(raw)
+            return data if isinstance(data, dict) else {}
+        except Exception:
+            return {}
+
+    def _save_json_state(self, suffix: str, payload: dict[str, Any]) -> None:
+        self.db.set_state(self._state_key(suffix), json.dumps(payload, ensure_ascii=False))
+
+    @staticmethod
+    def _prune_seen_map(entries: dict[str, Any], max_entries: int = _MAX_SEEN_CACHE_ENTRIES) -> dict[str, Any]:
+        if len(entries) <= max_entries:
+            return entries
+
+        def _entry_ts(val: Any) -> float:
+            if isinstance(val, dict):
+                try:
+                    return float(val.get("ts") or 0.0)
+                except (TypeError, ValueError):
+                    return 0.0
+            try:
+                return float(val or 0.0)
+            except (TypeError, ValueError):
+                return 0.0
+
+        ordered = sorted(entries.items(), key=lambda kv: _entry_ts(kv[1]), reverse=True)
+        return dict(ordered[:max_entries])
+
+    def _seconds_until_due(self, suffix: str, now_ts: float) -> float:
+        raw = self.db.get_state(self._state_key(suffix), "")
+        if not raw:
+            return 0.0
+        try:
+            due_ts = float(raw)
+        except ValueError:
+            return 0.0
+        return max(0.0, due_ts - now_ts)
+
+    def _schedule_next(self, suffix: str, interval_seconds: int, now_ts: float) -> float:
+        if interval_seconds <= 0:
+            self.db.set_state(self._state_key(suffix), "")
+            return now_ts
+        jitter = self._poll_jitter_ratio()
+        factor = random.uniform(1.0 - jitter, 1.0 + jitter) if jitter > 0 else 1.0
+        delay = max(30.0, interval_seconds * factor)
+        next_ts = now_ts + delay
+        self.db.set_state(self._state_key(suffix), f"{next_ts:.3f}")
+        return next_ts
+
+    def _resolve_sleep_window(self) -> tuple[int | None, int | None, str]:
+        rt = self.runtime_settings
+        start = self.account.settings.get(
+            "sleep_start_hour",
+            getattr(rt, "sleep_start_hour", None) if rt is not None else None,
+        )
+        end = self.account.settings.get(
+            "sleep_end_hour",
+            getattr(rt, "sleep_end_hour", None) if rt is not None else None,
+        )
+        tz_name = str(
+            self.account.settings.get(
+                "timezone",
+                getattr(rt, "timezone", "UTC") if rt is not None else "UTC",
+            )
+            or "UTC"
+        )
+        try:
+            start_h = int(start) if start is not None else None
+            end_h = int(end) if end is not None else None
+        except (TypeError, ValueError):
+            return None, None, tz_name
+        return start_h, end_h, tz_name
+
+    def _is_in_sleep_window(self, now: datetime | None = None) -> bool:
+        if not self.account.settings.get("pause_during_sleep_hours", True):
+            return False
+        start, end, tz_name = self._resolve_sleep_window()
+        if start is None or end is None or start == end:
+            return False
+        try:
+            tz = ZoneInfo(tz_name)
+        except Exception:
+            tz = timezone.utc
+        current = (now or self._now_utc()).astimezone(tz)
+        hour = current.hour
+        if start < end:
+            return start <= hour < end
+        return hour >= start or hour < end
+
+    def _active_challenge_backoff(self, now_ts: float) -> dict[str, Any] | None:
+        state = self._load_json_state("backoff")
+        if not state:
+            return None
+        try:
+            until = float(state.get("until") or 0.0)
+        except (TypeError, ValueError):
+            return None
+        if until <= now_ts:
+            return None
+        return state
+
+    def _record_challenge_backoff(self, reason: str, now_ts: float | None = None) -> dict[str, Any]:
+        ts = now_ts if now_ts is not None else self._now_utc().timestamp()
+        prev = self._load_json_state("backoff")
+        strikes = max(0, int(prev.get("strikes") or 0)) + 1
+        base = self._challenge_cooldown_seconds()
+        cap = self._max_challenge_cooldown_seconds()
+        cooldown = min(cap, base * (2 ** min(strikes - 1, 4)))
+        until_ts = ts + cooldown
+        until_iso = datetime.fromtimestamp(until_ts, tz=timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+        payload = {
+            "until": until_ts,
+            "until_iso": until_iso,
+            "strikes": strikes,
+            "cooldown_seconds": cooldown,
+            "reason": str(reason or "LinkedIn challenge or rate limit")[:200],
+        }
+        self._save_json_state("backoff", payload)
+        return payload
+
+    def _clear_challenge_backoff(self) -> None:
+        if self.db.get_state(self._state_key("backoff"), ""):
+            self.db.set_state(self._state_key("backoff"), "")
 
     def _open_page(self):
         from playwright.sync_api import sync_playwright
@@ -644,7 +998,7 @@ class LinkedInCDPAdapter(BaseChannelAdapter):
     @staticmethod
     def _has_security_challenge(page: Any) -> bool:
         url = (page.url or "").lower()
-        if "checkpoint" in url or "challenge" in url or "/login" in url:
+        if any(marker in url for marker in _SECURITY_CHALLENGE_URL_MARKERS):
             return True
         for sel in _SECURITY_CHALLENGE_SELECTORS:
             try:
@@ -654,8 +1008,64 @@ class LinkedInCDPAdapter(BaseChannelAdapter):
                 pass
         return False
 
-    def poll(self) -> list[InboundMessage]:
+    def _check_nav_response_or_challenge(self, page: Any, resp: Any, context: str) -> bool:
+        """Abort and persist exponential backoff when HTTP 429/999 or a security challenge is seen."""
+        rl_status = _rate_limit_status(resp)
+        if rl_status is not None:
+            reason = f"LinkedIn HTTP {rl_status} rate limit detected ({context})"
+            self._record_challenge_backoff(reason)
+            self._record_error(reason)
+            log.error("%s — pausing LinkedIn polling automatically", reason)
+            return True
+        if self._has_security_challenge(page):
+            reason = f"LinkedIn security challenge or logged-out page detected ({context})"
+            self._record_challenge_backoff(reason)
+            self._record_error(reason)
+            log.error("%s — pausing LinkedIn polling automatically", reason)
+            return True
+        return False
+
+    def poll_forced(self) -> list[InboundMessage]:
+        """Run an immediate LinkedIn poll bypassing pacing, sleep window, and cooldown."""
+        return self.poll(force=True)
+
+    def poll(self, *, force: bool = False) -> list[InboundMessage]:
         self._clear_error()
+        now_dt = self._now_utc()
+        now_ts = now_dt.timestamp()
+
+        if not force:
+            backoff = self._active_challenge_backoff(now_ts)
+            if backoff is not None:
+                rem_min = max(1, int((float(backoff["until"]) - now_ts) / 60.0))
+                reason = str(backoff.get("reason") or "LinkedIn challenge/rate-limit")
+                self._record_error(
+                    f"{reason} (cooldown active for {rem_min}m until {backoff.get('until_iso', '')})"
+                )
+                log.info(
+                    "LinkedIn CDP poll paused for %s during challenge/rate-limit cooldown (%dm left)",
+                    self.account.id,
+                    rem_min,
+                )
+                return []
+
+            if self._is_in_sleep_window(now_dt):
+                self._mark_skipped("paused during sleep hours")
+                log.debug("LinkedIn CDP poll skipped (%s): quiet sleep window active", self.account.id)
+                return []
+
+            interval = self._poll_interval_seconds()
+            if interval > 0:
+                rem = self._seconds_until_due("next_poll_at", now_ts)
+                if rem > 0:
+                    self._mark_skipped(f"next poll due in {int(rem)}s")
+                    log.debug(
+                        "LinkedIn CDP poll skipped (%s): throttled (%ds remaining)",
+                        self.account.id,
+                        int(rem),
+                    )
+                    return []
+
         proxy_url = str(self.account.settings.get("proxy_url") or "").strip()
         if proxy_url:
             ok_proxy, proxy_err = check_proxy_reachable(proxy_url)
@@ -671,15 +1081,50 @@ class LinkedInCDPAdapter(BaseChannelAdapter):
             log.warning("LinkedIn CDP unreachable (%s): %s", self._cdp_url(), exc)
             return []
 
+        touched_linkedin = False
         try:
+            touched_linkedin = True
             messages.extend(self._poll_dms(page))
-            if self.account.settings.get("poll_comments", True):
-                messages.extend(self._poll_comment_notifications(page))
-            if self.account.settings.get("auto_accept_connections", False):
+
+            if (
+                not self.last_error
+                and self.account.settings.get("poll_comments", True)
+                and (force or self._seconds_until_due("next_comments_at", now_ts) <= 0)
+            ):
+                pause_ms = self._inter_page_delay_ms()
+                if pause_ms > 0:
+                    page.wait_for_timeout(pause_ms)
+                messages.extend(self._poll_comment_notifications(page, force=force))
+                if not self.last_error:
+                    self._schedule_next("next_comments_at", self._comments_poll_interval_seconds(), now_ts)
+
+            if (
+                not self.last_error
+                and self.account.settings.get("auto_accept_connections", False)
+                and (force or self._seconds_until_due("next_invitations_at", now_ts) <= 0)
+            ):
+                pause_ms = self._inter_page_delay_ms()
+                if pause_ms > 0:
+                    page.wait_for_timeout(pause_ms)
                 try:
                     self._accept_connection_invitations(page)
+                    if not self.last_error:
+                        self._schedule_next(
+                            "next_invitations_at",
+                            self._invitations_poll_interval_seconds(),
+                            now_ts,
+                        )
                 except Exception as exc:
                     log.warning("LinkedIn auto-accept invitations failed: %s", exc)
+        except Exception as exc:
+            err_upper = str(exc).upper()
+            if (
+                "ERR_PROXY_CONNECTION_FAILED" not in err_upper
+                and "ERR_SOCKS_CONNECTION_FAILED" not in err_upper
+                and "ERR_TUNNEL_CONNECTION_FAILED" not in err_upper
+            ):
+                self._schedule_next("next_poll_at", self._poll_interval_seconds(), self._now_utc().timestamp())
+            raise
         finally:
             try:
                 page.close()
@@ -689,20 +1134,35 @@ class LinkedInCDPAdapter(BaseChannelAdapter):
                 pw.stop()
             except Exception:
                 pass
+
+        if touched_linkedin:
+            end_ts = self._now_utc().timestamp()
+            if not self.last_error:
+                self._clear_challenge_backoff()
+                self._schedule_next("next_poll_at", self._poll_interval_seconds(), end_ts)
+            elif not self._active_challenge_backoff(end_ts):
+                # Non-challenge navigation error: still respect poll pacing so we never spin-loop LinkedIn
+                self._schedule_next("next_poll_at", self._poll_interval_seconds(), end_ts)
         return messages
 
     def _poll_dms(self, page: Any) -> list[InboundMessage]:
         out: list[InboundMessage] = []
-        max_threads = int(self.account.settings.get("max_dm_threads", 15))
-        page.goto(_MESSAGING_URL, wait_until="domcontentloaded", timeout=self._page_timeout_ms())
-        page.wait_for_timeout(3000)
-        if self._has_security_challenge(page):
-            self._record_error("LinkedIn security challenge or logged-out page detected")
-            log.error("LinkedIn security challenge or logged-out page detected — aborting DM poll")
+        max_threads = self._int_setting("max_dm_threads", 10, minimum=1, maximum=30)
+        max_clicks = self._int_setting("max_dm_clicks_per_poll", 4, minimum=1, maximum=20)
+        resp = page.goto(_MESSAGING_URL, wait_until="domcontentloaded", timeout=self._page_timeout_ms())
+        page.wait_for_timeout(random.randint(2500, 3800))
+        if self._check_nav_response_or_challenge(page, resp, "messaging"):
+            return []
+
+        try:
+            cards = page.evaluate(_EXTRACT_DM_SIDEBAR_CARDS_JS, max_threads) or []
+        except Exception as exc:
+            log.warning("LinkedIn DM sidebar extraction failed: %s", exc)
+            cards = []
+        if not cards:
             return []
 
         items = page.locator("li.msg-conversation-listitem")
-        count = min(items.count(), max_threads)
         owner_name = self._owner_name()
         folded_owner = _fold_text(owner_name)
         own_prefixes = list(_OWN_PREFIXES)
@@ -712,36 +1172,83 @@ class LinkedInCDPAdapter(BaseChannelAdapter):
             if len(first_word) >= 2:
                 own_prefixes.append(f"{first_word}:")
 
-        for idx in range(count):
-            card = items.nth(idx)
-            try:
-                raw_text = card.inner_text(timeout=3000).strip()
-            except Exception:
-                continue
+        now_ts = self._now_utc().timestamp()
+        seen_cards = self._load_json_state("dm_seen")
+        seen_dirty = False
+        clicks_used = 0
+
+        for card_info in cards:
+            idx = int(card_info.get("index", 0))
+            raw_text = str(card_info.get("raw_text") or "").strip()
             if not raw_text:
                 continue
             if any(p.lower() in raw_text.lower() for p in _AUTOPROMO_PATTERNS):
                 continue
 
             lines = [ln.strip() for ln in raw_text.splitlines() if ln.strip()]
-            sender_name = lines[0] if lines else "LinkedIn User"
-            snippet = lines[-1] if len(lines) > 1 else ""
+            sender_name = str(card_info.get("sender") or "").strip() or (lines[0] if lines else "LinkedIn User")
+            snippet = str(card_info.get("snippet") or "").strip() or (lines[-1] if len(lines) > 1 else "")
+            time_text = str(card_info.get("time_text") or "").strip()
+            if not time_text and len(lines) >= 3:
+                time_text = lines[1]
+            unread_count = max(0, int(card_info.get("unread_count") or 0))
+            is_active = bool(card_info.get("is_active"))
+
             folded_snippet = _fold_text(snippet)
             if any(folded_snippet.startswith(pref) for pref in own_prefixes):
                 continue
             if _is_deleted_placeholder(snippet):
                 continue
 
-            try:
-                card.click(timeout=4000)
-                page.wait_for_timeout(random.randint(1500, 2800))
-            except Exception:
+            card_sig = _dm_sidebar_card_signature(sender_name, snippet, time_text)
+            prev_seen = seen_cards.get(card_sig)
+            if isinstance(prev_seen, dict):
+                prev_unread = max(0, int(prev_seen.get("unread") or 0))
+                if unread_count <= prev_unread:
+                    # Sidebar preview is completely unchanged since last inspection -> 0 clicks!
+                    if unread_count < prev_unread:
+                        prev_seen["unread"] = unread_count
+                    prev_seen["ts"] = now_ts
+                    seen_dirty = True
+                    continue
+
+            turns_with_urn: list[tuple[ThreadTurn, str]] = []
+            ended_with_deleted = False
+            clicked = False
+
+            if is_active and clicks_used == 0:
+                turns_with_urn, ended_with_deleted = self._read_active_dm_turns(page, owner_name)
+
+            if not turns_with_urn and not ended_with_deleted:
+                if clicks_used >= max_clicks:
+                    continue
+                if clicks_used > 0:
+                    pause_ms = self._inter_page_delay_ms()
+                    if pause_ms > 0:
+                        page.wait_for_timeout(pause_ms)
+                try:
+                    items.nth(idx).click(timeout=4000)
+                    clicks_used += 1
+                    clicked = True
+                    page.wait_for_timeout(random.randint(1800, 3200))
+                except Exception:
+                    continue
+                if self._check_nav_response_or_challenge(page, None, "messaging_thread"):
+                    break
+                turns_with_urn, ended_with_deleted = self._read_active_dm_turns(page, owner_name)
+
+            if not turns_with_urn and not ended_with_deleted:
                 continue
 
-            thread_url = page.url or _MESSAGING_URL
-            turns_with_urn, ended_with_deleted = self._read_active_dm_turns(page, owner_name)
+            seen_cards[card_sig] = {
+                "ts": now_ts,
+                "unread": 0 if clicked else unread_count,
+            }
+            seen_dirty = True
+
             if ended_with_deleted or not turns_with_urn:
                 continue
+            thread_url = page.url or _MESSAGING_URL
             last, last_urn = turns_with_urn[-1]
             if last.is_from_owner or _is_owner_name(last.sender, owner_name):
                 continue
@@ -794,6 +1301,9 @@ class LinkedInCDPAdapter(BaseChannelAdapter):
                     },
                 )
             )
+
+        if seen_dirty:
+            self._save_json_state("dm_seen", self._prune_seen_map(seen_cards))
         return out
 
     def _read_active_dm_turns(
@@ -810,56 +1320,107 @@ class LinkedInCDPAdapter(BaseChannelAdapter):
             owner_handle=self.account.handle,
         )
 
-    def _poll_comment_notifications(self, page: Any) -> list[InboundMessage]:
-        """Scan LinkedIn 2026 SDUI notifications (`My posts`) and inspect actual post comment threads."""
+    def _poll_comment_notifications(self, page: Any, *, force: bool = False) -> list[InboundMessage]:
+        """Scan LinkedIn 2026 SDUI notifications (`My posts`) and inspect ONLY unseen post threads."""
         out: list[InboundMessage] = []
-        max_notifs = max(1, min(int(self.account.settings.get("max_comment_notifications", 8)), 25))
-        max_comments_per_post = max(1, min(int(self.account.settings.get("max_comments_per_post", 20)), 50))
+        max_notifs = self._int_setting("max_comment_notifications", 8, minimum=1, maximum=25)
+        max_post_navs = self._int_setting("max_post_navigations_per_poll", 3, minimum=1, maximum=10)
+        max_comments_per_post = self._int_setting("max_comments_per_post", 20, minimum=1, maximum=50)
         max_age_hours = float(self.account.settings.get("max_comment_age_hours", 48.0))
         reply_to_peer_replies = bool(self.account.settings.get("reply_to_nested_peer_replies", False))
 
-        page.goto(_MY_POSTS_NOTIFICATIONS_URL, wait_until="domcontentloaded", timeout=self._page_timeout_ms())
-        page.wait_for_timeout(3500)
-        if self._has_security_challenge(page):
-            self._record_error("LinkedIn security challenge or logged-out page detected")
+        now_ts = self._now_utc().timestamp()
+        resp = page.goto(_MY_POSTS_NOTIFICATIONS_URL, wait_until="domcontentloaded", timeout=self._page_timeout_ms())
+        page.wait_for_timeout(random.randint(3000, 4200))
+        if self._check_nav_response_or_challenge(page, resp, "notifications_my_posts"):
             return []
 
         raw_cards = page.evaluate(_EXTRACT_LI_NOTIF_CARDS_JS) or []
         targets = _extract_linkedin_comment_targets(raw_cards, max_posts=max_notifs)
         if not targets:
-            # Fallback scan of general /notifications/ (e.g. mentions on others' posts)
-            page.goto(_NOTIFICATIONS_URL, wait_until="domcontentloaded", timeout=self._page_timeout_ms())
-            page.wait_for_timeout(3000)
-            if self._has_security_challenge(page):
-                self._record_error("LinkedIn security challenge or logged-out page detected")
-                return []
-            raw_cards = page.evaluate(_EXTRACT_LI_NOTIF_CARDS_JS) or []
-            targets = _extract_linkedin_comment_targets(raw_cards, max_posts=max_notifs)
+            # Rate-limited fallback scan of general /notifications/ (e.g. mentions on others' posts)
+            mentions_interval = self._mentions_poll_interval_seconds()
+            if mentions_interval > 0 and (force or self._seconds_until_due("next_mentions_at", now_ts) <= 0):
+                pause_ms = self._inter_page_delay_ms()
+                if pause_ms > 0:
+                    page.wait_for_timeout(pause_ms)
+                resp_all = page.goto(_NOTIFICATIONS_URL, wait_until="domcontentloaded", timeout=self._page_timeout_ms())
+                page.wait_for_timeout(random.randint(2500, 3800))
+                if self._check_nav_response_or_challenge(page, resp_all, "notifications_all"):
+                    return []
+                self._schedule_next("next_mentions_at", mentions_interval, now_ts)
+                raw_cards = page.evaluate(_EXTRACT_LI_NOTIF_CARDS_JS) or []
+                targets = _extract_linkedin_comment_targets(raw_cards, max_posts=max_notifs)
+
+        if not targets:
+            return []
 
         owner_name = self._owner_name()
         owner_handle = (self.account.handle or "").strip().lstrip("@").casefold()
+        seen_notifs = self._load_json_state("notif_seen")
+        seen_dirty = False
+        navs_done = 0
+        fetched_cids_by_post: dict[str, set[str]] = {}
 
         for target in targets:
+            notif_sig = _notification_target_signature(target)
+            if notif_sig in seen_notifs:
+                seen_notifs[notif_sig] = now_ts
+                seen_dirty = True
+                continue
+
+            card_age_hours = _extract_notification_age_hours(
+                target.get("notif_text", ""),
+                target.get("age_text", ""),
+            )
+            if max_age_hours > 0 and card_age_hours is not None and card_age_hours > max_age_hours:
+                seen_notifs[notif_sig] = now_ts
+                seen_dirty = True
+                continue
+
+            target_cid = target.get("reply_id") or target.get("comment_id") or ""
+            is_grouped = bool(_GROUPED_NOTIF_RE.search(target.get("notif_text", "")))
+            if target_cid and not is_grouped and self.db.item_exists(self.account.id, f"li-cmt-{target_cid}"):
+                seen_notifs[notif_sig] = now_ts
+                seen_dirty = True
+                continue
+
+            post_key = target.get("activity_urn") or target.get("post_url") or ""
+            if post_key and post_key in fetched_cids_by_post:
+                if not target_cid or target_cid in fetched_cids_by_post[post_key]:
+                    seen_notifs[notif_sig] = now_ts
+                    seen_dirty = True
+                    continue
+
+            if navs_done >= max_post_navs:
+                break
+
+            if navs_done > 0:
+                pause_ms = max(self._inter_page_delay_ms(), random.randint(3500, 7500))
+                page.wait_for_timeout(pause_ms)
+
             nav_url = target["focus_url"] or target["post_url"]
             try:
-                page.goto(nav_url, wait_until="domcontentloaded", timeout=self._page_timeout_ms())
-                page.wait_for_timeout(random.randint(3000, 4200))
+                post_resp = page.goto(nav_url, wait_until="domcontentloaded", timeout=self._page_timeout_ms())
+                navs_done += 1
+                page.wait_for_timeout(random.randint(3000, 4500))
             except Exception as exc:
                 log.warning("LinkedIn post navigation failed (%s): %s", nav_url, exc)
                 continue
-            if self._has_security_challenge(page):
-                self._record_error("LinkedIn security challenge or logged-out page detected")
-                return out
+            if self._check_nav_response_or_challenge(page, post_resp, "post_comments"):
+                break
 
-            # Expand truncated comments ("… more") so we read full comment text
+            # Expand truncated comments ("… more") gently so we read full comment text
             try:
                 more_btns = page.locator('[componentkey^="replaceableComment_"] [data-testid="expandable-text-button"]')
-                for idx in range(min(more_btns.count(), 12)):
+                more_count = min(more_btns.count(), 6)
+                for idx in range(more_count):
                     try:
                         more_btns.nth(idx).click(timeout=1500)
+                        page.wait_for_timeout(random.randint(150, 350))
                     except Exception:
                         pass
-                if more_btns.count() > 0:
+                if more_count > 0:
                     page.wait_for_timeout(400)
             except Exception:
                 pass
@@ -872,6 +1433,15 @@ class LinkedInCDPAdapter(BaseChannelAdapter):
 
             post_text = str(extracted.get("post_text") or "").strip()[:1000]
             raw_comments = (extracted.get("comments") or [])[:max_comments_per_post]
+
+            extracted_cids: set[str] = set()
+            for rc in raw_comments:
+                m_ck = _LI_COMMENT_COMPKEY_RE.search(str(rc.get("component_key") or ""))
+                if m_ck:
+                    extracted_cids.add(m_ck.group(3))
+            if post_key:
+                fetched_cids_by_post.setdefault(post_key, set()).update(extracted_cids)
+
             out.extend(
                 self._build_messages_from_post_comments(
                     post_url=target["post_url"],
@@ -884,6 +1454,11 @@ class LinkedInCDPAdapter(BaseChannelAdapter):
                     reply_to_peer_replies=reply_to_peer_replies,
                 )
             )
+            seen_notifs[notif_sig] = now_ts
+            seen_dirty = True
+
+        if seen_dirty:
+            self._save_json_state("notif_seen", self._prune_seen_map(seen_notifs))
         return out
 
     def _build_messages_from_post_comments(
@@ -1102,10 +1677,10 @@ class LinkedInCDPAdapter(BaseChannelAdapter):
         if not self.account.settings.get("auto_accept_connections", False):
             return 0
 
-        max_per_poll = max(1, min(int(self.account.settings.get("max_accept_connections_per_poll", 5)), 20))
-        max_per_day = max(1, min(int(self.account.settings.get("max_accept_connections_per_day", 30)), 200))
-        delay_min = max(0.0, float(self.account.settings.get("accept_connections_delay_min_seconds", 1.5)))
-        delay_max = max(delay_min, float(self.account.settings.get("accept_connections_delay_max_seconds", 3.5)))
+        max_per_poll = max(1, min(int(self.account.settings.get("max_accept_connections_per_poll", 3)), 20))
+        max_per_day = max(1, min(int(self.account.settings.get("max_accept_connections_per_day", 20)), 200))
+        delay_min = max(0.0, float(self.account.settings.get("accept_connections_delay_min_seconds", 3.0)))
+        delay_max = max(delay_min, float(self.account.settings.get("accept_connections_delay_max_seconds", 7.0)))
 
         accepted_today = self.db.count_rate_events(
             self.account.id, "connection_accept", window_seconds=86400
@@ -1120,11 +1695,9 @@ class LinkedInCDPAdapter(BaseChannelAdapter):
             return 0
         budget = min(max_per_poll, remaining_today)
 
-        page.goto(_INVITATIONS_URL, wait_until="domcontentloaded", timeout=self._page_timeout_ms())
-        page.wait_for_timeout(3000)
-        if self._has_security_challenge(page):
-            self._record_error("LinkedIn security challenge detected on invitations page")
-            log.error("LinkedIn security challenge detected on invitations page — aborting auto-accept")
+        resp = page.goto(_INVITATIONS_URL, wait_until="domcontentloaded", timeout=self._page_timeout_ms())
+        page.wait_for_timeout(random.randint(2500, 3800))
+        if self._check_nav_response_or_challenge(page, resp, "invitations"):
             return 0
 
         accepted = 0
@@ -1187,8 +1760,7 @@ class LinkedInCDPAdapter(BaseChannelAdapter):
             if delay_max > 0:
                 page.wait_for_timeout(int(random.uniform(delay_min, delay_max) * 1000))
 
-            if self._has_security_challenge(page):
-                log.error("LinkedIn security challenge appeared after accepting — stopping immediately")
+            if self._check_nav_response_or_challenge(page, None, "invitations_accept"):
                 break
 
             accepted += 1
@@ -1237,10 +1809,9 @@ class LinkedInCDPAdapter(BaseChannelAdapter):
         try:
             if msg.kind == MessageKind.DM:
                 target_url = str(msg.meta.get("thread_url") or msg.permalink or _MESSAGING_URL)
-                page.goto(target_url, wait_until="domcontentloaded", timeout=self._page_timeout_ms())
-                if self._has_security_challenge(page):
-                    self.last_error = "LinkedIn zobrazil bezpečnostnú kontrolu (checkpoint/CAPTCHA)"
-                    log.warning("LinkedIn CDP send_reply aborted: security challenge detected")
+                resp = page.goto(target_url, wait_until="domcontentloaded", timeout=self._page_timeout_ms())
+                if self._check_nav_response_or_challenge(page, resp, "send_dm"):
+                    self.last_error = "LinkedIn zobrazil bezpečnostnú kontrolu alebo rate limit (checkpoint/429)"
                     return False
 
                 composer_sel = (
@@ -1251,9 +1822,8 @@ class LinkedInCDPAdapter(BaseChannelAdapter):
                 try:
                     box.wait_for(state="visible", timeout=30000)
                 except Exception:
-                    if self._has_security_challenge(page):
+                    if self._check_nav_response_or_challenge(page, None, "send_dm_composer"):
                         self.last_error = "LinkedIn zobrazil bezpečnostnú kontrolu (checkpoint/CAPTCHA)"
-                        log.warning("LinkedIn CDP send_reply aborted: security challenge detected")
                         return False
                     self.last_error = "LinkedIn DM pole na odpoveď sa nenačítalo do 30 s"
                     log.warning("LinkedIn CDP send_reply failed: DM composer not found on %s", target_url)
@@ -1288,6 +1858,7 @@ class LinkedInCDPAdapter(BaseChannelAdapter):
                     page.wait_for_timeout(300)
                 btn.click(timeout=10000)
                 page.wait_for_timeout(2000)
+                self._clear_challenge_backoff()
                 return True
 
             # Comment reply on a post permalink (2026 LinkedIn SDUI inline reply with top-level fallback)
@@ -1295,10 +1866,10 @@ class LinkedInCDPAdapter(BaseChannelAdapter):
             if not focus_url:
                 self.last_error = "Chýba URL príspevku pre LinkedIn komentár"
                 return False
-            page.goto(focus_url, wait_until="domcontentloaded", timeout=self._page_timeout_ms())
+            resp = page.goto(focus_url, wait_until="domcontentloaded", timeout=self._page_timeout_ms())
             page.wait_for_timeout(4000)
-            if self._has_security_challenge(page):
-                self.last_error = "LinkedIn zobrazil bezpečnostnú kontrolu (checkpoint/CAPTCHA)"
+            if self._check_nav_response_or_challenge(page, resp, "send_comment"):
+                self.last_error = "LinkedIn zobrazil bezpečnostnú kontrolu alebo rate limit (checkpoint/429)"
                 return False
 
             target_cid = str(msg.meta.get("comment_id") or "").strip()
@@ -1387,6 +1958,7 @@ class LinkedInCDPAdapter(BaseChannelAdapter):
                 fallback_submit.click(timeout=10000)
 
             page.wait_for_timeout(2500)
+            self._clear_challenge_backoff()
             return True
         except Exception as exc:
             self.last_error = f"LinkedIn odoslanie zlyhalo: {exc}"
@@ -1426,9 +1998,9 @@ class LinkedInCDPAdapter(BaseChannelAdapter):
             log.warning("LinkedIn CDP block_user connection failed: %s", exc)
             return False
         try:
-            page.goto(profile_url, wait_until="domcontentloaded", timeout=self._page_timeout_ms())
+            resp = page.goto(profile_url, wait_until="domcontentloaded", timeout=self._page_timeout_ms())
             page.wait_for_timeout(2500)
-            if self._has_security_challenge(page):
+            if self._check_nav_response_or_challenge(page, resp, "block_user"):
                 return False
             more = page.locator('button[aria-label*="More actions" i], button:has-text("More")').first
             more.click(timeout=5000)

@@ -196,6 +196,11 @@ accounts:
       max_comments_per_post: 20
       max_comment_age_hours: 24
       reply_to_nested_peer_replies: false
+      # Polite low-traffic defaults (all optional; shown with built-in defaults):
+      # poll_interval_seconds: 900             # ~15 min (±25% random jitter) instead of global 180s
+      # pause_during_sleep_hours: true         # zero Facebook traffic during runtime sleep_start_hour..sleep_end_hour
+      # max_post_navigations_per_poll: 3       # cap unseen comment post opens per poll
+      # challenge_cooldown_seconds: 14400      # 4h exponential backoff (up to 24h) on challenge or HTTP 429
 
   # 3) Instagram Business comments (Meta Graph API)
   - id: "ig-business-example"
@@ -279,6 +284,16 @@ accounts:
       # proxy_url: "socks5://192.0.2.2:1080"
       owner_name: "Your Name"
       auto_accept_connections: false
+      # Polite low-traffic defaults (all optional; shown with built-in defaults):
+      # poll_interval_seconds: 900             # ~15 min (±25% random jitter) instead of global 180s
+      # comments_poll_interval_seconds: 1800   # check comment notifications every ~30 min
+      # mentions_poll_interval_seconds: 7200   # fallback scan of general /notifications/ every ~2h (0 disables)
+      # invitations_poll_interval_seconds: 3600 # check connection requests once/hour when auto_accept_connections: true
+      # pause_during_sleep_hours: true         # zero LinkedIn traffic during runtime sleep_start_hour..sleep_end_hour
+      # max_dm_threads: 10                     # sidebar preview window (unchanged threads cost 0 clicks)
+      # max_dm_clicks_per_poll: 4              # cap newly-changed DM thread opens per poll
+      # max_post_navigations_per_poll: 3       # cap unseen comment post opens per poll
+      # challenge_cooldown_seconds: 14400      # 4h exponential backoff (up to 24h) on challenge or HTTP 429/999
 
   # 8) Nostr kind:1 mentions & NIP-04 kind:4 DMs
   - id: "nostr-example"

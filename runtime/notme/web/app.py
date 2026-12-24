@@ -121,7 +121,13 @@ def create_web_app(
         adapter_map = {}
         for acc in config.accounts:
             if acc.enabled:
-                adapter_map[acc.id] = build_adapter(acc, db_inst, standard, postiz=postiz)
+                adapter_map[acc.id] = build_adapter(
+                    acc,
+                    db_inst,
+                    standard,
+                    postiz=postiz,
+                    runtime_settings=config.runtime,
+                )
 
     base = config.web.base_path  # e.g. "/socials" or ""
     app = FastAPI(
@@ -734,7 +740,8 @@ def create_web_app(
                 continue
             ad = adapter_map[acc.id]
             try:
-                msgs = await asyncio.to_thread(ad.poll)
+                poll_fn = ad.poll_forced if hasattr(ad, "poll_forced") else ad.poll
+                msgs = await asyncio.to_thread(poll_fn)
                 processed = 0
                 for msg in msgs:
                     res = await asyncio.to_thread(

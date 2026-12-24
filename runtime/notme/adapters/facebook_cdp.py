@@ -5,6 +5,10 @@ This adapter reuses an authenticated residential-IP Chrome CDP session
 (local or WireGuard-tunneled) to:
 - Poll recent comments and replies on the owner's personal profile posts via
   Facebook Notifications (`https://www.facebook.com/notifications/`)
+- Use polite low-traffic polling: per-account pacing with random jitter,
+  quiet-hours pause, persistent seen-notification caching (avoids redundant
+  post page loads), per-poll navigation caps, and immediate abort + exponential
+  cooldown on security challenges or HTTP 429 rate limits
 - Extract parent post text and full comment thread history for RAG/LLM triage
 - Reply text-only (`OutboundTextOnly`, structural `no-media` guardrail) directly
   under the target comment
@@ -15,13 +19,16 @@ This adapter reuses an authenticated residential-IP Chrome CDP session
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
 import hashlib
+import json
 import logging
 import random
 import re
 import unicodedata
 from typing import Any
 from urllib.parse import parse_qs, urlencode, urlparse
+from zoneinfo import ZoneInfo
 
 from ..config import AccountConfig
 from ..db import NotMeDB
@@ -32,6 +39,13 @@ from .base import BaseChannelAdapter, check_proxy_reachable
 log = logging.getLogger(__name__)
 
 _NOTIFICATIONS_URL = "https://www.facebook.com/notifications/"
+
+_DEFAULT_POLL_INTERVAL_SECONDS = 900
+_DEFAULT_POLL_JITTER_RATIO = 0.25
+_DEFAULT_CHALLENGE_COOLDOWN_SECONDS = 14400
+_DEFAULT_MAX_CHALLENGE_COOLDOWN_SECONDS = 86400
+_MAX_SEEN_CACHE_ENTRIES = 300
+_RATE_LIMIT_HTTP_STATUSES = frozenset({429})
 
 _COMMENT_NOTIF_TYPES = frozenset(
     {
@@ -86,6 +100,42 @@ _HIDE_BTN_RE = re.compile(
     r"^(hide|skryť|skrýt|verbergen|masquer|ocultar|nascondi|ukryj)$",
     re.I,
 )
+_GROUPED_NOTIF_RE = re.compile(
+    r"\b(others|other|ďalš|dalš|andere|autres|otros|altri|innych)\b",
+    re.I,
+)
+_FB_UNREAD_BOILERPLATE_RE = re.compile(
+    r"\b(unread\s+notification|unread|neprecitane|neprectene)\b",
+    re.I,
+)
+_FB_AGE_PHRASE_STRIP_RE = re.compile(
+    r"(?:^|[\s•·.,])(?:"
+    r"just\s+now|moments\s+ago|about\s+an?\s+(?:hour|minute)\s+ago|an?\s+(?:hour|minute)\s+ago|yesterday"
+    r"|pred\s+chvil\w*|prave\s+(?:teraz|ted)|vcera"
+    r"|pred\s+\d+\s*(?:sekund\w*|minut\w*|hodin\w*|hod\.?|dn\w*|den|tyzdn\w*|tydn\w*|mesiac\w*|mesic\w*|rok\w*)"
+    r"|\d+\s*(?:seconds?|minutes?|hours?|days?|weeks?|months?|years?)\s+ago"
+    r"|\d+\s*(?:sec|min|hod|hr)\.?(?=$|[\s•·.,])"
+    r"|\d+(?:s|m|h|d|w|y)(?=$|[\s•·.,])"
+    r")(?=$|[\s•·.,])",
+    re.I,
+)
+_FB_TRAILING_AGE_RE = re.compile(
+    r"(?:^|[\s•·.,])("
+    r"just\s+now|moments\s+ago|about\s+an?\s+(?:hour|minute)\s+ago|an?\s+(?:hour|minute)\s+ago|yesterday"
+    r"|pred\s+chvil\w*|prave\s+(?:teraz|ted)|vcera"
+    r"|pred\s+\d+\s*(?:sekund\w*|minut\w*|hodin\w*|hod\.?|dn\w*|den|tyzdn\w*|tydn\w*|mesiac\w*|mesic\w*|rok\w*)"
+    r"|\d+\s*(?:seconds?|minutes?|hours?|days?|weeks?|months?|years?)\s+ago"
+    r"|\d+\s*(?:s|sec|m|min|h|hod|hr|d|w|y)"
+    r")\.?\s*$",
+    re.I,
+)
+_SECURITY_CHALLENGE_URL_MARKERS = (
+    "/login",
+    "/checkpoint",
+    "/two_step_verification",
+    "/recover/",
+    "challenge",
+)
 _SECURITY_CHALLENGE_SELECTORS = (
     'input[name="email"][type="text"]',
     'input[name="pass"][type="password"]',
@@ -93,12 +143,16 @@ _SECURITY_CHALLENGE_SELECTORS = (
     'iframe[src*="captcha" i]',
     'h1:has-text("Confirm your identity")',
     'h1:has-text("We suspended your account")',
+    'h1:has-text("You\'re Temporarily Blocked")',
+    'h2:has-text("You\'re Temporarily Blocked")',
+    'h2:has-text("We limit how often")',
     'span:has-text("Enter login code")',
     'span:has-text("Check your notifications on another device")',
 )
 
 _EXTRACT_NOTIF_LINKS_JS = """() => {
     const links = Array.from(document.querySelectorAll('a[href]'));
+    const ageRe = /^(?:just\\s+now|moments\\s+ago|yesterday|včera|about\\s+an?\\s+(?:hour|minute)\\s+ago|an?\\s+(?:hour|minute)\\s+ago|pred\\s+\\d+\\s*\\S+|\\d+\\s*(?:s|sec|m|min|h|hod|hr|d|w|y|seconds?|minutes?|hours?|days?|weeks?|months?|years?)(\\s+ago)?)\\.?$/i;
     const out = [];
     for (const a of links) {
         const href = (a.getAttribute('href') || '').trim();
@@ -111,10 +165,20 @@ _EXTRACT_NOTIF_LINKS_JS = """() => {
             href.includes('story_fbid=') ||
             href.includes('permalink.php')
         ) {
+            let ageText = '';
+            const nodes = Array.from(a.querySelectorAll('abbr, time, span'));
+            for (let i = nodes.length - 1; i >= 0; i--) {
+                const t = (nodes[i].innerText || '').trim();
+                if (t.length > 0 && t.length <= 32 && ageRe.test(t)) {
+                    ageText = t;
+                    break;
+                }
+            }
             out.push({
                 href: href.slice(0, 600),
                 text: text.slice(0, 320),
                 aria: (a.getAttribute('aria-label') || '').slice(0, 160),
+                age_text: ageText,
             });
         }
     }
@@ -390,6 +454,56 @@ def _is_owner_comment(
     return False
 
 
+def _rate_limit_status(resp: Any) -> int | None:
+    """Return HTTP status code if navigation response indicates rate limiting (429)."""
+    if resp is None:
+        return None
+    status = getattr(resp, "status", None)
+    if callable(status):
+        try:
+            status = status()
+        except Exception:
+            return None
+    try:
+        code = int(status)
+    except (TypeError, ValueError):
+        return None
+    return code if code in _RATE_LIMIT_HTTP_STATUSES else None
+
+
+def _normalize_fb_notif_text_for_sig(text: str) -> str:
+    """Normalize a Facebook notification card text by stripping volatile relative timestamps."""
+    folded = _fold_text(text)
+    folded = _FB_UNREAD_BOILERPLATE_RE.sub(" ", folded)
+    folded = _FB_AGE_PHRASE_STRIP_RE.sub(" ", folded)
+    return re.sub(r"[\s•·]+", " ", folded).strip(" .·•")
+
+
+def _notification_target_signature(target: dict[str, str]) -> str:
+    """Return a stable, age-independent fingerprint for a Facebook notification target."""
+    return _fingerprint(
+        target.get("post_token") or target.get("post_url") or "",
+        target.get("comment_id") or "",
+        target.get("reply_comment_id") or "",
+        _normalize_fb_notif_text_for_sig(target.get("notif_text") or ""),
+    )
+
+
+def _extract_fb_notification_age_hours(notif_text: str, age_text: str = "") -> float | None:
+    """Extract relative age from a notification's dedicated timestamp element or trailing age token only."""
+    if age_text:
+        parsed = _parse_relative_age_hours(age_text)
+        if parsed is not None:
+            return parsed
+    folded = _fold_text(notif_text)
+    if not folded:
+        return None
+    m = _FB_TRAILING_AGE_RE.search(folded)
+    if not m:
+        return None
+    return _parse_relative_age_hours(m.group(1))
+
+
 def _extract_notification_targets(
     raw_links: list[dict[str, Any]],
     *,
@@ -405,6 +519,7 @@ def _extract_notification_targets(
     for item in raw_links:
         href = str(item.get("href") or "").strip()
         text = str(item.get("text") or "").strip()
+        age_text = str(item.get("age_text") or "").strip()
         if not href:
             continue
         parsed = urlparse(href if href.startswith("http") else f"https://www.facebook.com{href}")
@@ -446,6 +561,7 @@ def _extract_notification_targets(
                 "comment_id": cid,
                 "reply_comment_id": rcid,
                 "notif_text": text[:240],
+                "age_text": age_text[:32],
             }
         )
         if len(targets) >= max_posts:
@@ -456,6 +572,12 @@ def _extract_notification_targets(
 class FacebookProfileCDPAdapter(BaseChannelAdapter):
     """Monitors personal Facebook profile comments via Chrome CDP and replies text-only."""
 
+    def _now_utc(self) -> datetime:
+        return datetime.now(timezone.utc)
+
+    def _state_key(self, suffix: str) -> str:
+        return f"facebook_cdp:{self.account.id}:{suffix}"
+
     def _cdp_url(self) -> str:
         return str(self.account.settings.get("cdp_url") or "http://127.0.0.1:9222").rstrip("/")
 
@@ -465,6 +587,174 @@ class FacebookProfileCDPAdapter(BaseChannelAdapter):
             return max(10000, int(raw))
         except (TypeError, ValueError):
             return 60000
+
+    def _int_setting(self, key: str, default: int, *, minimum: int = 0, maximum: int = 86400) -> int:
+        raw = self.account.settings.get(key, default)
+        try:
+            val = int(raw)
+        except (TypeError, ValueError):
+            val = default
+        return max(minimum, min(val, maximum))
+
+    def _float_setting(self, key: str, default: float, *, minimum: float = 0.0, maximum: float = 1000.0) -> float:
+        raw = self.account.settings.get(key, default)
+        try:
+            val = float(raw)
+        except (TypeError, ValueError):
+            val = default
+        return max(minimum, min(val, maximum))
+
+    def _poll_interval_seconds(self) -> int:
+        return self._int_setting("poll_interval_seconds", _DEFAULT_POLL_INTERVAL_SECONDS, minimum=0, maximum=86400)
+
+    def _poll_jitter_ratio(self) -> float:
+        return self._float_setting("poll_jitter_ratio", _DEFAULT_POLL_JITTER_RATIO, minimum=0.0, maximum=0.5)
+
+    def _challenge_cooldown_seconds(self) -> int:
+        return self._int_setting(
+            "challenge_cooldown_seconds",
+            _DEFAULT_CHALLENGE_COOLDOWN_SECONDS,
+            minimum=60,
+            maximum=86400,
+        )
+
+    def _max_challenge_cooldown_seconds(self) -> int:
+        base = self._challenge_cooldown_seconds()
+        return self._int_setting(
+            "max_challenge_cooldown_seconds",
+            _DEFAULT_MAX_CHALLENGE_COOLDOWN_SECONDS,
+            minimum=base,
+            maximum=604800,
+        )
+
+    def _inter_page_delay_ms(self) -> int:
+        d_min = self._float_setting("inter_page_delay_min_seconds", 3.5, minimum=0.0, maximum=30.0)
+        d_max = self._float_setting("inter_page_delay_max_seconds", 7.5, minimum=d_min, maximum=60.0)
+        if d_max <= 0:
+            return 0
+        return int(random.uniform(d_min, d_max) * 1000)
+
+    def _load_json_state(self, suffix: str) -> dict[str, Any]:
+        raw = self.db.get_state(self._state_key(suffix), "")
+        if not raw:
+            return {}
+        try:
+            data = json.loads(raw)
+            return data if isinstance(data, dict) else {}
+        except Exception:
+            return {}
+
+    def _save_json_state(self, suffix: str, payload: dict[str, Any]) -> None:
+        self.db.set_state(self._state_key(suffix), json.dumps(payload, ensure_ascii=False))
+
+    @staticmethod
+    def _prune_seen_map(entries: dict[str, Any], max_entries: int = _MAX_SEEN_CACHE_ENTRIES) -> dict[str, Any]:
+        if len(entries) <= max_entries:
+            return entries
+
+        def _entry_ts(val: Any) -> float:
+            try:
+                return float(val or 0.0)
+            except (TypeError, ValueError):
+                return 0.0
+
+        ordered = sorted(entries.items(), key=lambda kv: _entry_ts(kv[1]), reverse=True)
+        return dict(ordered[:max_entries])
+
+    def _seconds_until_due(self, suffix: str, now_ts: float) -> float:
+        raw = self.db.get_state(self._state_key(suffix), "")
+        if not raw:
+            return 0.0
+        try:
+            due_ts = float(raw)
+        except ValueError:
+            return 0.0
+        return max(0.0, due_ts - now_ts)
+
+    def _schedule_next(self, suffix: str, interval_seconds: int, now_ts: float) -> float:
+        if interval_seconds <= 0:
+            self.db.set_state(self._state_key(suffix), "")
+            return now_ts
+        jitter = self._poll_jitter_ratio()
+        factor = random.uniform(1.0 - jitter, 1.0 + jitter) if jitter > 0 else 1.0
+        delay = max(30.0, interval_seconds * factor)
+        next_ts = now_ts + delay
+        self.db.set_state(self._state_key(suffix), f"{next_ts:.3f}")
+        return next_ts
+
+    def _resolve_sleep_window(self) -> tuple[int | None, int | None, str]:
+        rt = self.runtime_settings
+        start = self.account.settings.get(
+            "sleep_start_hour",
+            getattr(rt, "sleep_start_hour", None) if rt is not None else None,
+        )
+        end = self.account.settings.get(
+            "sleep_end_hour",
+            getattr(rt, "sleep_end_hour", None) if rt is not None else None,
+        )
+        tz_name = str(
+            self.account.settings.get(
+                "timezone",
+                getattr(rt, "timezone", "UTC") if rt is not None else "UTC",
+            )
+            or "UTC"
+        )
+        try:
+            start_h = int(start) if start is not None else None
+            end_h = int(end) if end is not None else None
+        except (TypeError, ValueError):
+            return None, None, tz_name
+        return start_h, end_h, tz_name
+
+    def _is_in_sleep_window(self, now: datetime | None = None) -> bool:
+        if not self.account.settings.get("pause_during_sleep_hours", True):
+            return False
+        start, end, tz_name = self._resolve_sleep_window()
+        if start is None or end is None or start == end:
+            return False
+        try:
+            tz = ZoneInfo(tz_name)
+        except Exception:
+            tz = timezone.utc
+        hour = (now or self._now_utc()).astimezone(tz).hour
+        if start < end:
+            return start <= hour < end
+        return hour >= start or hour < end
+
+    def _active_challenge_backoff(self, now_ts: float) -> dict[str, Any] | None:
+        state = self._load_json_state("backoff")
+        if not state:
+            return None
+        try:
+            until = float(state.get("until") or 0.0)
+        except (TypeError, ValueError):
+            return None
+        if until <= now_ts:
+            return None
+        return state
+
+    def _record_challenge_backoff(self, reason: str, now_ts: float | None = None) -> dict[str, Any]:
+        ts = now_ts if now_ts is not None else self._now_utc().timestamp()
+        prev = self._load_json_state("backoff")
+        strikes = max(0, int(prev.get("strikes") or 0)) + 1
+        base = self._challenge_cooldown_seconds()
+        cap = self._max_challenge_cooldown_seconds()
+        cooldown = min(cap, base * (2 ** min(strikes - 1, 4)))
+        until_ts = ts + cooldown
+        until_iso = datetime.fromtimestamp(until_ts, tz=timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+        payload = {
+            "until": until_ts,
+            "until_iso": until_iso,
+            "strikes": strikes,
+            "cooldown_seconds": cooldown,
+            "reason": str(reason or "Facebook challenge or rate limit")[:200],
+        }
+        self._save_json_state("backoff", payload)
+        return payload
+
+    def _clear_challenge_backoff(self) -> None:
+        if self.db.get_state(self._state_key("backoff"), ""):
+            self.db.set_state(self._state_key("backoff"), "")
 
     def _profile_handle(self) -> str:
         return str(self.account.settings.get("profile_handle") or self.account.handle or "").strip().lstrip("@")
@@ -515,7 +805,7 @@ class FacebookProfileCDPAdapter(BaseChannelAdapter):
     @staticmethod
     def _has_security_challenge(page: Any) -> bool:
         url = (page.url or "").lower()
-        if any(tok in url for tok in ("/login", "/checkpoint", "/two_step_verification", "/recover/", "challenge")):
+        if any(tok in url for tok in _SECURITY_CHALLENGE_URL_MARKERS):
             return True
         for sel in _SECURITY_CHALLENGE_SELECTORS:
             try:
@@ -525,8 +815,64 @@ class FacebookProfileCDPAdapter(BaseChannelAdapter):
                 pass
         return False
 
-    def poll(self) -> list[InboundMessage]:
+    def _check_nav_response_or_challenge(self, page: Any, resp: Any, context: str) -> bool:
+        """Abort and persist exponential backoff when HTTP 429 or a security challenge is seen."""
+        rl_status = _rate_limit_status(resp)
+        if rl_status is not None:
+            reason = f"Facebook HTTP {rl_status} rate limit detected ({context})"
+            self._record_challenge_backoff(reason)
+            self._record_error(reason)
+            log.error("%s — pausing Facebook polling automatically", reason)
+            return True
+        if self._has_security_challenge(page):
+            reason = f"Facebook security challenge or logged-out page detected ({context})"
+            self._record_challenge_backoff(reason)
+            self._record_error(reason)
+            log.error("%s — pausing Facebook polling automatically", reason)
+            return True
+        return False
+
+    def poll_forced(self) -> list[InboundMessage]:
+        """Run an immediate Facebook poll bypassing pacing, sleep window, and cooldown."""
+        return self.poll(force=True)
+
+    def poll(self, *, force: bool = False) -> list[InboundMessage]:
         self._clear_error()
+        now_dt = self._now_utc()
+        now_ts = now_dt.timestamp()
+
+        if not force:
+            backoff = self._active_challenge_backoff(now_ts)
+            if backoff is not None:
+                rem_min = max(1, int((float(backoff["until"]) - now_ts) / 60.0))
+                reason = str(backoff.get("reason") or "Facebook challenge/rate-limit")
+                self._record_error(
+                    f"{reason} (cooldown active for {rem_min}m until {backoff.get('until_iso', '')})"
+                )
+                log.info(
+                    "Facebook CDP poll paused for %s during challenge/rate-limit cooldown (%dm left)",
+                    self.account.id,
+                    rem_min,
+                )
+                return []
+
+            if self._is_in_sleep_window(now_dt):
+                self._mark_skipped("paused during sleep hours")
+                log.debug("Facebook CDP poll skipped (%s): quiet sleep window active", self.account.id)
+                return []
+
+            interval = self._poll_interval_seconds()
+            if interval > 0:
+                rem = self._seconds_until_due("next_poll_at", now_ts)
+                if rem > 0:
+                    self._mark_skipped(f"next poll due in {int(rem)}s")
+                    log.debug(
+                        "Facebook CDP poll skipped (%s): throttled (%ds remaining)",
+                        self.account.id,
+                        int(rem),
+                    )
+                    return []
+
         proxy_url = str(self.account.settings.get("proxy_url") or "").strip()
         if proxy_url:
             ok_proxy, proxy_err = check_proxy_reachable(proxy_url)
@@ -542,64 +888,29 @@ class FacebookProfileCDPAdapter(BaseChannelAdapter):
             return []
 
         messages: list[InboundMessage] = []
+        touched_facebook = False
         try:
             owner_uid = self._owner_uid(ctx)
             if not owner_uid:
-                self._record_error("Facebook session logged out (missing c_user cookie)")
+                reason = "Facebook session logged out (missing c_user cookie)"
+                self._record_challenge_backoff(reason)
+                self._record_error(reason)
                 log.error("Facebook CDP %s missing c_user cookie — login required", self.account.id)
                 return []
 
-            page.goto(_NOTIFICATIONS_URL, wait_until="domcontentloaded", timeout=self._page_timeout_ms())
-            page.wait_for_timeout(4000)
-            if self._has_security_challenge(page):
-                self._record_error("Facebook security challenge or logged-out page detected")
-                log.error("Facebook security challenge or logged-out page detected — aborting poll")
-                return []
-
-            raw_links = page.evaluate(_EXTRACT_NOTIF_LINKS_JS) or []
-            max_posts = max(1, min(int(self.account.settings.get("max_notification_posts", 8)), 25))
-            targets = _extract_notification_targets(
-                raw_links,
-                profile_handle=self._profile_handle(),
-                include_groups=bool(self.account.settings.get("include_groups", False)),
-                max_posts=max_posts,
-            )
-
-            owner_names = self._owner_names()
-            owner_handle = self._profile_handle()
-            max_age_hours = float(self.account.settings.get("max_comment_age_hours", 24.0))
-            max_comments_per_post = max(1, min(int(self.account.settings.get("max_comments_per_post", 20)), 50))
-            reply_to_peer_replies = bool(self.account.settings.get("reply_to_nested_peer_replies", False))
-
-            for target in targets:
-                nav_url = target["focus_url"] or target["post_url"]
-                page.goto(nav_url, wait_until="domcontentloaded", timeout=self._page_timeout_ms())
-                page.wait_for_timeout(random.randint(3000, 4500))
-                if self._has_security_challenge(page):
-                    self._record_error("Facebook security challenge or logged-out page detected")
-                    log.error("Facebook security challenge detected while inspecting post — aborting poll")
-                    return messages
-
-                extracted = page.evaluate(_EXTRACT_POST_COMMENTS_JS, target["post_token"]) or {}
-                post_text = str(extracted.get("post_text") or "").strip()[:1000]
-                raw_comments = (extracted.get("comments") or [])[:max_comments_per_post]
-
-                messages.extend(
-                    self._build_messages_from_post_comments(
-                        post_url=target["post_url"],
-                        post_token=target["post_token"],
-                        post_text=post_text,
-                        raw_comments=raw_comments,
-                        owner_names=owner_names,
-                        owner_handle=owner_handle,
-                        owner_uid=owner_uid,
-                        max_age_hours=max_age_hours,
-                        reply_to_peer_replies=reply_to_peer_replies,
-                    )
-                )
+            touched_facebook = True
+            messages.extend(self._poll_notifications(page, owner_uid=owner_uid))
         except Exception as exc:
-            self._record_error(f"Facebook poll failed: {exc}")
+            err_text = f"Facebook poll failed: {exc}"
+            self._record_error(err_text)
             log.warning("Facebook CDP poll failed for %s: %s", self.account.id, exc)
+            err_upper = err_text.upper()
+            if (
+                "ERR_PROXY_CONNECTION_FAILED" not in err_upper
+                and "ERR_SOCKS_CONNECTION_FAILED" not in err_upper
+                and "ERR_TUNNEL_CONNECTION_FAILED" not in err_upper
+            ):
+                self._schedule_next("next_poll_at", self._poll_interval_seconds(), self._now_utc().timestamp())
             return messages
         finally:
             try:
@@ -610,6 +921,108 @@ class FacebookProfileCDPAdapter(BaseChannelAdapter):
                 pw.stop()
             except Exception:
                 pass
+
+        if touched_facebook:
+            end_ts = self._now_utc().timestamp()
+            if not self.last_error:
+                self._clear_challenge_backoff()
+                self._schedule_next("next_poll_at", self._poll_interval_seconds(), end_ts)
+            elif not self._active_challenge_backoff(end_ts):
+                self._schedule_next("next_poll_at", self._poll_interval_seconds(), end_ts)
+        return messages
+
+    def _poll_notifications(self, page: Any, *, owner_uid: str) -> list[InboundMessage]:
+        """Scan `/notifications/` and navigate ONLY to unseen, fresh comment-bearing posts."""
+        messages: list[InboundMessage] = []
+        now_ts = self._now_utc().timestamp()
+
+        resp = page.goto(_NOTIFICATIONS_URL, wait_until="domcontentloaded", timeout=self._page_timeout_ms())
+        page.wait_for_timeout(random.randint(3000, 4500))
+        if self._check_nav_response_or_challenge(page, resp, "notifications"):
+            return []
+
+        raw_links = page.evaluate(_EXTRACT_NOTIF_LINKS_JS) or []
+        max_posts = self._int_setting("max_notification_posts", 8, minimum=1, maximum=25)
+        max_post_navs = self._int_setting("max_post_navigations_per_poll", 3, minimum=1, maximum=10)
+        targets = _extract_notification_targets(
+            raw_links,
+            profile_handle=self._profile_handle(),
+            include_groups=bool(self.account.settings.get("include_groups", False)),
+            max_posts=max_posts,
+        )
+        if not targets:
+            return []
+
+        owner_names = self._owner_names()
+        owner_handle = self._profile_handle()
+        max_age_hours = float(self.account.settings.get("max_comment_age_hours", 24.0))
+        max_comments_per_post = self._int_setting("max_comments_per_post", 20, minimum=1, maximum=50)
+        reply_to_peer_replies = bool(self.account.settings.get("reply_to_nested_peer_replies", False))
+
+        seen_notifs = self._load_json_state("notif_seen")
+        seen_dirty = False
+        navs_done = 0
+
+        for target in targets:
+            notif_sig = _notification_target_signature(target)
+            if notif_sig in seen_notifs:
+                seen_notifs[notif_sig] = now_ts
+                seen_dirty = True
+                continue
+
+            card_age_hours = _extract_fb_notification_age_hours(
+                target.get("notif_text", ""),
+                target.get("age_text", ""),
+            )
+            if max_age_hours > 0 and card_age_hours is not None and card_age_hours > max_age_hours:
+                seen_notifs[notif_sig] = now_ts
+                seen_dirty = True
+                continue
+
+            target_cid = target.get("reply_comment_id") or target.get("comment_id") or ""
+            is_grouped = bool(_GROUPED_NOTIF_RE.search(target.get("notif_text", "")))
+            if target_cid and not is_grouped and self.db.item_exists(self.account.id, f"fb-cdp-{target_cid}"):
+                seen_notifs[notif_sig] = now_ts
+                seen_dirty = True
+                continue
+
+            if navs_done >= max_post_navs:
+                break
+
+            if navs_done > 0:
+                pause_ms = self._inter_page_delay_ms()
+                if pause_ms > 0:
+                    page.wait_for_timeout(pause_ms)
+
+            nav_url = target["focus_url"] or target["post_url"]
+            post_resp = page.goto(nav_url, wait_until="domcontentloaded", timeout=self._page_timeout_ms())
+            navs_done += 1
+            page.wait_for_timeout(random.randint(3000, 4500))
+            if self._check_nav_response_or_challenge(page, post_resp, "post_comments"):
+                break
+
+            extracted = page.evaluate(_EXTRACT_POST_COMMENTS_JS, target["post_token"]) or {}
+            post_text = str(extracted.get("post_text") or "").strip()[:1000]
+            raw_comments = (extracted.get("comments") or [])[:max_comments_per_post]
+
+            messages.extend(
+                self._build_messages_from_post_comments(
+                    post_url=target["post_url"],
+                    post_token=target["post_token"],
+                    post_text=post_text,
+                    raw_comments=raw_comments,
+                    owner_names=owner_names,
+                    owner_handle=owner_handle,
+                    owner_uid=owner_uid,
+                    max_age_hours=max_age_hours,
+                    reply_to_peer_replies=reply_to_peer_replies,
+                )
+            )
+            seen_notifs[notif_sig] = now_ts
+            seen_dirty = True
+
+        if seen_dirty:
+            self._save_json_state("notif_seen", self._prune_seen_map(seen_notifs))
         return messages
 
     def _build_messages_from_post_comments(
@@ -835,11 +1248,10 @@ class FacebookProfileCDPAdapter(BaseChannelAdapter):
             return False
 
         try:
-            page.goto(target_url, wait_until="domcontentloaded", timeout=self._page_timeout_ms())
+            resp = page.goto(target_url, wait_until="domcontentloaded", timeout=self._page_timeout_ms())
             page.wait_for_timeout(4000)
-            if self._has_security_challenge(page):
-                self.last_error = "Facebook zobrazil bezpečnostnú kontrolu (checkpoint/CAPTCHA)"
-                log.warning("Facebook CDP send_reply aborted: security challenge detected")
+            if self._check_nav_response_or_challenge(page, resp, "send_reply"):
+                self.last_error = "Facebook zobrazil bezpečnostnú kontrolu alebo rate limit (checkpoint/429)"
                 return False
 
             art = self._locate_comment_article(page, comment_id=comment_id, reply_comment_id=reply_comment_id)
@@ -892,9 +1304,10 @@ class FacebookProfileCDPAdapter(BaseChannelAdapter):
             page.keyboard.press("Enter")
             page.wait_for_timeout(3000)
 
-            if self._has_security_challenge(page):
+            if self._check_nav_response_or_challenge(page, None, "send_reply_post"):
                 self.last_error = "Facebook zobrazil bezpečnostnú kontrolu po odoslaní odpovede"
                 return False
+            self._clear_challenge_backoff()
             return True
         except Exception as exc:
             self.last_error = f"Facebook odoslanie odpovede zlyhalo: {exc}"
@@ -936,9 +1349,9 @@ class FacebookProfileCDPAdapter(BaseChannelAdapter):
             log.warning("Facebook CDP block_user connection failed: %s", exc)
             return False
         try:
-            page.goto(target_url, wait_until="domcontentloaded", timeout=self._page_timeout_ms())
+            resp = page.goto(target_url, wait_until="domcontentloaded", timeout=self._page_timeout_ms())
             page.wait_for_timeout(3500)
-            if self._has_security_challenge(page):
+            if self._check_nav_response_or_challenge(page, resp, "block_user"):
                 return False
             art = self._locate_comment_article(page, comment_id=comment_id, reply_comment_id=reply_comment_id)
             if art is None:

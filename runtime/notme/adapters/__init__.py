@@ -34,6 +34,7 @@ def build_adapter(
     db: NotMeDB,
     standard: NotMeStandard,
     postiz: PostizCredentialLoader | None = None,
+    runtime_settings: object | None = None,
 ) -> BaseChannelAdapter:
     """Instantiate the appropriate adapter after verifying Tier 0 exclusion."""
     standard.assert_not_tier_zero(account.platform)
@@ -44,8 +45,11 @@ def build_adapter(
             f"Supported: {', '.join(sorted(ADAPTER_REGISTRY))}"
         )
     if cls in (FacebookPageAdapter, InstagramGraphAdapter, NostrAdapter):
-        return cls(account, db, standard, postiz=postiz)  # type: ignore[call-arg]
-    return cls(account, db, standard)
+        adapter: BaseChannelAdapter = cls(account, db, standard, postiz=postiz)  # type: ignore[call-arg]
+    else:
+        adapter = cls(account, db, standard)
+    adapter.runtime_settings = runtime_settings
+    return adapter
 
 
 __all__ = [

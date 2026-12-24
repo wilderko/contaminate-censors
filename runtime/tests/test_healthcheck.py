@@ -274,3 +274,110 @@ def test_healthcheck_shared_cdp_timeout_inherits_sibling_proxy_offline_grace(
         )
     assert rep_probe_up["ok"] is False
     assert [i["id"] for i in rep_probe_up["issues"]] == [fb_acc.id]
+
+
+def test_healthcheck_respects_linkedin_sleep_pause_and_custom_poll_interval(sample_config, db, standard) -> None:
+    import json
+    from notme.config import AccountConfig
+
+    sample_config.runtime.timezone = "Europe/Bratislava"
+    sample_config.runtime.sleep_start_hour = 23
+    sample_config.runtime.sleep_end_hour = 7
+    li_acc = AccountConfig(
+        id="linkedin-personal",
+        name="LinkedIn",
+        group="personal",
+        platform="linkedin_cdp",
+        settings={"poll_interval_seconds": 1800},
+    )
+    fb_acc = AccountConfig(
+        id="fb-personal",
+        name="Facebook",
+        group="personal",
+        platform="facebook_cdp",
+        settings={"poll_interval_seconds": 1800},
+    )
+    sample_config.accounts = [li_acc, fb_acc]
+    adapters = {acc.id: FakeAdapter(acc, db, standard) for acc in sample_config.accounts}
+
+    # Last OK poll at 22:50 Europe/Bratislava (21:50 UTC)
+    last_poll = datetime(2026, 12, 23, 21, 50, tzinfo=timezone.utc)
+    for acc in sample_config.accounts:
+        db.set_state(
+            f"account_health:{acc.id}",
+            json.dumps(
+                {
+                    "account_id": acc.id,
+                    "ok": True,
+                    "last_poll_at": last_poll.isoformat(),
+                    "last_ok_at": last_poll.isoformat(),
+                    "last_error": "",
+                    "last_error_at": "",
+                    "consecutive_errors": 0,
+                }
+            ),
+        )
+
+    # 1) At 03:00 local (02:00 UTC, middle of sleep window): only 10 awake min elapsed -> OK + standby_note!
+    rep_night = evaluate_monitoring_health(
+        sample_config,
+        db,
+        adapters,
+        stale_minutes=45,
+        now=datetime(2026, 12, 24, 2, 0, tzinfo=timezone.utc),
+    )
+    assert rep_night["ok"] is True
+    assert all(a["standby_note"] == "paused during sleep hours" for a in rep_night["accounts"])
+
+    # 2) At 07:30 local (06:30 UTC): 10 + 30 = 40 awake min <= 60 min custom threshold -> STILL OK!
+    rep_wake = evaluate_monitoring_health(
+        sample_config,
+        db,
+        adapters,
+        stale_minutes=45,
+        now=datetime(2026, 12, 24, 6, 30, tzinfo=timezone.utc),
+    )
+    assert rep_wake["ok"] is True
+
+    # 3) At 08:30 local (07:30 UTC): 10 + 90 = 100 awake min > 60 min custom threshold -> MUST alert on both!
+    rep_stale = evaluate_monitoring_health(
+        sample_config,
+        db,
+        adapters,
+        stale_minutes=45,
+        now=datetime(2026, 12, 24, 7, 30, tzinfo=timezone.utc),
+    )
+    assert rep_stale["ok"] is False
+    assert {i["id"] for i in rep_stale["issues"]} == {"linkedin-personal", "fb-personal"}
+    assert all("awake min" in i["reasons"][0] for i in rep_stale["issues"])
+
+
+def test_run_poll_once_preserves_health_state_when_adapter_skips_poll(sample_config, db, standard) -> None:
+    guardrails = GuardrailEngine(sample_config, standard)
+    llm = FakeLLMRouter()
+    retriever = KnowledgeRetriever(db)
+    triage = TriageEngine(sample_config, db, guardrails, llm, retriever)
+    sig = FakeSignalNotifier()
+
+    acc = sample_config.accounts[0]
+    sample_config.accounts = [acc]
+    ad = FakeAdapter(acc, db, standard)
+    rt = {"db": db, "triage": triage, "signal": sig, "adapters": {acc.id: ad}}
+
+    # Record a real failure first
+    db.record_account_poll(acc.id, ok=False, error="previous error")
+
+    def _skipped_poll():
+        ad._clear_error()
+        ad._mark_skipped("next poll due in 600s")
+        return []
+
+    ad.poll = _skipped_poll  # type: ignore[method-assign]
+    summary = run_poll_once(sample_config, rt)
+    assert summary[acc.id] == {"skipped": True, "reason": "next poll due in 600s"}
+
+    # Prior error state MUST NOT be wiped out by a paced skip!
+    st = db.get_account_poll_health(acc.id)
+    assert st is not None
+    assert st["ok"] is False
+    assert st["consecutive_errors"] == 1

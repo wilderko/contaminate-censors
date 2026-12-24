@@ -59,7 +59,13 @@ def _build_runtime(cfg: NotMeConfig) -> dict[str, Any]:
     adapters = {}
     for acc in cfg.accounts:
         if acc.enabled:
-            adapters[acc.id] = build_adapter(acc, db, standard, postiz=postiz)
+            adapters[acc.id] = build_adapter(
+                acc,
+                db,
+                standard,
+                postiz=postiz,
+                runtime_settings=cfg.runtime,
+            )
     return {
         "standard": standard,
         "db": db,
@@ -133,6 +139,7 @@ def run_poll_once(
     *,
     account_filter: str = "",
     lock_wait_timeout: float = 0.0,
+    force: bool = False,
 ) -> dict[str, Any]:
     with acquire_poll_lock(cfg.runtime.db_path, wait_timeout=lock_wait_timeout) as acquired:
         if not acquired:
@@ -153,7 +160,12 @@ def run_poll_once(
                 continue
             ad = adapters[acc.id]
             try:
-                msgs = ad.poll()
+                msgs = ad.poll_forced() if force and hasattr(ad, "poll_forced") else ad.poll()
+                if getattr(ad, "last_poll_skipped", False) and not getattr(ad, "last_error", ""):
+                    reason = str(getattr(ad, "last_skip_reason", "") or "paced")
+                    results[acc.id] = {"skipped": True, "reason": reason}
+                    log.debug("Skipped %s (%s): %s", acc.id, acc.platform, reason)
+                    continue
                 processed = 0
                 for msg in msgs:
                     res = triage.process_message(
@@ -200,11 +212,13 @@ def cmd_poll_once(args: argparse.Namespace) -> int:
     rt = _build_runtime(cfg)
     try:
         wait_timeout = 0.0 if getattr(args, "no_wait", False) else float(getattr(args, "wait_timeout", 120.0))
+        force = bool(getattr(args, "force", False) or getattr(args, "account", ""))
         summary = run_poll_once(
             cfg,
             rt,
             account_filter=args.account or "",
             lock_wait_timeout=wait_timeout,
+            force=force,
         )
         print(json.dumps(summary, indent=2, ensure_ascii=False))
         return 2 if summary.get("_locked") else 0
@@ -411,6 +425,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_once = sub.add_parser("poll-once", help="Run one polling & triage cycle")
     p_once.add_argument("--account", default="", help="Limit to one account_id or group")
+    p_once.add_argument("--force", action="store_true", help="Bypass per-account poll pacing and cooldowns")
     p_once.add_argument("--no-wait", action="store_true", help="Exit immediately if another poll is active")
     p_once.add_argument("--wait-timeout", type=float, default=120.0, help="Seconds to wait for active poll lock")
     p_once.set_defaults(func=cmd_poll_once)

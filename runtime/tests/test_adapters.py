@@ -1628,6 +1628,843 @@ def test_x_cookie_api_xchat_cdp_helpers_and_fallback_on_349(monkeypatch, db, sta
     assert cdp_sent == [("100-200", "Ahoj cez XChat!")]
 
 
+def test_linkedin_low_traffic_pacing_sleep_window_and_subtask_cadence(monkeypatch, db, standard) -> None:
+    from datetime import datetime, timedelta, timezone
+    from notme.adapters.linkedin_cdp import LinkedInCDPAdapter
+    from notme.config import AccountConfig, RuntimeSettings
+
+    acc = AccountConfig(
+        id="li-pace",
+        name="Jana",
+        group="personal",
+        platform="linkedin_cdp",
+        settings={
+            "poll_interval_seconds": 900,
+            "poll_jitter_ratio": 0.0,
+            "comments_poll_interval_seconds": 1800,
+            "invitations_poll_interval_seconds": 3600,
+            "auto_accept_connections": True,
+            "inter_page_delay_min_seconds": 0,
+            "inter_page_delay_max_seconds": 0,
+        },
+    )
+    ad = LinkedInCDPAdapter(acc, db, standard)
+    ad.runtime_settings = RuntimeSettings(
+        timezone="Europe/Bratislava",
+        sleep_start_hour=23,
+        sleep_end_hour=7,
+    )
+
+    # 10:00 UTC == 11:00 Europe/Bratislava (winter, awake)
+    clock = {"now": datetime(2026, 12, 24, 10, 0, tzinfo=timezone.utc)}
+    monkeypatch.setattr(ad, "_now_utc", lambda: clock["now"])
+
+    calls: list[str] = []
+
+    class DummyPage:
+        def wait_for_timeout(self, ms: int) -> None:
+            pass
+
+        def close(self) -> None:
+            pass
+
+    class DummyPW:
+        def stop(self) -> None:
+            pass
+
+    monkeypatch.setattr(ad, "_open_page", lambda: (calls.append("open") or (DummyPW(), None, DummyPage())))
+    monkeypatch.setattr(ad, "_poll_dms", lambda page: (calls.append("dms") or []))
+    monkeypatch.setattr(ad, "_poll_comment_notifications", lambda page, force=False: (calls.append("comments") or []))
+    monkeypatch.setattr(ad, "_accept_connection_invitations", lambda page: (calls.append("invites") or 0))
+
+    # 1) Initial poll runs DMs + comments + invitations
+    ad.poll()
+    assert calls == ["open", "dms", "comments", "invites"]
+    assert ad.last_poll_skipped is False
+
+    # 2) 3 minutes later -> skipped completely WITHOUT opening Chrome!
+    calls.clear()
+    clock["now"] += timedelta(minutes=3)
+    ad.poll()
+    assert calls == []
+    assert ad.last_poll_skipped is True
+    assert "next poll due" in ad.last_skip_reason
+
+    # 3) 16 minutes after initial poll -> DMs ONLY (comments & invites not due yet!)
+    calls.clear()
+    clock["now"] = datetime(2026, 12, 24, 10, 16, tzinfo=timezone.utc)
+    ad.poll()
+    assert calls == ["open", "dms"]
+
+    # 4) 32 minutes after initial poll -> DMs + comments (invites still not due!)
+    calls.clear()
+    clock["now"] = datetime(2026, 12, 24, 10, 32, tzinfo=timezone.utc)
+    ad.poll()
+    assert calls == ["open", "dms", "comments"]
+
+    # 5) 62 minutes after initial poll -> DMs + comments + invitations
+    calls.clear()
+    clock["now"] = datetime(2026, 12, 24, 11, 2, tzinfo=timezone.utc)
+    ad.poll()
+    assert calls == ["open", "dms", "comments", "invites"]
+
+    # 6) During quiet sleep hours (01:30 UTC == 02:30 Europe/Bratislava) -> skipped WITHOUT opening Chrome!
+    calls.clear()
+    clock["now"] = datetime(2026, 12, 25, 1, 30, tzinfo=timezone.utc)
+    ad.poll()
+    assert calls == []
+    assert ad.last_poll_skipped is True
+    assert ad.last_skip_reason == "paused during sleep hours"
+
+    # 7) Manual forced poll bypasses sleep window and pacing!
+    calls.clear()
+    ad.poll_forced()
+    assert calls == ["open", "dms", "comments", "invites"]
+    assert ad.last_poll_skipped is False
+
+
+def test_linkedin_challenge_and_429_abort_immediately_with_exponential_backoff(monkeypatch, db, standard) -> None:
+    from datetime import datetime, timedelta, timezone
+    from notme.adapters.linkedin_cdp import LinkedInCDPAdapter
+    from notme.config import AccountConfig
+
+    acc = AccountConfig(
+        id="li-429",
+        name="Jana",
+        group="personal",
+        platform="linkedin_cdp",
+        settings={
+            "poll_interval_seconds": 900,
+            "poll_jitter_ratio": 0.0,
+            "challenge_cooldown_seconds": 3600,
+            "max_challenge_cooldown_seconds": 86400,
+            "auto_accept_connections": True,
+            "inter_page_delay_min_seconds": 0,
+            "inter_page_delay_max_seconds": 0,
+        },
+    )
+    ad = LinkedInCDPAdapter(acc, db, standard)
+    clock = {"now": datetime(2026, 12, 24, 10, 0, tzinfo=timezone.utc)}
+    monkeypatch.setattr(ad, "_now_utc", lambda: clock["now"])
+
+    status_box = {"status": 429}
+    opens = {"count": 0}
+    subtasks: list[str] = []
+
+    class FakeResp:
+        def __init__(self, status: int):
+            self.status = status
+
+    class FakePage:
+        url = "https://www.linkedin.com/messaging/"
+
+        def goto(self, url: str, **kw):
+            self.url = url
+            return FakeResp(status_box["status"])
+
+        def wait_for_timeout(self, ms: int) -> None:
+            pass
+
+        def evaluate(self, script: str, *args):
+            return []
+
+        def locator(self, sel: str):
+            class _Empty:
+                def count(self) -> int:
+                    return 0
+            return _Empty()
+
+        def close(self) -> None:
+            pass
+
+    class DummyPW:
+        def stop(self) -> None:
+            pass
+
+    def _open():
+        opens["count"] += 1
+        return DummyPW(), None, FakePage()
+
+    monkeypatch.setattr(ad, "_open_page", _open)
+    monkeypatch.setattr(ad, "_poll_comment_notifications", lambda page, force=False: (subtasks.append("comments") or []))
+    monkeypatch.setattr(ad, "_accept_connection_invitations", lambda page: (subtasks.append("invites") or 0))
+
+    # 1) HTTP 429 on /messaging/ -> aborts IMMEDIATELY (does NOT touch comments or invitations!)
+    ad.poll()
+    assert opens["count"] == 1
+    assert subtasks == []
+    assert "429" in ad.last_error
+
+    # 2) 10 minutes later -> cooldown active -> does NOT open Chrome at all, still exposes error for healthcheck!
+    clock["now"] += timedelta(minutes=10)
+    ad.poll()
+    assert opens["count"] == 1
+    assert "cooldown active" in ad.last_error
+
+    # 3) After 61 minutes (1st cooldown expired), LinkedIn returns 999 -> 2nd strike doubles cooldown to 2h!
+    clock["now"] += timedelta(minutes=51)
+    status_box["status"] = 999
+    ad.poll()
+    assert opens["count"] == 2
+    assert "999" in ad.last_error
+
+    # 90 minutes later (within doubled 120-min cooldown) -> still paused!
+    clock["now"] += timedelta(minutes=90)
+    ad.poll()
+    assert opens["count"] == 2
+    assert "cooldown active" in ad.last_error
+
+    # 4) User unblocks account and runs manual forced poll -> succeeds and clears backoff!
+    status_box["status"] = 200
+    ad.poll_forced()
+    assert opens["count"] == 3
+    assert ad.last_error == ""
+    assert subtasks == ["comments", "invites"]
+    assert ad._active_challenge_backoff(clock["now"].timestamp()) is None
+
+
+def test_linkedin_dm_sidebar_seen_cache_avoids_redundant_clicks(db, standard) -> None:
+    from notme.adapters.linkedin_cdp import LinkedInCDPAdapter
+    from notme.config import AccountConfig
+
+    acc = AccountConfig(
+        id="li-dm-cache",
+        name="Jana Nováková",
+        group="personal",
+        platform="linkedin_cdp",
+        handle="jananovakova",
+        settings={
+            "owner_name": "Jana Nováková",
+            "max_dm_threads": 10,
+            "max_dm_clicks_per_poll": 2,
+            "inter_page_delay_min_seconds": 0,
+            "inter_page_delay_max_seconds": 0,
+        },
+    )
+    ad = LinkedInCDPAdapter(acc, db, standard)
+
+    sidebar_cards = [
+        {
+            "index": 0,
+            "raw_text": "Alice\n10:01 AM\nAhoj Alice tu",
+            "sender": "Alice",
+            "snippet": "Ahoj Alice tu",
+            "time_text": "10:01 AM",
+            "unread_count": 1,
+            "is_active": True,
+        },
+        {
+            "index": 1,
+            "raw_text": "Bob\n10:00 AM\nAhoj Bob tu",
+            "sender": "Bob",
+            "snippet": "Ahoj Bob tu",
+            "time_text": "10:00 AM",
+            "unread_count": 1,
+            "is_active": False,
+        },
+        {
+            "index": 2,
+            "raw_text": "Charlie\n9:55 AM\nAhoj Charlie tu",
+            "sender": "Charlie",
+            "snippet": "Ahoj Charlie tu",
+            "time_text": "9:55 AM",
+            "unread_count": 0,
+            "is_active": False,
+        },
+        {
+            "index": 3,
+            "raw_text": "Dana\n9:50 AM\nAhoj Dana tu",
+            "sender": "Dana",
+            "snippet": "Ahoj Dana tu",
+            "time_text": "9:50 AM",
+            "unread_count": 0,
+            "is_active": False,
+        },
+    ]
+
+    thread_events = {
+        0: [
+            {
+                "has_listitem": True,
+                "is_other_class": True,
+                "event_urn": "urn:li:msg_message:(urn:li:fsd_profile:OWNER,alice-1)",
+                "sender": "Alice",
+                "sender_href": "https://www.linkedin.com/in/alice",
+                "timestamp": "10:01 AM",
+                "body": "Ahoj Alice tu",
+            }
+        ],
+        1: [
+            {
+                "has_listitem": True,
+                "is_other_class": True,
+                "event_urn": "urn:li:msg_message:(urn:li:fsd_profile:OWNER,bob-1)",
+                "sender": "Bob",
+                "sender_href": "https://www.linkedin.com/in/bob",
+                "timestamp": "10:00 AM",
+                "body": "Ahoj Bob tu",
+            }
+        ],
+        2: [
+            {
+                "has_listitem": True,
+                "is_other_class": True,
+                "event_urn": "urn:li:msg_message:(urn:li:fsd_profile:OWNER,charlie-1)",
+                "sender": "Charlie",
+                "sender_href": "https://www.linkedin.com/in/charlie",
+                "timestamp": "9:55 AM",
+                "body": "Ahoj Charlie tu",
+            }
+        ],
+        3: [
+            {
+                "has_listitem": True,
+                "is_other_class": True,
+                "event_urn": "urn:li:msg_message:(urn:li:fsd_profile:OWNER,dana-1)",
+                "sender": "Dana",
+                "sender_href": "https://www.linkedin.com/in/dana",
+                "timestamp": "9:50 AM",
+                "body": "Ahoj Dana tu",
+            }
+        ],
+    }
+
+    clicks: list[int] = []
+
+    class FakeDMPage:
+        url = "https://www.linkedin.com/messaging/thread/0/"
+        active_idx = 0
+
+        def goto(self, url: str, **kw):
+            self.active_idx = 0
+            self.url = "https://www.linkedin.com/messaging/thread/0/"
+            return None
+
+        def wait_for_timeout(self, ms: int) -> None:
+            pass
+
+        def evaluate(self, script: str, *args):
+            if "msg-conversation-listitem" in script:
+                return [dict(c) for c in sidebar_cards]
+            if "msg-s-message-list__event" in script:
+                return list(thread_events[self.active_idx])
+            return []
+
+        def locator(self, sel: str):
+            page_ref = self
+
+            class _Items:
+                def count(self) -> int:
+                    return 0
+
+                @property
+                def first(self):
+                    return self
+
+                def nth(self, idx: int):
+                    class _Card:
+                        def click(self, timeout: int = 4000) -> None:
+                            clicks.append(idx)
+                            page_ref.active_idx = idx
+                            page_ref.url = f"https://www.linkedin.com/messaging/thread/{idx}/"
+                            sidebar_cards[idx]["unread_count"] = 0
+
+                    return _Card()
+
+            return _Items()
+
+    page = FakeDMPage()
+
+    # Poll 1: Card 0 read without clicking (already active!); cards 1 & 2 clicked (cap=2); card 3 deferred!
+    msgs1 = ad._poll_dms(page)
+    assert [m.author_name for m in msgs1] == ["Alice", "Bob", "Charlie"]
+    assert clicks == [1, 2]
+
+    # Poll 2: Cards 0, 1, 2 skipped with ZERO clicks; only deferred card 3 is clicked!
+    clicks.clear()
+    msgs2 = ad._poll_dms(page)
+    assert [m.author_name for m in msgs2] == ["Dana"]
+    assert clicks == [3]
+
+    # Poll 3: Inbox unchanged -> ZERO clicks total!
+    clicks.clear()
+    msgs3 = ad._poll_dms(page)
+    assert msgs3 == []
+    assert clicks == []
+
+    # Poll 4: Bob sends a new message -> ONLY Bob's card (idx 1) is clicked!
+    sidebar_cards[1]["snippet"] = "Nová správa od Boba"
+    sidebar_cards[1]["raw_text"] = "Bob\n10:20 AM\nNová správa od Boba"
+    sidebar_cards[1]["time_text"] = "10:20 AM"
+    sidebar_cards[1]["unread_count"] = 1
+    thread_events[1].append(
+        {
+            "has_listitem": True,
+            "is_other_class": True,
+            "event_urn": "urn:li:msg_message:(urn:li:fsd_profile:OWNER,bob-2)",
+            "sender": "Bob",
+            "sender_href": "https://www.linkedin.com/in/bob",
+            "timestamp": "10:20 AM",
+            "body": "Nová správa od Boba",
+        }
+    )
+    clicks.clear()
+    msgs4 = ad._poll_dms(page)
+    assert [m.text for m in msgs4] == ["Nová správa od Boba"]
+    assert clicks == [1]
+
+
+def test_linkedin_comment_notifications_cache_age_filter_and_post_dedup(db, standard) -> None:
+    from notme.adapters.linkedin_cdp import (
+        LinkedInCDPAdapter,
+        _extract_notification_age_hours,
+        _notification_target_signature,
+    )
+    from notme.config import AccountConfig
+
+    # 1) Trailing age parser ignores mid-sentence tokens like "5d ago" and parses actual trailing "10m"
+    assert abs((_extract_notification_age_hours("Alice commented on your post: tried 5d ago! 10m") or 0) - (10 / 60)) < 0.01
+    assert _extract_notification_age_hours("Bob commented on your post. Old note 5d") == 120.0
+    assert _extract_notification_age_hours("Charlie commented on your post. Fresh", "2h") == 2.0
+
+    # 2) Notification signature is invariant to relative age drift ("5m" -> "13h") but changes on grouped count bump
+    t_5m = {
+        "activity_urn": "urn:li:activity:7002",
+        "post_url": "https://www.linkedin.com/feed/update/urn:li:activity:7002/",
+        "comment_id": "8001",
+        "reply_id": "",
+        "notif_text": "Alice and 2 others commented on your post. Super článok! 5m",
+    }
+    t_13h = {**t_5m, "notif_text": "Alice and 2 others commented on your post. Super článok! 13h"}
+    t_more = {**t_5m, "notif_text": "Alice and 3 others commented on your post. Super článok! 2m"}
+    assert _notification_target_signature(t_5m) == _notification_target_signature(t_13h)
+    assert _notification_target_signature(t_5m) != _notification_target_signature(t_more)
+
+    # 3) Full _poll_comment_notifications caching, old-card skipping, and same-post deduplication
+    acc = AccountConfig(
+        id="li-cmt-cache",
+        name="Jana Nováková",
+        group="personal",
+        platform="linkedin_cdp",
+        handle="jananovakova",
+        settings={
+            "owner_name": "Jana Nováková",
+            "max_comment_age_hours": 48.0,
+            "max_post_navigations_per_poll": 3,
+            "mentions_poll_interval_seconds": 7200,
+            "inter_page_delay_min_seconds": 0,
+            "inter_page_delay_max_seconds": 0,
+        },
+    )
+    ad = LinkedInCDPAdapter(acc, db, standard)
+
+    notif_cards = [
+        # Two unseen notifications on the SAME post 7002 -> must navigate to 7002 ONLY ONCE!
+        {
+            "text": "Alice commented on your post. Prvý komentár! 5m",
+            "age_text": "5m",
+            "hrefs": ["https://www.linkedin.com/feed/update/urn:li:activity:7002/?commentUrn=urn%3Ali%3Acomment%3A8001"],
+        },
+        {
+            "text": "Bob commented on your post. Druhý komentár! 4m",
+            "age_text": "4m",
+            "hrefs": ["https://www.linkedin.com/feed/update/urn:li:activity:7002/?commentUrn=urn%3Ali%3Acomment%3A8002"],
+        },
+        # Old notification (5d > 48h) -> MUST be skipped BEFORE page.goto()!
+        {
+            "text": "Old User commented on your post. Starý komentár 5d",
+            "age_text": "5d",
+            "hrefs": ["https://www.linkedin.com/feed/update/urn:li:activity:7099/?commentUrn=urn%3Ali%3Acomment%3A8099"],
+        },
+    ]
+    post_comments = [
+        {
+            "component_key": "replaceableComment_urn:li:comment:(activity:7002,8001)",
+            "author_name": "Alice",
+            "author_url": "https://www.linkedin.com/in/alice/",
+            "header_text": "Alice 1st 5m",
+            "body": "Prvý komentár!",
+            "body_x": 440,
+        },
+        {
+            "component_key": "replaceableComment_urn:li:comment:(activity:7002,8002)",
+            "author_name": "Bob",
+            "author_url": "https://www.linkedin.com/in/bob/",
+            "header_text": "Bob 1st 4m",
+            "body": "Druhý komentár!",
+            "body_x": 440,
+        },
+    ]
+
+    navigated_urls: list[str] = []
+
+    class FakeNotifPage:
+        url = ""
+
+        def goto(self, url: str, **kw):
+            self.url = url
+            navigated_urls.append(url)
+            return None
+
+        def wait_for_timeout(self, ms: int) -> None:
+            pass
+
+        def locator(self, sel: str):
+            class _Empty:
+                def count(self) -> int:
+                    return 0
+            return _Empty()
+
+        def evaluate(self, script: str, *args):
+            if "/feed/update/" in script and "anchors" in script:
+                return [dict(c) for c in notif_cards]
+            if "replaceableComment_" in script:
+                return {"post_text": "Test post", "comments": list(post_comments)}
+            return []
+
+    page = FakeNotifPage()
+
+    # Poll 1: visits notifications + post 7002 ONCE (NOT twice, and NEVER visits old post 7099!)
+    msgs1 = ad._poll_comment_notifications(page)
+    assert [m.external_id for m in msgs1] == ["li-cmt-8001", "li-cmt-8002"]
+    post_navs_1 = [u for u in navigated_urls if "/feed/update/" in u]
+    assert len(post_navs_1) == 1
+    assert "7002" in post_navs_1[0]
+
+    # Poll 2: relative timestamps age ("5m" -> "2h"), NO new comments -> ZERO post navigations!
+    navigated_urls.clear()
+    notif_cards[0]["text"] = "Alice commented on your post. Prvý komentár! 2h"
+    notif_cards[0]["age_text"] = "2h"
+    notif_cards[1]["text"] = "Bob commented on your post. Druhý komentár! 2h"
+    notif_cards[1]["age_text"] = "2h"
+    msgs2 = ad._poll_comment_notifications(page)
+    assert msgs2 == []
+    assert [u for u in navigated_urls if "/feed/update/" in u] == []
+
+    # Poll 3: new grouped notification arrives -> visits 7002 ONCE and picks up comment 8003!
+    navigated_urls.clear()
+    notif_cards[0]["text"] = "Alice and 2 others commented on your post. 1m"
+    notif_cards[0]["age_text"] = "1m"
+    post_comments.append(
+        {
+            "component_key": "replaceableComment_urn:li:comment:(activity:7002,8003)",
+            "author_name": "Charlie",
+            "author_url": "https://www.linkedin.com/in/charlie/",
+            "header_text": "Charlie 2nd 1m",
+            "body": "Úplne nový komentár!",
+            "body_x": 440,
+        }
+    )
+    msgs3 = ad._poll_comment_notifications(page)
+    assert "li-cmt-8003" in [m.external_id for m in msgs3]
+    assert len([u for u in navigated_urls if "/feed/update/" in u]) == 1
+
+    # Poll 4: empty my_posts_all notifications -> general /notifications/ fallback runs ONCE, then rate-limited!
+    notif_cards.clear()
+    navigated_urls.clear()
+    ad._poll_comment_notifications(page)
+    assert navigated_urls == [
+        "https://www.linkedin.com/notifications/?filter=my_posts_all",
+        "https://www.linkedin.com/notifications/",
+    ]
+    navigated_urls.clear()
+    ad._poll_comment_notifications(page)
+    assert navigated_urls == [
+        "https://www.linkedin.com/notifications/?filter=my_posts_all",
+    ]
+
+
+def test_facebook_cdp_low_traffic_pacing_sleep_window_and_429_backoff(monkeypatch, db, standard) -> None:
+    from datetime import datetime, timedelta, timezone
+    from notme.adapters.facebook_cdp import FacebookProfileCDPAdapter
+    from notme.config import AccountConfig, RuntimeSettings
+
+    acc = AccountConfig(
+        id="fb-pace",
+        name="Jana Nováková",
+        group="personal",
+        platform="facebook_cdp",
+        handle="jananovakova",
+        settings={
+            "owner_name": "Jana Nováková",
+            "owner_uid": "555000111",
+            "poll_interval_seconds": 900,
+            "poll_jitter_ratio": 0.0,
+            "challenge_cooldown_seconds": 3600,
+            "max_challenge_cooldown_seconds": 86400,
+            "inter_page_delay_min_seconds": 0,
+            "inter_page_delay_max_seconds": 0,
+        },
+    )
+    ad = FacebookProfileCDPAdapter(acc, db, standard)
+    ad.runtime_settings = RuntimeSettings(
+        timezone="Europe/Bratislava",
+        sleep_start_hour=23,
+        sleep_end_hour=7,
+    )
+
+    clock = {"now": datetime(2026, 12, 24, 10, 0, tzinfo=timezone.utc)}
+    monkeypatch.setattr(ad, "_now_utc", lambda: clock["now"])
+
+    status_box = {"status": 200}
+    opens = {"count": 0}
+
+    class FakeResp:
+        def __init__(self, status: int):
+            self.status = status
+
+    class FakeFBPage:
+        url = "https://www.facebook.com/notifications/"
+
+        def goto(self, url: str, **kw):
+            self.url = url
+            return FakeResp(status_box["status"])
+
+        def wait_for_timeout(self, ms: int) -> None:
+            pass
+
+        def evaluate(self, script: str, *args):
+            return []
+
+        def locator(self, sel: str):
+            class _Empty:
+                def count(self) -> int:
+                    return 0
+            return _Empty()
+
+        def close(self) -> None:
+            pass
+
+    class DummyPW:
+        def stop(self) -> None:
+            pass
+
+    def _open():
+        opens["count"] += 1
+        return DummyPW(), None, None, FakeFBPage()
+
+    monkeypatch.setattr(ad, "_open_page", _open)
+
+    # 1) Initial poll runs normally
+    ad.poll()
+    assert opens["count"] == 1
+    assert ad.last_poll_skipped is False
+    assert ad.last_error == ""
+
+    # 2) 3 minutes later -> skipped WITHOUT opening Chrome!
+    clock["now"] += timedelta(minutes=3)
+    ad.poll()
+    assert opens["count"] == 1
+    assert ad.last_poll_skipped is True
+    assert "next poll due" in ad.last_skip_reason
+
+    # 3) 16 minutes after initial poll -> runs again
+    clock["now"] = datetime(2026, 12, 24, 10, 16, tzinfo=timezone.utc)
+    ad.poll()
+    assert opens["count"] == 2
+    assert ad.last_poll_skipped is False
+
+    # 4) Quiet sleep hours (01:30 UTC == 02:30 Europe/Bratislava) -> skipped WITHOUT opening Chrome!
+    clock["now"] = datetime(2026, 12, 25, 1, 30, tzinfo=timezone.utc)
+    ad.poll()
+    assert opens["count"] == 2
+    assert ad.last_poll_skipped is True
+    assert ad.last_skip_reason == "paused during sleep hours"
+
+    # 5) HTTP 429 on forced poll triggers exponential backoff cooldown
+    status_box["status"] = 429
+    ad.poll_forced()
+    assert opens["count"] == 3
+    assert "429" in ad.last_error
+
+    # Next daytime automatic poll 10m later stays paused during cooldown (still reports error!)
+    clock["now"] = datetime(2026, 12, 25, 1, 40, tzinfo=timezone.utc)
+    ad.poll()
+    assert opens["count"] == 3
+    assert "cooldown active" in ad.last_error
+
+    # After 1st 60m cooldown expires -> 2nd strike doubles cooldown to 120m!
+    clock["now"] = datetime(2026, 12, 25, 9, 0, tzinfo=timezone.utc)
+    ad.poll()
+    assert opens["count"] == 4
+    assert "429" in ad.last_error
+
+    clock["now"] = datetime(2026, 12, 25, 10, 30, tzinfo=timezone.utc)
+    ad.poll()
+    assert opens["count"] == 4
+    assert "cooldown active" in ad.last_error
+
+    # 6) Manual forced poll after recovery succeeds and clears backoff!
+    status_box["status"] = 200
+    ad.poll_forced()
+    assert opens["count"] == 5
+    assert ad.last_error == ""
+    assert ad._active_challenge_backoff(clock["now"].timestamp()) is None
+
+
+def test_facebook_cdp_notification_cache_age_filter_and_nav_cap(db, standard) -> None:
+    from notme.adapters.facebook_cdp import (
+        FacebookProfileCDPAdapter,
+        _extract_fb_notification_age_hours,
+        _notification_target_signature,
+    )
+    from notme.config import AccountConfig
+
+    # 1) Trailing age parser ignores mid-sentence tokens ("5d ago") and reads actual trailing timestamp
+    assert abs((_extract_fb_notification_age_hours("Alice commented on your post: tried 5d ago! 10m") or 0) - (10 / 60)) < 0.01
+    assert _extract_fb_notification_age_hours("Bob commented on your post. 3d") == 72.0
+    assert _extract_fb_notification_age_hours("Peter komentoval váš príspevok. pred 3 dňami") == 72.0
+    assert _extract_fb_notification_age_hours("Dana commented on your post", "2 hours ago") == 2.0
+
+    # 2) Signature is invariant to relative age drift across EN/SK formats, changes on grouped count bump
+    t_5m = {
+        "post_token": "pfbid0AAA",
+        "post_url": "https://www.facebook.com/jananovakova/posts/pfbid0AAA",
+        "comment_id": "1001",
+        "reply_comment_id": "",
+        "notif_text": "Alice and 3 others commented on your post. 5m",
+    }
+    t_2h = {**t_5m, "notif_text": "Alice and 3 others commented on your post · 2 hours ago"}
+    t_yest = {**t_5m, "notif_text": "Alice and 3 others commented on your post. Yesterday"}
+    t_more = {**t_5m, "notif_text": "Alice and 4 others commented on your post. Just now"}
+    assert _notification_target_signature(t_5m) == _notification_target_signature(t_2h)
+    assert _notification_target_signature(t_5m) == _notification_target_signature(t_yest)
+    assert _notification_target_signature(t_5m) != _notification_target_signature(t_more)
+
+    t_sk_1 = {**t_5m, "notif_text": "Peter komentoval váš príspevok. pred 15 minútami"}
+    t_sk_2 = {**t_5m, "notif_text": "Peter komentoval váš príspevok. pred 2 hodinami"}
+    assert _notification_target_signature(t_sk_1) == _notification_target_signature(t_sk_2)
+
+    # 3) Full _poll_notifications: old-card pre-filter, max_post_navigations_per_poll cap, and seen cache
+    acc = AccountConfig(
+        id="fb-notif-cache",
+        name="Jana Nováková",
+        group="personal",
+        platform="facebook_cdp",
+        handle="jananovakova",
+        settings={
+            "owner_name": "Jana Nováková",
+            "owner_uid": "555000111",
+            "max_comment_age_hours": 24.0,
+            "max_post_navigations_per_poll": 1,
+            "inter_page_delay_min_seconds": 0,
+            "inter_page_delay_max_seconds": 0,
+        },
+    )
+    ad = FacebookProfileCDPAdapter(acc, db, standard)
+
+    raw_notifs = [
+        {
+            "href": "https://www.facebook.com/jananovakova/posts/pfbid0OLD?comment_id=9001&notif_t=feed_comment",
+            "text": "Old Reader commented on your post. 3d",
+            "age_text": "3d",
+        },
+        {
+            "href": "https://www.facebook.com/jananovakova/posts/pfbid0AAA?comment_id=1001&notif_t=feed_comment",
+            "text": "Alice and 3 others commented on your post. 5m",
+            "age_text": "5m",
+        },
+        {
+            "href": "https://www.facebook.com/jananovakova/posts/pfbid0BBB?comment_id=2001&notif_t=feed_comment",
+            "text": "Bob commented on your post. 8m",
+            "age_text": "8m",
+        },
+    ]
+
+    comments_by_token = {
+        "pfbid0AAA": [
+            {
+                "aria": "Comment by Alice 5m",
+                "permalink": "https://www.facebook.com/jananovakova/posts/pfbid0AAA?comment_id=1001",
+                "age_text": "5m",
+                "author_name": "Alice",
+                "author_url": "https://www.facebook.com/alice",
+                "body": "Skvelý príspevok!",
+            }
+        ],
+        "pfbid0BBB": [
+            {
+                "aria": "Comment by Bob 8m",
+                "permalink": "https://www.facebook.com/jananovakova/posts/pfbid0BBB?comment_id=2001",
+                "age_text": "8m",
+                "author_name": "Bob",
+                "author_url": "https://www.facebook.com/bob",
+                "body": "Ako to nastaviť?",
+            }
+        ],
+    }
+
+    navigated_urls: list[str] = []
+
+    class FakeFBNotifPage:
+        url = ""
+
+        def goto(self, url: str, **kw):
+            self.url = url
+            navigated_urls.append(url)
+            return None
+
+        def wait_for_timeout(self, ms: int) -> None:
+            pass
+
+        def locator(self, sel: str):
+            class _Empty:
+                def count(self) -> int:
+                    return 0
+            return _Empty()
+
+        def evaluate(self, script: str, *args):
+            if "notif_t=" in script:
+                return [dict(x) for x in raw_notifs]
+            token = args[0] if args else ""
+            return {"post_text": f"Post {token}", "comments": list(comments_by_token.get(token, []))}
+
+    page = FakeFBNotifPage()
+
+    # Poll 1: skips pfbid0OLD (3d > 24h) before navigating, opens pfbid0AAA ONLY (cap=1), defers pfbid0BBB!
+    msgs1 = ad._poll_notifications(page, owner_uid="555000111")
+    assert [m.external_id for m in msgs1] == ["fb-cdp-1001"]
+    post_navs_1 = [u for u in navigated_urls if "/posts/" in u]
+    assert len(post_navs_1) == 1
+    assert "pfbid0AAA" in post_navs_1[0]
+
+    # Poll 2: pfbid0AAA aged ("5m" -> "2 hours ago") -> skipped! Deferred pfbid0BBB is opened ONCE!
+    navigated_urls.clear()
+    raw_notifs[1]["text"] = "Alice and 3 others commented on your post. 2 hours ago"
+    raw_notifs[1]["age_text"] = "2 hours ago"
+    msgs2 = ad._poll_notifications(page, owner_uid="555000111")
+    assert [m.external_id for m in msgs2] == ["fb-cdp-2001"]
+    post_navs_2 = [u for u in navigated_urls if "/posts/" in u]
+    assert len(post_navs_2) == 1
+    assert "pfbid0BBB" in post_navs_2[0]
+
+    # Poll 3: all notifications already seen -> ZERO post navigations!
+    navigated_urls.clear()
+    msgs3 = ad._poll_notifications(page, owner_uid="555000111")
+    assert msgs3 == []
+    assert [u for u in navigated_urls if "/posts/" in u] == []
+
+    # Poll 4: new comment bumps grouped count ("3 others" -> "4 others") -> visits pfbid0AAA ONCE!
+    navigated_urls.clear()
+    raw_notifs[1]["text"] = "Alice and 4 others commented on your post. 1m"
+    raw_notifs[1]["age_text"] = "1m"
+    comments_by_token["pfbid0AAA"].append(
+        {
+            "aria": "Comment by Charlie 1m",
+            "permalink": "https://www.facebook.com/jananovakova/posts/pfbid0AAA?comment_id=1002",
+            "age_text": "1m",
+            "author_name": "Charlie",
+            "author_url": "https://www.facebook.com/charlie",
+            "body": "Ďalšia otázka!",
+        }
+    )
+    msgs4 = ad._poll_notifications(page, owner_uid="555000111")
+    assert "fb-cdp-1002" in [m.external_id for m in msgs4]
+    assert len([u for u in navigated_urls if "/posts/" in u]) == 1
+
+
+
+
 
 
 
