@@ -25,9 +25,11 @@ from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 
 from ..adapters import BaseChannelAdapter, PostizCredentialLoader, build_adapter
+from ..adapters.base import sanitize_error_text
 from ..config import NotMeConfig
 from ..db import NotMeDB
 from ..guardrails import GuardrailEngine
+from ..healthcheck import is_proxy_offline_error
 from ..knowledge import KnowledgeIndexer, KnowledgeRetriever
 from ..learning import LearningEngine
 from ..llm import LLMRouter
@@ -492,7 +494,30 @@ def create_web_app(
             return RedirectResponse(url=f"{base}/login", status_code=303)
         logs = db_inst.list_audit_log(limit=150)
         kb_stats = db_inst.kb_stats()
-        health = await asyncio.to_thread(lambda: [ad.health() for ad in adapter_map.values()])
+
+        def _collect_channel_health() -> list[dict[str, Any]]:
+            rows: list[dict[str, Any]] = []
+            for acc_id, ad in adapter_map.items():
+                h = dict(ad.health())
+                poll_state = db_inst.get_account_poll_health(acc_id)
+                if poll_state:
+                    h["last_ok_at"] = str(poll_state.get("last_ok_at") or "")
+                    h["last_poll_at"] = str(poll_state.get("last_poll_at") or "")
+                    if h.get("ok") and not poll_state.get("ok"):
+                        last_err = str(poll_state.get("last_error") or "poll error").strip()
+                        consec = int(poll_state.get("consecutive_errors") or 0)
+                        suffix = f" ({consec}×)" if consec > 1 else ""
+                        short_err = (last_err[:68] + "…") if len(last_err) > 69 else last_err
+                        h["ok"] = False
+                        h["detail"] = f"{short_err}{suffix}"
+                        h["full_detail"] = f"{last_err}{suffix}"
+                        h["standby"] = is_proxy_offline_error(last_err)
+                if not h.get("ok") and not h.get("detail"):
+                    h["detail"] = str(h.get("error") or "offline")
+                rows.append(h)
+            return rows
+
+        health = await asyncio.to_thread(_collect_channel_health)
         mode = db_inst.get_runtime_mode(config.runtime.mode).value
         providers = [f"{p.name} ({p.model})" for p in llm_inst.available_providers()]
         return templates.TemplateResponse(
@@ -742,6 +767,12 @@ def create_web_app(
             try:
                 poll_fn = ad.poll_forced if hasattr(ad, "poll_forced") else ad.poll
                 msgs = await asyncio.to_thread(poll_fn)
+                if getattr(ad, "last_poll_skipped", False) and not getattr(ad, "last_error", ""):
+                    summary[acc.id] = {
+                        "skipped": True,
+                        "reason": str(getattr(ad, "last_skip_reason", "") or "paced"),
+                    }
+                    continue
                 processed = 0
                 for msg in msgs:
                     res = await asyncio.to_thread(
@@ -753,9 +784,17 @@ def create_web_app(
                     )
                     if not res.get("skipped"):
                         processed += 1
-                summary[acc.id] = {"fetched": len(msgs), "processed": processed}
+                if getattr(ad, "last_error", ""):
+                    err_text = sanitize_error_text(ad.last_error)
+                    db_inst.record_account_poll(acc.id, ok=False, error=err_text)
+                    summary[acc.id] = {"fetched": len(msgs), "processed": processed, "error": err_text}
+                else:
+                    db_inst.record_account_poll(acc.id, ok=True)
+                    summary[acc.id] = {"fetched": len(msgs), "processed": processed}
             except Exception as exc:
-                summary[acc.id] = {"error": str(exc)}
+                err_text = sanitize_error_text(str(exc))
+                db_inst.record_account_poll(acc.id, ok=False, error=err_text)
+                summary[acc.id] = {"error": err_text}
         db_inst.log_audit("owner", "manual_poll", summary=f"Manual poll completed: {summary}")
         return JSONResponse({"ok": True, "summary": summary})
 

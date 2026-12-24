@@ -188,7 +188,15 @@
       pollBtn.textContent = 'Kontrolujem kanály...';
       try {
         const res = await apiPost('/api/poll-now', {});
-        showToast(`Poll hotový: ${JSON.stringify(res.summary)}`);
+        const summary = res.summary || {};
+        const errors = Object.entries(summary)
+          .filter(([, info]) => info && info.error)
+          .map(([id, info]) => `${id}: ${info.error}`);
+        if (errors.length > 0) {
+          showToast(`Poll dokončený s chybami — ${errors.join(' | ')}`, true);
+        } else {
+          showToast(`Poll hotový: ${JSON.stringify(summary)}`);
+        }
         setTimeout(() => window.location.reload(), 1500);
       } catch (err) {
         showToast(`Poll zlyhal: ${err.message}`, true);

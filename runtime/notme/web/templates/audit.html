@@ -20,9 +20,9 @@
             <td>{{ h.platform }}</td>
             <td>
               {% if h.ok %}
-              <span class="pill pill-ok">OK</span>
+              <span class="pill pill-ok"{% if h.last_ok_at %} title="Posledný OK poll: {{ h.last_ok_at[:19] }} UTC"{% endif %}>OK</span>
               {% else %}
-              <span class="pill pill-warn">{{ h.detail or 'offline' }}</span>
+              <span class="pill pill-warn" title="{{ h.full_detail or h.detail or 'offline' }}">{{ h.detail or 'offline' }}</span>
               {% endif %}
             </td>
           </tr>

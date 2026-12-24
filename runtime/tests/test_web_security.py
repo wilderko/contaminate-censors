@@ -444,3 +444,49 @@ def test_passkey_registration_login_replay_origin_and_sign_count(
     assert r_bad_login.status_code == 401
     assert "clientDataJSON" in r_bad_login.json()["detail"]
 
+
+def test_audit_health_surfaces_poll_errors_and_manual_poll_updates_health(
+    monkeypatch, sample_config, db, standard
+) -> None:
+    client, adapters = _make_client(monkeypatch, sample_config, db, standard)
+    csrf = _login(client)
+    target = sample_config.accounts[0]
+
+    # 1. Live transport health is OK, but last poll recorded a session challenge error -> MUST render pill-warn!
+    db.record_account_poll(target.id, ok=False, error="LinkedIn security challenge or logged-out page detected")
+    db.record_account_poll(target.id, ok=False, error="LinkedIn security challenge or logged-out page detected")
+    audit_fail = client.get("/socials/audit")
+    assert audit_fail.status_code == 200
+    assert "pill-warn" in audit_fail.text
+    assert "LinkedIn security challenge" in audit_fail.text
+    assert "(2×)" in audit_fail.text
+
+    # 2. Manual /api/poll-now failing with adapter.last_error records failure in DB and returns error in summary!
+    def _poll_err():
+        adapters[target.id]._record_error("LinkedIn security challenge (messaging)")
+        return []
+
+    adapters[target.id].poll = _poll_err  # type: ignore[method-assign]
+    r_err = client.post("/socials/api/poll-now", headers={"X-CSRF-Token": csrf})
+    assert r_err.status_code == 200
+    assert "LinkedIn security challenge (messaging)" in r_err.json()["summary"][target.id]["error"]
+    st_err = db.get_account_poll_health(target.id)
+    assert st_err is not None and st_err["ok"] is False and st_err["consecutive_errors"] == 3
+
+    # 3. Once session recovers, manual /api/poll-now clears poll health back to OK and /socials/audit shows green OK!
+    def _poll_ok():
+        adapters[target.id]._clear_error()
+        return []
+
+    adapters[target.id].poll = _poll_ok  # type: ignore[method-assign]
+    r_ok = client.post("/socials/api/poll-now", headers={"X-CSRF-Token": csrf})
+    assert r_ok.status_code == 200
+    assert "error" not in r_ok.json()["summary"][target.id]
+    st_ok = db.get_account_poll_health(target.id)
+    assert st_ok is not None and st_ok["ok"] is True and st_ok["consecutive_errors"] == 0
+
+    audit_ok = client.get("/socials/audit")
+    assert audit_ok.status_code == 200
+    assert "pill-warn" not in audit_ok.text
+
+
